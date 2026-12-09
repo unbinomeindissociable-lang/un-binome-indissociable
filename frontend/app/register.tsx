@@ -1,4 +1,4 @@
-import { Link, useRouter } from "expo-router";
+import { Link, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -28,6 +28,7 @@ export function StatutPicker({ value, onChange }: { value: string; onChange: (v:
 
 export default function Register() {
   const router = useRouter();
+  const { next } = useLocalSearchParams<{ next?: string }>();
   const insets = useSafeAreaInsets();
   const { register } = useAuth();
   const styles = useStyles();
@@ -46,7 +47,7 @@ export default function Register() {
     setBusy(true);
     try {
       await register({ email: email.trim(), password, pseudo: pseudo.trim(), statut });
-      router.replace("/(tabs)");
+      router.replace((next && next.startsWith("/") ? next : "/(tabs)") as any);
     } catch (e) {
       setError((e as Error).message);
     } finally {

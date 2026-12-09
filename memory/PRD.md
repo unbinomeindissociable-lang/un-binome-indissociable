@@ -25,3 +25,9 @@ Free training/revision app (French) for civil security actors (SPP, SPV, UIISC/R
 - P1: password reset, user deletion/role management in admin, cascade cleanup of attempts on course delete, hide content under unpublished parents
 - P1: Supabase migration (auth, DB, storage)
 - P2 (future): flammes & gouttes d'eau, cartes RETEX, clans, duels, échanges de cartes, notifications, import PDF + IA, image upload for specialties
+
+## Update (2026-12-09) — Training modes
+- Examen blanc (mode exam): up to 30 random questions from a PSE level, 30 min (server-enforced, client deadline timer), correction at end only
+- Révision des erreurs (mode review): up to 20 unresolved wrong questions; correct answer resolves them; stats.to_review
+- Défi Binôme: POST /api/challenges from a finished attempt → 6-char code + share link (/challenge/{code}), leaderboard of best scores, /challenge join screen, login `next` redirect
+- AI generation still blocked by Universal Key budget (66/197 fiches have QCM)

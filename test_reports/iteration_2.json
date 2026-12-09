@@ -1,0 +1,51 @@
+{
+  "summary": "Backend: 27/27 pytest pass (16 regression + 11 new: exam PSE1 30 unique questions/time_limit 1800/answers masked, exam PSE2, 404 bad theme, exam finish; review 400 when empty, to_review count, review resolves on correct answer and drops resolved question; challenge 400 if unfinished, 6-char code idempotent, case-insensitive lookup, leaderboard best-score-per-user sorted, already_played/is_creator flags, /me/challenges players count, 404 unknown code, 401 anon; course mode regression). Manual check: exam answer after 30 min -> 400 'Temps écoulé', finish still works. Frontend (390x844 + 375x667): dashboard S’entraîner cards (mode-review disabled with 0 errors, enabled with badge after mistakes), /exam shows PSE 1 + PSE 2 cards, exam quiz shows quiz-timer counting down from 30:00, 'Valider et suivante' advances with NO feedback, last button 'Terminer l’examen', results show detailed correction; review via mode-review and stats-review-button opens /quiz/review (no timer, feedback shown); course quiz regression (Administration d’oxygène) shows tile states correct/wrong/OUBLIÉE, feedback panel with expected answers + explanation, results retry button; results-challenge-button -> /challenge/{code} with challenge-code + leaderboard (Share no-op on web handled); user B: mode-challenge -> invalid code shows 'Défi introuvable', valid lowercase code -> challenge-play-button 'Relever le défi' -> quiz -> results-leaderboard-button -> leaderboard with both players (B highlighted '(vous)'). Logged-out /challenge/{code} shows login-required screen. No deprecated Expo packages found (unstable-native-tabs import from iteration 1 is gone).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/attempts mode=challenge", "issue": "Challenge created from an exam attempt is replayed untimed (time_limit None) and with per-question feedback, so the binôme does not play under exam conditions. Consider copying mode/time_limit into the challenge doc."},
+      {"endpoint": "POST /api/attempts mode=exam (PSE 2)", "issue": "PSE 2 currently yields only 8 questions (content limitation) while the UI promises '30 questions'. Consider showing the real count or hiding/disabling the level until enough questions exist."},
+      {"endpoint": "GET /api/attempts/{id} (exam)", "issue": "details only contains answered questions; unanswered exam questions (timeout) count in total but are not shown in the correction."},
+      {"endpoint": "POST /api/challenges", "issue": "`import secrets` inside handler and no retry on the (unlikely) unique-index collision of the 6-char code -> would surface as 500 DuplicateKeyError."},
+      {"endpoint": "POST /api/attempts mode=challenge", "issue": "Challenge questions are not filtered by published=True (unpublished questions stay playable in old challenges)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Login from challenge deep link", "issue": "On /challenge/{code} while logged out, tapping 'Se connecter' then logging in redirects to dashboard '/' (login.tsx:28 router.replace('/(tabs)')) instead of returning to the challenge; the invite context is lost. Same for register.tsx:49.", "testID": "challenge-login-button", "priority": "MEDIUM"},
+      {"component": "Exam timer", "issue": "Timer is purely client-side setInterval starting from time_limit (quiz/[courseId].tsx:66-74). On native, intervals pause when backgrounded, so the client can lag the server deadline; answers then fail with 'Temps écoulé' (quiz-error) and the user is stuck with no auto-finish. Compute remaining from attempt start timestamp and call finish when the API returns 'Temps écoulé'.", "testID": "quiz-timer", "priority": "MEDIUM"},
+      {"component": "Exam close button", "issue": "quiz-close-button exits an in-progress exam without confirmation; attempt stays unfinished and progress is lost.", "testID": "quiz-close-button", "priority": "LOW"},
+      {"component": "Challenge navigation stack", "issue": "Joiner flow pushes /challenge/{code}, then results does router.replace(/challenge/{code}) -> two identical challenge screens in stack (duplicate testIDs observed); back from leaderboard lands on the duplicate challenge screen.", "testID": "results-leaderboard-button", "priority": "LOW"},
+      {"component": "Results shareChallenge", "issue": "POST /challenges failure in shareChallenge (results/[attemptId].tsx ~52-64) has no catch -> unhandled rejection, no error message shown to user.", "testID": "results-challenge-button", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Dashboard S’entraîner", "issues": ["Mode card title 'Examen blanc' truncated to 'Examen bl…' and subtitle '30 questions · 30 min' truncated at 375 and 390 widths (3 cards of ~110px). Use 2-line titles, smaller font, or a 2-column/vertical layout."]},
+      {"screen": "Challenge login-required (logged out)", "issues": ["No header/back button; content starts flush at top, user cannot go back to landing except via buttons."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_modes_challenges.py", "/app/backend/tests/test_binome_api.py", "/app/backend/tests/check_exam_expiry.py", "/app/backend/tests/setup_ui_users.py", "/app/test_reports/pytest/pytest_iter2.xml"],
+  "action_items": [
+    "Return users to /challenge/{code} after login/register when they came from a challenge link (pass a redirect param).",
+    "Make exam timer robust: derive remaining from start time (Date.now delta / server created_at) and auto-finish on 'Temps écoulé' API error.",
+    "Add a confirm dialog before quitting an in-progress exam.",
+    "Fix mode card text truncation on dashboard (Examen blanc / 30 questions · 30 min).",
+    "Decide whether challenges from exams should keep exam rules (timer, no feedback).",
+    "Show real question count for exams when < 30 (PSE 2 has 8) and list unanswered questions in exam correction.",
+    "Wrap shareChallenge API call in try/catch and display an error.",
+    "Avoid duplicate challenge screen in stack (use router.dismissTo / back logic)."
+  ],
+  "critical_code_review_comments": [
+    "Exam timer client-only (setInterval) – see ui_bugs.",
+    "Challenge code generation lacks collision retry; `import secrets` inside handler.",
+    "server.py is 849 lines (>700) – consider splitting routes (auth/content/attempts/challenges/admin) into modules."
+  ],
+  "updated_files": ["/app/backend/tests/test_modes_challenges.py (new)", "/app/backend/tests/setup_ui_users.py (new)", "/app/backend/tests/check_exam_expiry.py (new)"],
+  "success_rate": {"backend": "100%", "frontend": "100% of requested flows working; 5 minor/medium UX bugs"},
+  "seed_data_creation": "Created TEST_ learner accounts (TEST_Alice test_ui_082e63@example.com, TEST_Bob test_ui_93c1ec@example.com, pw Passw0rd!, plus several test_*@example.com from pytest), their attempts/mistakes and TEST challenges (e.g. code M28843). No seeded content modified.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Env var for backend URL in frontend/.env is EXPO_PUBLIC_BACKEND_URL. pytest.ini uses xdist (-n). Quiz instruction text is uppercased via textTransform, so match 'QUESTION n/' case-insensitively. Feedback panel content animates in (~300ms) – wait before reading text. Oxygen course id 6b199e48ad35bd9b05970852. Admin GET /api/content/questions/{id} returns correct flags (use to answer correctly). Expo Router stack keeps hidden screens -> duplicate testIDs; use .last or page.url.",
+  "rca_of_issue": ""
+}

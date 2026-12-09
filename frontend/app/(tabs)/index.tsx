@@ -13,10 +13,10 @@ import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export type Stats = {
   attempts: number; questions_answered: number; correct_answers: number; accuracy: number;
-  courses_completed: number; mistakes: number; streak_days: number;
+  courses_completed: number; mistakes: number; to_review: number; streak_days: number;
   per_specialty: { id: string; title: string; code: string; total_courses: number; completed_courses: number; attempts: number; accuracy: number }[];
 };
-export type HistoryItem = { id: string; course_id: string; course_title: string; score: number; total: number; percent: number; created_at: string };
+export type HistoryItem = { id: string; course_id: string | null; mode?: string; course_title: string; score: number; total: number; percent: number; created_at: string };
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -67,7 +67,7 @@ export default function Dashboard() {
                     <ProgressBar value={last.percent} color={colors.brandSecondary} />
                     <Text style={styles.resumePct}>{last.percent}%</Text>
                   </View>
-                  <Button label="Reprendre" variant="secondary" icon="play" onPress={() => router.push(`/course/${last.course_id}`)} testID="dashboard-resume-button" />
+                  <Button label="Reprendre" variant="secondary" icon="play" onPress={() => router.push(last.course_id && last.mode === "course" ? `/course/${last.course_id}` : `/results/${last.id}`)} testID="dashboard-resume-button" />
                 </Animated.View>
               ) : (
                 <Animated.View entering={FadeInDown.delay(80)} style={styles.resume} testID="dashboard-welcome">
@@ -77,6 +77,13 @@ export default function Dashboard() {
                   <Button label="Explorer les spécialités" variant="secondary" onPress={() => router.push("/(tabs)/library")} testID="dashboard-explore-button" />
                 </Animated.View>
               )}
+
+              <Text style={styles.section}>S’entraîner</Text>
+              <View style={styles.modes}>
+                <ModeCard icon="timer-outline" title="Examen blanc" text="30 questions · 30 min" onPress={() => router.push("/exam")} testID="mode-exam" />
+                <ModeCard icon="restore" title="Mes erreurs" text={s.to_review ? `${s.to_review} à revoir` : "Rien à revoir"} badge={s.to_review} onPress={() => router.push("/quiz/review")} disabled={!s.to_review} testID="mode-review" />
+                <ModeCard icon="sword-cross" title="Défi Binôme" text="Rejoindre / voir" onPress={() => router.push("/challenge")} testID="mode-challenge" />
+              </View>
 
               <Text style={styles.section}>Ma progression</Text>
               {s.per_specialty.map((p, i) => {
@@ -102,6 +109,21 @@ export default function Dashboard() {
         </Container>
       </ScrollView>
     </View>
+  );
+}
+
+function ModeCard({ icon, title, text, onPress, testID, badge, disabled }: { icon: any; title: string; text: string; onPress: () => void; testID: string; badge?: number; disabled?: boolean }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  return (
+    <Pressable testID={testID} onPress={onPress} disabled={disabled} style={({ pressed }) => [styles.mode, disabled && { opacity: 0.55 }, pressed && { transform: [{ translateY: 3 }], borderBottomWidth: 2 }]}>
+      <View style={styles.modeIcon}>
+        <Icon name={icon} size={24} color={colors.onBrandSecondary} />
+        {badge ? <View style={styles.modeBadge}><Text style={styles.modeBadgeText}>{badge}</Text></View> : null}
+      </View>
+      <Text style={styles.modeTitle} numberOfLines={2}>{title}</Text>
+      <Text style={styles.modeText} numberOfLines={2}>{text}</Text>
+    </Pressable>
   );
 }
 
@@ -134,6 +156,13 @@ const useStyles = makeStyles((colors) => ({
   resumeTitle: { fontFamily: fonts.display, fontWeight: "600", fontSize: 22, color: colors.onBrandPrimary },
   resumeText: { fontFamily: fonts.text, fontSize: 14, lineHeight: 20, color: colors.onBrandPrimary, opacity: 0.85 },
   resumePct: { fontFamily: fonts.display, fontWeight: "700", fontSize: 16, color: colors.onBrandPrimary },
+  modes: { flexDirection: "row", gap: spacing.sm },
+  mode: { flex: 1, padding: spacing.md, borderRadius: radius.md, borderWidth: 2, borderBottomWidth: 4, borderColor: colors.border, gap: 4, backgroundColor: colors.surface },
+  modeIcon: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: colors.brandSecondary, alignItems: "center", justifyContent: "center", marginBottom: 4 },
+  modeBadge: { position: "absolute", top: -6, right: -6, minWidth: 20, height: 20, paddingHorizontal: 4, borderRadius: 10, backgroundColor: colors.brandPrimary, alignItems: "center", justifyContent: "center" },
+  modeBadgeText: { fontFamily: fonts.text, fontWeight: "800", fontSize: 11, color: colors.onBrandPrimary },
+  modeTitle: { fontFamily: fonts.display, fontWeight: "600", fontSize: 15, color: colors.onSurface },
+  modeText: { fontFamily: fonts.text, fontSize: 11, fontWeight: "700", color: colors.muted },
   section: { fontFamily: fonts.display, fontWeight: "600", fontSize: 20, color: colors.onSurface, marginTop: spacing.sm },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.lg, borderRadius: radius.md, borderWidth: 2, borderBottomWidth: 4, borderColor: colors.border, backgroundColor: colors.surface },
   rowIcon: { width: 48, height: 48, borderRadius: radius.md, backgroundColor: colors.brandTertiary, alignItems: "center", justifyContent: "center" },

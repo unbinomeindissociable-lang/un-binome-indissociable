@@ -15,13 +15,13 @@ const CHEERS = ["Bonne réponse !", "Excellent !", "Parfait !", "Bien vu !", "Br
 type Feedback = { correct: boolean; correct_indices: number[]; explanation: string };
 
 export default function Quiz() {
-  const { courseId } = useLocalSearchParams<{ courseId: string }>();
+  const { courseId, theme, code } = useLocalSearchParams<{ courseId: string; theme?: string; code?: string }>();
   const router = useRouter();
   const qc = useQueryClient();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const styles = useStyles();
-  const [attempt, setAttempt] = useState<{ attempt_id: string; course_title: string; questions: ContentItem[] } | null>(null);
+  const [attempt, setAttempt] = useState<{ attempt_id: string; course_title: string; mode: string; time_limit?: number | null; questions: ContentItem[] } | null>(null);
   const [loadErr, setLoadErr] = useState<Error | null>(null);
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState<number[]>([]);
@@ -29,15 +29,65 @@ export default function Quiz() {
   const [good, setGood] = useState(0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [remaining, setRemaining] = useState<number | null>(null);
+  const [deadline, setDeadline] = useState<number | null>(null);
+  const [confirmClose, setConfirmClose] = useState(false);
 
   const start = () => {
     setLoadErr(null);
     setAttempt(null);
-    api("/attempts", { method: "POST", body: { course_id: courseId } }).then(setAttempt).catch(setLoadErr);
+    const body =
+      courseId === "exam" ? { mode: "exam", theme_id: theme }
+      : courseId === "review" ? { mode: "review" }
+      : courseId === "challenge" ? { mode: "challenge", challenge_code: code }
+      : { mode: "course", course_id: courseId };
+    api("/attempts", { method: "POST", body })
+      .then((a) => {
+        setAttempt(a);
+        setIdx(0); setSelected([]); setFeedback(null); setGood(0);
+        setRemaining(a.time_limit ?? null);
+        setDeadline(a.time_limit ? Date.now() + a.time_limit * 1000 : null);
+      })
+      .catch(setLoadErr);
   };
-  useEffect(start, [courseId]);
+  useEffect(start, [courseId, theme, code]);
 
-  const close = () => (router.canGoBack() ? router.back() : router.replace("/(tabs)"));
+  const finishAttempt = async (attemptId: string) => {
+    setBusy(true);
+    try {
+      await api(`/attempts/${attemptId}/finish`, { method: "POST" });
+      qc.invalidateQueries({ queryKey: ["me"] });
+      qc.invalidateQueries({ queryKey: ["tree"] });
+      qc.invalidateQueries({ queryKey: ["challenge"] });
+      router.replace(`/results/${attemptId}`);
+    } catch (e) {
+      setErr((e as Error).message);
+      setBusy(false);
+    }
+  };
+
+  const timed = remaining !== null;
+  useEffect(() => {
+    if (!deadline) return;
+    // computed from a wall-clock deadline so time keeps running while the app is in background
+    const tick = () => setRemaining(Math.max(0, Math.round((deadline - Date.now()) / 1000)));
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [deadline]);
+  useEffect(() => {
+    if (remaining === 0 && attempt) finishAttempt(attempt.attempt_id);
+  }, [remaining]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const close = () => {
+    if (attempt?.mode === "exam" && !confirmClose) {
+      setConfirmClose(true);
+      setTimeout(() => setConfirmClose(false), 3000);
+      return;
+    }
+    if (router.canGoBack()) router.back();
+    else router.replace("/(tabs)");
+  };
 
   if (!attempt)
     return (
@@ -63,10 +113,20 @@ export default function Quiz() {
     haptic("medium");
     try {
       const f = await api<Feedback>(`/attempts/${attempt.attempt_id}/answer`, { method: "POST", body: { question_id: q.id, selected } });
+      if (attempt.mode === "exam") {
+        if (f.correct) setGood((g) => g + 1);
+        setBusy(false);
+        if (idx + 1 < total) {
+          setIdx(idx + 1);
+          setSelected([]);
+        } else await finishAttempt(attempt.attempt_id);
+        return;
+      }
       setFeedback(f);
       if (f.correct) setGood((g) => g + 1);
       haptic(f.correct ? "success" : "error");
     } catch (e) {
+      if ((e as Error).message === "Temps écoulé") return finishAttempt(attempt.attempt_id);
       setErr((e as Error).message);
     } finally {
       setBusy(false);
@@ -80,17 +140,10 @@ export default function Quiz() {
       setFeedback(null);
       return;
     }
-    setBusy(true);
-    try {
-      await api(`/attempts/${attempt.attempt_id}/finish`, { method: "POST" });
-      qc.invalidateQueries({ queryKey: ["me"] });
-      qc.invalidateQueries({ queryKey: ["tree"] });
-      router.replace(`/results/${attempt.attempt_id}`);
-    } catch (e) {
-      setErr((e as Error).message);
-      setBusy(false);
-    }
+    await finishAttempt(attempt.attempt_id);
   };
+
+  const mm = remaining !== null ? `${String(Math.floor(remaining / 60)).padStart(2, "0")}:${String(remaining % 60).padStart(2, "0")}` : "";
 
   const tileState = (i: number) => {
     if (!feedback) return selected.includes(i) ? "selected" : "idle";
@@ -107,12 +160,20 @@ export default function Quiz() {
             <Icon name="close" size={26} color={colors.muted} />
           </Pressable>
           <AnimatedProgress value={(100 * (idx + (feedback ? 1 : 0))) / total} testID="quiz-progress" />
-          <ScorePill value={good} />
+          {timed ? (
+            <View style={[styles.timer, (remaining ?? 0) < 120 && { backgroundColor: colors.errorSoft }]} testID="quiz-timer">
+              <Icon name="timer-outline" size={18} color={(remaining ?? 0) < 120 ? colors.error : colors.brandPrimary} />
+              <Text style={[styles.timerText, (remaining ?? 0) < 120 && { color: colors.error }]}>{mm}</Text>
+            </View>
+          ) : (
+            <ScorePill value={good} />
+          )}
         </Container>
       </View>
 
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xl }}>
         <Container style={{ gap: spacing.lg }}>
+          {confirmClose ? <Text style={styles.err} testID="quiz-confirm-close">Touchez × à nouveau pour quitter l’examen (vos réponses seront perdues).</Text> : null}
           <Animated.View key={q.id} entering={SlideInRight.springify().damping(18)} style={{ gap: spacing.sm }}>
             <Text style={styles.instr}>
               Question {idx + 1}/{total} · {multiple ? "Plusieurs réponses possibles" : "Une seule réponse"}
@@ -151,7 +212,7 @@ export default function Quiz() {
           {feedback ? (
             <Button label={idx + 1 < total ? "Continuer" : "Voir mes résultats"} variant={feedback.correct ? "success" : "danger"} onPress={next} loading={busy} testID="quiz-continue-button" />
           ) : (
-            <Button label="Vérifier" onPress={check} disabled={selected.length === 0} loading={busy} testID="quiz-check-button" />
+            <Button label={attempt.mode === "exam" ? (idx + 1 < total ? "Valider et suivante" : "Terminer l’examen") : "Vérifier"} onPress={check} disabled={selected.length === 0} loading={busy} testID="quiz-check-button" />
           )}
         </Container>
       </View>
@@ -164,8 +225,8 @@ const useStyles = makeStyles((colors) => ({
   top: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
   topRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   close: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  score: { flexDirection: "row", alignItems: "center", gap: 4, minWidth: 44 },
-  scoreText: { fontFamily: fonts.display, fontWeight: "700", fontSize: 18, color: colors.successDeep },
+  timer: { flexDirection: "row", alignItems: "center", gap: 4, height: 34, paddingHorizontal: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.brandTertiary },
+  timerText: { fontFamily: fonts.display, fontWeight: "700", fontSize: 16, color: colors.brandPrimary },
   instr: { fontFamily: fonts.text, fontWeight: "800", fontSize: 13, color: colors.muted, textTransform: "uppercase", letterSpacing: 0.5 },
   prompt: { fontFamily: fonts.display, fontWeight: "600", fontSize: 23, lineHeight: 30, color: colors.onSurface },
   opt: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 60, padding: spacing.lg, borderRadius: radius.md, borderWidth: 2, borderBottomWidth: 4 },

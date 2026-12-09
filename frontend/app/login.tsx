@@ -1,4 +1,4 @@
-import { Link, useRouter } from "expo-router";
+import { Link, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -11,6 +11,7 @@ import { fonts, makeStyles, spacing } from "@/src/theme";
 
 export default function Login() {
   const router = useRouter();
+  const { next } = useLocalSearchParams<{ next?: string }>();
   const insets = useSafeAreaInsets();
   const { login } = useAuth();
   const styles = useStyles();
@@ -25,7 +26,7 @@ export default function Login() {
     setBusy(true);
     try {
       await login(email.trim(), password);
-      router.replace("/(tabs)");
+      router.replace((next && next.startsWith("/") ? next : "/(tabs)") as any);
     } catch (e) {
       setError((e as Error).message);
     } finally {

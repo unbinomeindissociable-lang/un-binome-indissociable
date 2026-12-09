@@ -51,6 +51,8 @@ INDEXES: dict[str, list[IndexModel]] = {
     "users": [IndexModel([("email", ASCENDING)], name="email", unique=True)],
     "attempts": [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)], name="user_created")],
     "mistakes": [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)], name="user_created")],
+    "challenges": [IndexModel([("code", ASCENDING)], name="code", unique=True),
+                   IndexModel([("participants.user_id", ASCENDING)], name="participants")],
     **{
         k: [IndexModel([(p or "order", ASCENDING), ("order", ASCENDING)], name="parent_order"),
             IndexModel([("specialty_id", ASCENDING)], name="specialty")]
@@ -160,7 +162,14 @@ class AnswerIn(BaseModel):
 
 
 class StartAttemptIn(BaseModel):
-    course_id: str
+    mode: Literal["course", "exam", "review", "challenge"] = "course"
+    course_id: Optional[str] = None
+    theme_id: Optional[str] = None
+    challenge_code: Optional[str] = None
+
+
+class ChallengeIn(BaseModel):
+    attempt_id: str
 
 
 # ---------------------------------------------------------------- helpers
@@ -378,19 +387,70 @@ async def specialty_tree(sid: str, user: Optional[dict] = Depends(optional_user)
 
 
 # ---- quiz / attempts
+EXAM_SIZE = 30
+EXAM_SECONDS = 30 * 60
+REVIEW_SIZE = 20
+
+
+def new_attempt(user: dict, qs: list, **extra) -> dict:
+    return {"user_id": str(user["_id"]), "question_ids": [str(q["_id"]) for q in qs], "answers": [],
+            "finished": False, "score": 0, "total": len(qs), "created_at": now_iso(), "mode": "course",
+            "course_id": None, **extra}
+
+
+async def theme_course_ids(theme_id: str) -> list[str]:
+    ch = [str(c["_id"]) for c in await db.chapters.find({"theme_id": theme_id, "published": True}, {"_id": 1}).to_list(1000)]
+    sc = [str(s["_id"]) for s in await db.subchapters.find({"chapter_id": {"$in": ch}, "published": True}, {"_id": 1}).to_list(5000)]
+    return [str(c["_id"]) for c in await db.courses.find({"subchapter_id": {"$in": sc}, "published": True}, {"_id": 1}).to_list(10000)]
+
+
 @api.post("/attempts")
 async def start_attempt(body: StartAttemptIn, user: dict = Depends(current_user)):
-    course = await db.courses.find_one({"_id": oid(body.course_id)})
-    if not course or (not course.get("published") and user.get("role") != "admin"):
-        raise HTTPException(404, "Cours introuvable")
-    qs = await db.questions.find({"course_id": body.course_id, "published": True}).sort("order", 1).to_list(200)
-    if not qs:
-        raise HTTPException(400, "Aucune question publiée pour ce cours")
-    doc = {"user_id": str(user["_id"]), "course_id": body.course_id, "course_title": course.get("title"),
-           "specialty_id": course.get("specialty_id"), "question_ids": [str(q["_id"]) for q in qs],
-           "answers": [], "finished": False, "score": 0, "total": len(qs), "created_at": now_iso()}
+    uid = str(user["_id"])
+    if body.mode == "exam":
+        theme = await db.themes.find_one({"_id": oid(body.theme_id or ""), "published": True})
+        if not theme:
+            raise HTTPException(404, "Thème introuvable")
+        cids = await theme_course_ids(str(theme["_id"]))
+        qs = await db.questions.aggregate([{"$match": {"course_id": {"$in": cids}, "published": True}},
+                                           {"$sample": {"size": EXAM_SIZE}}]).to_list(EXAM_SIZE)
+        if len(qs) < 5:
+            raise HTTPException(400, "Pas encore assez de questions pour un examen blanc")
+        title = f"Examen blanc · {theme.get('title', '').split(' — ')[0]}"
+        doc = new_attempt(user, qs, mode="exam", theme_id=str(theme["_id"]), course_title=title,
+                          specialty_id=theme.get("specialty_id"), time_limit=EXAM_SECONDS)
+    elif body.mode == "review":
+        ids = await db.mistakes.aggregate([
+            {"$match": {"user_id": uid, "resolved": {"$ne": True}}}, {"$sort": {"created_at": -1}},
+            {"$group": {"_id": "$question_id", "at": {"$first": "$created_at"}}}, {"$sort": {"at": -1}},
+            {"$limit": REVIEW_SIZE}]).to_list(REVIEW_SIZE)
+        qs = await db.questions.find({"_id": {"$in": [oid(i["_id"]) for i in ids]}, "published": True}).to_list(REVIEW_SIZE)
+        if not qs:
+            raise HTTPException(400, "Aucune erreur à réviser : bravo !")
+        doc = new_attempt(user, qs, mode="review", course_title="Révision des erreurs")
+    elif body.mode == "challenge":
+        ch = await db.challenges.find_one({"code": (body.challenge_code or "").upper()})
+        if not ch:
+            raise HTTPException(404, "Défi introuvable")
+        found = {str(q["_id"]): q for q in await db.questions.find(
+            {"_id": {"$in": [oid(i) for i in ch["question_ids"]]}}).to_list(200)}
+        qs = [found[i] for i in ch["question_ids"] if i in found]
+        if not qs:
+            raise HTTPException(400, "Les questions de ce défi ne sont plus disponibles")
+        doc = new_attempt(user, qs, mode="challenge", challenge_code=ch["code"], course_id=ch.get("course_id"),
+                          course_title=f"Défi · {ch['title']}", specialty_id=ch.get("specialty_id"))
+    else:
+        course = await db.courses.find_one({"_id": oid(body.course_id or "")})
+        if not course or (not course.get("published") and user.get("role") != "admin"):
+            raise HTTPException(404, "Cours introuvable")
+        qs = await db.questions.find({"course_id": body.course_id, "published": True}).sort("order", 1).to_list(200)
+        if not qs:
+            raise HTTPException(400, "Aucune question publiée pour ce cours")
+        doc = new_attempt(user, qs, course_id=body.course_id, course_title=course.get("title"),
+                          specialty_id=course.get("specialty_id"))
     res = await db.attempts.insert_one(doc)
-    return {"attempt_id": str(res.inserted_id), "course_title": course.get("title"),
+    return {"attempt_id": str(res.inserted_id), "course_title": doc["course_title"], "mode": doc["mode"],
+            "time_limit": doc.get("time_limit"),
             "questions": [content_out("questions", q, with_answers=False) for q in qs]}
 
 
@@ -417,13 +477,20 @@ async def answer(attempt_id: str, body: AnswerIn, user: dict = Depends(current_u
         raise HTTPException(422, "Réponse invalide")
     correct_idx = sorted(i for i, o in enumerate(q.get("options", [])) if o.get("correct"))
     is_correct = sorted(set(body.selected)) == correct_idx
+    if a.get("time_limit"):
+        started = datetime.fromisoformat(a["created_at"])
+        if (datetime.now(timezone.utc) - started).total_seconds() > a["time_limit"] + 15:
+            raise HTTPException(400, "Temps écoulé")
     await db.attempts.update_one({"_id": a["_id"]}, {"$push": {"answers": {
         "question_id": body.question_id, "selected": sorted(set(body.selected)), "correct": is_correct}}})
     if not is_correct:
         await db.mistakes.insert_one({"user_id": str(user["_id"]), "question_id": body.question_id,
-                                      "course_id": a["course_id"], "prompt": q.get("prompt"),
+                                      "course_id": q.get("course_id"), "prompt": q.get("prompt"),
                                       "selected": body.selected, "correct_indices": correct_idx,
-                                      "created_at": now_iso()})
+                                      "resolved": False, "created_at": now_iso()})
+    elif a.get("mode") == "review":
+        await db.mistakes.update_many({"user_id": str(user["_id"]), "question_id": body.question_id},
+                                      {"$set": {"resolved": True}})
     return {"correct": is_correct, "correct_indices": correct_idx, "explanation": q.get("explanation") or ""}
 
 
@@ -431,7 +498,12 @@ async def answer(attempt_id: str, body: AnswerIn, user: dict = Depends(current_u
 async def finish_attempt(attempt_id: str, user: dict = Depends(current_user)):
     a = await own_attempt(attempt_id, user)
     score = sum(1 for x in a["answers"] if x["correct"])
-    await db.attempts.update_one({"_id": a["_id"]}, {"$set": {"finished": True, "score": score, "finished_at": now_iso()}})
+    if not a["finished"]:
+        await db.attempts.update_one({"_id": a["_id"]}, {"$set": {"finished": True, "score": score, "finished_at": now_iso()}})
+        if a.get("challenge_code"):
+            await db.challenges.update_one({"code": a["challenge_code"]}, {"$push": {"participants": {
+                "user_id": str(user["_id"]), "pseudo": user.get("pseudo"), "avatar": user.get("avatar"),
+                "score": score, "total": a["total"], "at": now_iso()}}})
     return await get_attempt(attempt_id, user)
 
 
@@ -447,10 +519,63 @@ async def get_attempt(attempt_id: str, user: dict = Depends(current_user)):
                         "selected": x["selected"], "options": q.get("options", []),
                         "explanation": q.get("explanation") or ""})
     score = sum(1 for x in a["answers"] if x["correct"])
-    return {"id": str(a["_id"]), "course_id": a["course_id"], "course_title": a.get("course_title"),
+    return {"id": str(a["_id"]), "course_id": a.get("course_id"), "course_title": a.get("course_title"),
+            "mode": a.get("mode", "course"), "theme_id": a.get("theme_id"), "challenge_code": a.get("challenge_code"),
             "finished": a["finished"], "score": score, "total": a["total"],
             "percent": round(100 * score / a["total"]) if a["total"] else 0,
             "created_at": a["created_at"], "details": details}
+
+
+# ---- challenges (défi binôme)
+@api.post("/challenges")
+async def create_challenge(body: ChallengeIn, user: dict = Depends(current_user)):
+    a = await own_attempt(body.attempt_id, user)
+    if not a["finished"]:
+        raise HTTPException(400, "Terminez d'abord le QCM")
+    if a.get("challenge_code"):
+        return {"code": a["challenge_code"]}
+    existing = await db.challenges.find_one({"attempt_id": body.attempt_id})
+    if existing:
+        return {"code": existing["code"]}
+    import secrets
+    for _ in range(5):
+        code = "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(6))
+        if not await db.challenges.find_one({"code": code}):
+            break
+    await db.challenges.insert_one({
+        "code": code, "attempt_id": body.attempt_id, "creator_id": str(user["_id"]),
+        "creator_pseudo": user.get("pseudo"), "title": (a.get("course_title") or "QCM").replace("Défi · ", ""),
+        "course_id": a.get("course_id"), "specialty_id": a.get("specialty_id"), "question_ids": a["question_ids"],
+        "participants": [{"user_id": str(user["_id"]), "pseudo": user.get("pseudo"), "avatar": user.get("avatar"),
+                          "score": a["score"], "total": a["total"], "at": now_iso()}],
+        "created_at": now_iso()})
+    return {"code": code}
+
+
+@api.get("/challenges/{code}")
+async def get_challenge(code: str, user: dict = Depends(current_user)):
+    ch = await db.challenges.find_one({"code": code.upper()})
+    if not ch:
+        raise HTTPException(404, "Défi introuvable")
+    uid = str(user["_id"])
+    best: dict[str, dict] = {}
+    for p in ch.get("participants", []):
+        if p["user_id"] not in best or p["score"] > best[p["user_id"]]["score"]:
+            best[p["user_id"]] = p
+    board = sorted(best.values(), key=lambda p: (-p["score"], p["at"]))
+    return {"code": ch["code"], "title": ch["title"], "creator_pseudo": ch.get("creator_pseudo"),
+            "total": len(ch["question_ids"]), "is_creator": ch["creator_id"] == uid,
+            "already_played": uid in best,
+            "leaderboard": [{"pseudo": p["pseudo"], "avatar": p.get("avatar"), "score": p["score"], "total": p["total"],
+                             "me": p["user_id"] == uid} for p in board]}
+
+
+@api.get("/me/challenges")
+async def my_challenges(user: dict = Depends(current_user)):
+    uid = str(user["_id"])
+    docs = await db.challenges.find({"participants.user_id": uid}).sort("created_at", -1).to_list(30)
+    return [{"code": d["code"], "title": d["title"], "creator_pseudo": d.get("creator_pseudo"),
+             "players": len({p["user_id"] for p in d.get("participants", [])})} for d in docs]
 
 
 # ---- stats & history
@@ -460,7 +585,7 @@ async def my_stats(user: dict = Depends(current_user)):
     attempts = await db.attempts.find({"user_id": uid, "finished": True}).to_list(5000)
     answered = sum(len(a["answers"]) for a in attempts)
     correct = sum(sum(1 for x in a["answers"] if x["correct"]) for a in attempts)
-    done_courses = {a["course_id"] for a in attempts}
+    done_courses = {a["course_id"] for a in attempts if a.get("course_id") and a.get("mode", "course") == "course"}
     specs = await db.specialties.find({"published": True}).sort("order", 1).to_list(100)
     per_spec = []
     for s in specs:
@@ -484,14 +609,15 @@ async def my_stats(user: dict = Depends(current_user)):
     return {"attempts": len(attempts), "questions_answered": answered, "correct_answers": correct,
             "accuracy": round(100 * correct / answered) if answered else 0,
             "courses_completed": len(done_courses), "mistakes": await db.mistakes.count_documents({"user_id": uid}),
+            "to_review": len(await db.mistakes.distinct("question_id", {"user_id": uid, "resolved": {"$ne": True}})),
             "streak_days": streak, "per_specialty": per_spec}
 
 
 @api.get("/me/history")
 async def my_history(limit: int = Query(50, ge=1, le=200), user: dict = Depends(current_user)):
     docs = await db.attempts.find({"user_id": str(user["_id"]), "finished": True}).sort("created_at", -1).to_list(limit)
-    return [{"id": str(a["_id"]), "course_id": a["course_id"], "course_title": a.get("course_title"),
-             "score": a["score"], "total": a["total"],
+    return [{"id": str(a["_id"]), "course_id": a.get("course_id"), "course_title": a.get("course_title"),
+             "mode": a.get("mode", "course"), "score": a["score"], "total": a["total"],
              "percent": round(100 * a["score"] / a["total"]) if a["total"] else 0,
              "created_at": a["created_at"]} for a in docs]
 

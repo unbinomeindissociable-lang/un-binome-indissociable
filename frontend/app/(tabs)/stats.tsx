@@ -4,7 +4,7 @@ import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "@/src/api";
-import { Badge, Container, Icon, ProgressBar, StateView } from "@/src/components/ui";
+import { Badge, Button, Container, Icon, ProgressBar, StateView } from "@/src/components/ui";
 import { formatDate } from "@/src/constants";
 import { usesNativeTabs } from "@/src/navigation";
 import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
@@ -60,6 +60,9 @@ export default function StatsScreen() {
               ))}
 
               <Text style={styles.section}>Erreurs récentes</Text>
+              {s.to_review ? (
+                <Button label={`Réviser mes erreurs (${s.to_review})`} variant="secondary" icon="restore" onPress={() => router.push("/quiz/review")} testID="stats-review-button" />
+              ) : null}
               {(mistakes.data ?? []).length === 0 ? (
                 <Text style={styles.emptyText}>Aucune erreur enregistrée pour l’instant.</Text>
               ) : (

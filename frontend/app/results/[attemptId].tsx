@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import * as Linking from "expo-linking";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, StyleProp, Text, TextStyle, View } from "react-native";
+import { ScrollView, Share, StyleProp, Text, TextStyle, View } from "react-native";
 import Animated, { BounceIn, FadeInDown, ZoomIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -27,9 +28,16 @@ function CountUp({ value, style }: { value: number; style: StyleProp<TextStyle> 
 }
 
 type Attempt = {
-  id: string; course_id: string; course_title: string; score: number; total: number; percent: number;
+  id: string; course_id: string | null; course_title: string; score: number; total: number; percent: number;
+  mode: "course" | "exam" | "review" | "challenge"; theme_id?: string | null; challenge_code?: string | null;
   details: { question_id: string; prompt: string; correct: boolean; selected: number[]; options: { text: string; correct: boolean }[]; explanation: string }[];
 };
+
+const retryHref = (a: Attempt) =>
+  a.mode === "exam" ? `/quiz/exam?theme=${a.theme_id}`
+  : a.mode === "review" ? "/quiz/review"
+  : a.mode === "challenge" ? `/quiz/challenge?code=${a.challenge_code}`
+  : `/quiz/${a.course_id}`;
 
 export default function Results() {
   const { attemptId } = useLocalSearchParams<{ attemptId: string }>();
@@ -39,6 +47,26 @@ export default function Results() {
   const styles = useStyles();
   const q = useQuery({ queryKey: ["attempt", attemptId], queryFn: () => api<Attempt>(`/attempts/${attemptId}`) });
   const a = q.data;
+  const [sharing, setSharing] = useState(false);
+  const [shareErr, setShareErr] = useState<string | null>(null);
+
+  const shareChallenge = async () => {
+    if (!a) return;
+    setSharing(true);
+    setShareErr(null);
+    try {
+      const { code } = await api<{ code: string }>("/challenges", { method: "POST", body: { attempt_id: a.id } });
+      const link = Linking.createURL(`/challenge/${code}`);
+      await Share.share({
+        message: `Défi Binôme ! J’ai fait ${a.score}/${a.total} sur « ${a.course_title} » dans Un Binôme Indissociable. Feras-tu mieux ?\nCode du défi : ${code}\n${link}`,
+      }).catch(() => null);
+      router.push(`/challenge/${code}`);
+    } catch (e) {
+      setShareErr((e as Error).message);
+    } finally {
+      setSharing(false);
+    }
+  };
   const tone = !a ? colors.brandPrimary : a.percent >= 80 ? colors.success : a.percent >= 50 ? colors.warning : colors.error;
   const message = !a ? "" : a.percent >= 80 ? "Excellent travail !" : a.percent >= 50 ? "Bien joué, continuez !" : "On révise et on recommence !";
 
@@ -84,9 +112,17 @@ export default function Results() {
       </ScrollView>
       {a ? (
         <View style={[styles.cta, { paddingBottom: insets.bottom + spacing.lg }]}>
-          <Container style={{ flexDirection: "row", gap: spacing.md }}>
-            <Button label="Recommencer" variant="outline" icon="refresh" onPress={() => router.replace(`/quiz/${a.course_id}`)} testID="results-retry-button" style={{ flex: 1, paddingHorizontal: spacing.md }} />
-            <Button label="Terminer" onPress={() => router.replace("/(tabs)")} testID="results-done-button" style={{ flex: 1, paddingHorizontal: spacing.md }} />
+          <Container style={{ gap: spacing.md }}>
+            {shareErr ? <Text style={styles.shareErr} testID="results-share-error">{shareErr}</Text> : null}
+            {a.mode === "challenge" && a.challenge_code ? (
+              <Button label="Voir le classement du défi" variant="secondary" icon="podium" onPress={() => router.dismissTo(`/challenge/${a.challenge_code}`)} testID="results-leaderboard-button" />
+            ) : a.mode !== "review" ? (
+              <Button label="Défier un binôme" variant="secondary" icon="sword-cross" onPress={shareChallenge} loading={sharing} testID="results-challenge-button" />
+            ) : null}
+            <View style={{ flexDirection: "row", gap: spacing.md }}>
+              <Button label="Recommencer" variant="outline" icon="refresh" onPress={() => router.replace(retryHref(a) as any)} testID="results-retry-button" style={{ flex: 1, paddingHorizontal: spacing.md }} />
+              <Button label="Terminer" onPress={() => router.replace("/(tabs)")} testID="results-done-button" style={{ flex: 1, paddingHorizontal: spacing.md }} />
+            </View>
           </Container>
         </View>
       ) : null}
@@ -96,6 +132,7 @@ export default function Results() {
 
 const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.surface },
+  shareErr: { fontFamily: fonts.text, fontWeight: "700", fontSize: 13, color: colors.error, textAlign: "center" },
   scoreCard: { alignItems: "center", padding: spacing.xl, borderRadius: radius.lg, borderWidth: 3, borderBottomWidth: 6, gap: spacing.xs },
   pct: { fontFamily: fonts.display, fontWeight: "700", fontSize: 64 },
   msg: { fontFamily: fonts.display, fontWeight: "600", fontSize: 22, color: colors.onSurface },
