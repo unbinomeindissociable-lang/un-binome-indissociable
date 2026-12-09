@@ -149,6 +149,7 @@ class ContentOut(BaseDocument):
     options: Optional[List[Option]] = None
     explanation: Optional[str] = None
     schema_: Optional[dict] = Field(default=None, alias="schema", serialization_alias="schema")
+    pages: Optional[List[int]] = None
     order: int = 0
     published: bool = False
     specialty_id: Optional[str] = None
@@ -725,6 +726,9 @@ async def admin_overview(_: dict = Depends(admin_user)):
 
 
 app.include_router(api)
+# Static seed assets (pages of the official RTN PSE, with tables and illustrations)
+from fastapi.staticfiles import StaticFiles  # noqa: E402
+app.mount("/api/static", StaticFiles(directory=ROOT_DIR / "static"), name="static")
 app.add_middleware(CORSMiddleware, allow_credentials=False, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 # ---------------------------------------------------------------- seed
@@ -760,6 +764,19 @@ async def startup():
     await seed()
     await seed_pse()
     await seed_pse_ai()
+    await seed_pse_pages()
+
+
+async def seed_pse_pages() -> None:
+    """Attach the official PDF page images (tables, figures) to each RTN course."""
+    path = ROOT_DIR / "seeds" / "pse_rtn.json"
+    if not path.exists() or not await db.courses.find_one({"source": "RTN-PSE", "pages": {"$exists": False}}):
+        return
+    import json
+    pages = {f["code"]: f.get("pages") for f in json.loads(path.read_text(encoding="utf-8"))["fiches"]}
+    for c in await db.courses.find({"source": "RTN-PSE", "pages": {"$exists": False}}, {"code": 1}).to_list(1000):
+        if pages.get(c.get("code")):
+            await db.courses.update_one({"_id": c["_id"]}, {"$set": {"pages": pages[c["code"]]}})
 
 
 CHAPTER_NAMES = {

@@ -31,3 +31,7 @@ Free training/revision app (French) for civil security actors (SPP, SPV, UIISC/R
 - Révision des erreurs (mode review): up to 20 unresolved wrong questions; correct answer resolves them; stats.to_review
 - Défi Binôme: POST /api/challenges from a finished attempt → 6-char code + share link (/challenge/{code}), leaderboard of best scores, /challenge join screen, login `next` redirect
 - AI generation still blocked by Universal Key budget (66/197 fiches have QCM)
+
+## Update (2026-12-09) — Official pages & tables
+- Rendered RTN PDF pages 10–389 to backend/static/rtn/p-XXX.jpg (served at /api/static/rtn), courses.pages lists each fiche's pages (seed_pse_pages) → "Fiche officielle" thumbnails + full-screen reader in every SUAP course (all tables/figures preserved)
+- Course renderer supports markdown tables ("| a | b |"); AI prompt now asks to reproduce key tables

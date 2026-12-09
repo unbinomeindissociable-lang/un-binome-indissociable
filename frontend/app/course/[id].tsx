@@ -6,16 +6,46 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, ContentItem } from "@/src/api";
 import { Button, Container, ScreenHeader, StateView } from "@/src/components/ui";
 import { SchemaView } from "@/src/components/schema-view";
+import { OfficialPages } from "@/src/components/official-pages";
 import { fonts, makeStyles, radius, spacing } from "@/src/theme";
 
-/** Lightweight formatting: "# " heading, "- " bullet, blank line = paragraph. */
+/** Lightweight formatting: "# " heading, "- " bullet, "| a | b |" table rows, other line = paragraph. */
+function CourseTable({ rows }: { rows: string[][] }) {
+  const styles = useStyles();
+  const [head, ...body] = rows;
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} testID="course-table">
+      <View style={styles.table}>
+        {[head, ...body].map((r, i) => (
+          <View key={i} style={[styles.tr, i === 0 && styles.th, i > 0 && i % 2 === 0 && styles.trAlt]}>
+            {r.map((cell, k) => (
+              <Text key={k} style={[styles.td, i === 0 && styles.thText]}>{cell}</Text>
+            ))}
+          </View>
+        ))}
+      </View>
+    </ScrollView>
+  );
+}
+
 function CourseBody({ text }: { text: string }) {
   const styles = useStyles();
+  const blocks: ({ t: "line"; l: string } | { t: "table"; rows: string[][] })[] = [];
+  for (const raw of text.split(/\n/)) {
+    const l = raw.trim();
+    if (l.startsWith("|")) {
+      const cells = l.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      if (cells.every((c) => /^:?-{2,}:?$/.test(c))) continue; // markdown separator row
+      const last = blocks[blocks.length - 1];
+      if (last?.t === "table") last.rows.push(cells);
+      else blocks.push({ t: "table", rows: [cells] });
+    } else if (l) blocks.push({ t: "line", l });
+  }
   return (
     <View style={{ gap: spacing.md }}>
-      {text.split(/\n/).map((line, i) => {
-        const l = line.trim();
-        if (!l) return null;
+      {blocks.map((b, i) => {
+        if (b.t === "table") return <CourseTable key={i} rows={b.rows} />;
+        const l = b.l;
         if (l.startsWith("# ")) return <Text key={i} style={styles.h}>{l.slice(2)}</Text>;
         if (l.startsWith("- "))
           return (
@@ -51,6 +81,7 @@ export default function CourseScreen() {
             <>
               {c.description ? <View style={styles.intro}><Text style={styles.introText}>{c.description}</Text></View> : null}
               {c.schema?.etapes?.length ? <SchemaView schema={c.schema} /> : null}
+              {c.pages?.length ? <OfficialPages pages={c.pages} code={c.code} /> : null}
               {c.content ? <CourseBody text={c.content} /> : <StateView empty emptyText="Le contenu de ce cours n’a pas encore été rédigé." />}
             </>
           ) : null}
@@ -82,5 +113,11 @@ const useStyles = makeStyles((colors) => ({
   p: { fontFamily: fonts.text, fontSize: 16, lineHeight: 25, color: colors.onSurfaceSecondary },
   bulletRow: { flexDirection: "row", gap: spacing.md, alignItems: "flex-start" },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.brandSecondary, marginTop: 9 },
+  table: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.sm, overflow: "hidden" },
+  tr: { flexDirection: "row", borderTopWidth: 1, borderTopColor: colors.border },
+  th: { backgroundColor: colors.brandPrimary, borderTopWidth: 0 },
+  trAlt: { backgroundColor: colors.surfaceSecondary },
+  td: { width: 140, padding: spacing.sm, fontFamily: fonts.text, fontSize: 13, lineHeight: 18, color: colors.onSurface },
+  thText: { color: colors.onBrandPrimary, fontWeight: "800" },
   cta: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
 }));

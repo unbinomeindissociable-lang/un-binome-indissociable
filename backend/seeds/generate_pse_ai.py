@@ -22,7 +22,7 @@ SYSTEM = """Tu es formateur PSE (premiers secours en équipe) expert des Référ
 À partir d'une fiche officielle, tu produis un support de révision CONCIS et FIDÈLE au texte (n'invente rien, aucune
 information absente de la fiche). Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour, au format :
 {
- "essentiel": "texte du cours ne gardant que l'essentiel (150 à 350 mots). Format : lignes commençant par '# ' pour les titres de section, '- ' pour les puces, sinon paragraphe court. Sections typiques : Définition / Signes / Risques / Conduite à tenir / Points clés (selon la fiche).",
+ "essentiel": "texte du cours ne gardant que l'essentiel (150 à 400 mots). Format : lignes commençant par '# ' pour les titres de section, '- ' pour les puces, sinon paragraphe court. Sections typiques : Définition / Signes / Risques / Conduite à tenir / Points clés (selon la fiche). Si la fiche contient un TABLEAU important (valeurs, conduites à tenir, critères…), reproduis-le en lignes markdown '| col1 | col2 |' (première ligne = en-têtes).",
  "schema": {"titre": "titre court du schéma", "type": "etapes" ou "arbre", "etapes": [{"titre": "étape courte (max 6 mots)", "detail": "précision en 1 phrase"}]} ou null si la fiche ne se prête pas à un schéma (3 à 7 étapes, dans l'ordre de réalisation ou de décision),
  "questions": [ {"prompt": "question", "options": [{"text": "...", "correct": true/false}], "explanation": "explication courte basée sur la fiche"} ]
 }
