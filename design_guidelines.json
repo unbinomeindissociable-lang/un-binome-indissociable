@@ -1,0 +1,195 @@
+{
+  "app_name": "Un Binôme Indissociable",
+  "personality": "4 Tactile / Playful LIGHT with Professional Foundation",
+  "personality_one_liner": "A gamified, tactile learning experience that feels professionally grounded for civil security actors, driven by structured progression, immediate feedback loops, and satisfying chunky interactions.",
+  "color": {
+    "surface": "#FFFFFF",
+    "onSurface": "#111827",
+    "surfaceSecondary": "#F3F4F6",
+    "onSurfaceSecondary": "#1F2937",
+    "surfaceTertiary": "#E5E7EB",
+    "onSurfaceTertiary": "#374151",
+    "surfaceInverse": "#111827",
+    "onSurfaceInverse": "#F9FAFB",
+    "brand": "#0A2540",
+    "brandPrimary": "#0A2540",
+    "onBrandPrimary": "#FFFFFF",
+    "brandSecondary": "#E63946",
+    "onBrandSecondary": "#FFFFFF",
+    "brandTertiary": "#EAF0F6",
+    "onBrandTertiary": "#0A2540",
+    "success": "#10B981",
+    "onSuccess": "#FFFFFF",
+    "warning": "#F59E0B",
+    "onWarning": "#FFFFFF",
+    "error": "#E63946",
+    "onError": "#FFFFFF",
+    "info": "#3B82F6",
+    "onInfo": "#FFFFFF",
+    "border": "#E5E7EB",
+    "borderStrong": "#D1D5DB",
+    "divider": "#F3F4F6",
+    "muted": "#6B7280"
+  },
+  "typography": {
+    "displayFontFamily": "Fredoka",
+    "textFontFamily": "Nunito",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Generous spacing. Maintain touch targets >= 44pt. Use md/lg gaps between learning modules to keep the interface breathable.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 8,
+    "md": 16,
+    "lg": 24,
+    "pill": 999
+  },
+  "shadow_tier": "2",
+  "navigation": "bottom_tabs",
+  "icon_set": "Phosphor",
+  "glassmorphism": {
+    "enabled": "false",
+    "do's": [
+      "Avoid glassmorphism. Use solid, tactile, elevated surfaces with clear borders/shadows to reinforce the 'ludique' and interactive learning feel."
+    ],
+    "dont's": [
+      "No blurred backgrounds, keep colors flat and crisp for maximum accessibility during learning."
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-blur",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "Accueil Public (Home)",
+      "purpose": "Public landing introducing the value proposition to civil security actors.",
+      "states": {
+        "loading": "Centered spinner.",
+        "empty": "N/A",
+        "error": "Failed to load content, retry button."
+      },
+      "layout": "Hero illustration/image with a gradient scrim. Large, playful Fredoka headline. Clear 'Commencer' primary CTA sticky at the bottom. Use chunky cards to list features (Cours, QCM, Stats)."
+    },
+    {
+      "name": "Tableau de Bord (Learning Dashboard)",
+      "purpose": "Main learning hub showing current streak, daily goals, and direct access to next lessons.",
+      "states": {
+        "loading": "Skeleton of the learning path.",
+        "empty": "Welcome state, 'Start your first specialty' with a primary CTA.",
+        "error": "Could not load progress, retry button."
+      },
+      "layout": "Top bar with Streak (flame icon in warning color) and user avatar. Vertical learning path with connected nodes (8-12 per viewport) or chunky grid cards showing progression rings. Focus on momentum."
+    },
+    {
+      "name": "Bibliothèque des spécialités",
+      "purpose": "Hub to browse and select training categories.",
+      "states": {
+        "loading": "Card skeletons.",
+        "empty": "No specialties available.",
+        "error": "Failed to load library."
+      },
+      "layout": "2-column grid. Each specialty (SUAP, INCENDIE, ROUTIER, FORÊT) is a large tactile card with the background image overlaid by a gradient scrim (top-to-bottom, transparent to 80% surfaceInverse). Bold title centered at the bottom of the card."
+    },
+    {
+      "name": "Thèmes / Chapitres",
+      "purpose": "Drill-down into a specific specialty's syllabus.",
+      "states": {
+        "loading": "List skeletons.",
+        "empty": "No chapters available yet.",
+        "error": "Error loading chapters."
+      },
+      "layout": "Vertical list of chunky, rounded rows. Each row has a progress ring leading visual, the chapter title, and a locked/unlocked state chevron. Completed chapters get a success color highlight."
+    },
+    {
+      "name": "Cours (Course Reader)",
+      "purpose": "Distraction-free reading environment for training material.",
+      "states": {
+        "loading": "Text skeletons.",
+        "empty": "Content empty.",
+        "error": "Failed to load course."
+      },
+      "layout": "Top bar with close button and progress. 40% illustration/diagram at the top, followed by well-spaced text (Nunito, 1.5x line height). Sticky 'Continuer vers le QCM' button at the bottom."
+    },
+    {
+      "name": "QCM (Quiz View)",
+      "purpose": "Interactive assessment with immediate feedback.",
+      "states": {
+        "loading": "Spinner.",
+        "empty": "N/A",
+        "error": "Failed to load question."
+      },
+      "layout": "Top bar: Close (X) left, Progress bar center, Lives/Health right. Prompt area: Instructions in small text, prompt in 20-24pt Fredoka. Answer area: Lower half, large chunky tactile tiles for options. Sticky bottom CTA: Full-width 'Vérifier'. On submit, CTA transforms immediately to 'Continuer' with a colored feedback sheet popping up above it (Success Green or Error Red) containing the explanation."
+    },
+    {
+      "name": "Profil",
+      "purpose": "User identity, stats, and historical performance.",
+      "states": {
+        "loading": "Profile skeletons.",
+        "empty": "N/A",
+        "error": "Failed to load profile."
+      },
+      "layout": "Top section: Avatar selector (predefined icons in a horizontal scroll) and Username. Middle section: Stats grid (XP, chapters completed, accuracy). Bottom: History list."
+    },
+    {
+      "name": "Admin Dashboard",
+      "purpose": "CMS for managing content and users.",
+      "states": {
+        "loading": "Table skeletons.",
+        "empty": "No content yet.",
+        "error": "Failed to load CMS data."
+      },
+      "layout": "Professional, clean list/table views. Segmented controls for Users vs Content. Clear 'Ajouter' FAB. Focus on utility over playfulness here."
+    }
+  ],
+  "images": {
+    "suap_cover": {
+      "url": "https://images.pexels.com/photos/8942043/pexels-photo-8942043.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "alt": "Paramedic opening ambulance doors"
+    },
+    "incendie_cover": {
+      "url": "https://images.unsplash.com/photo-1576707995936-a6cffe26ef7b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzN8MHwxfHNlYXJjaHwxfHxmaXJlZmlnaHRlciUyMHJlc2N1ZSUyMHRyYWluaW5nfGVufDB8fHx8MTc5NjgzOTU1Mnww&ixlib=rb-4.1.0&q=85",
+      "alt": "Firefighters spraying water on fire"
+    },
+    "routier_cover": {
+      "url": "https://images.unsplash.com/photo-1556086744-7502d61b1af5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njd8MHwxfHNlYXJjaHwxfHxjYXIlMjBjcmFzaCUyMHJlc2N1ZSUyMGZpcmVmaWdodGVyfGVufDB8fHx8MTc5NjgzOTU1Mnww&ixlib=rb-4.1.0&q=85",
+      "alt": "Car crash rescue"
+    },
+    "foret_cover": {
+      "url": "https://images.unsplash.com/photo-1613858636109-354616495373?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzB8MHwxfHNlYXJjaHwxfHxmb3Jlc3QlMjBmaXJlJTIwZmlyZWZpZ2h0ZXJ8ZW58MHx8fHwxNzk2ODM5NTUyfDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Forest fire silhouette"
+    }
+  },
+  "instructions_to_main_agent": [
+    "CRITICAL COLOR RULE: The user explicitly requested 'Bleu marine' and 'Rouge'. Do not ignore this. Primary brand color MUST be the defined Navy (#0A2540) and secondary/error accents MUST be the defined Red (#E63946).",
+    "UI STYLE: Build a 'Tactile / Playful' UI inspired by Duolingo but professionally grounded for adults. Use chunky buttons, clear progress rings, large radii (md/lg), and 2pt elevations (Shadow Tier 2).",
+    "QCM LAYOUT: The quiz screen layout is paramount. Implement a top bar with a close button and progress bar. Keep the prompt in the upper half (large typography) and chunky answer tiles in the lower half for thumb reachability. The primary CTA must be sticky at the absolute bottom of the screen.",
+    "QCM FEEDBACK: Feedback must be immediate. When an answer is submitted, the sticky CTA transforms into 'Continuer', and a colored feedback sheet (Success/Green or Error/Red) slides up right above it containing the explanation.",
+    "TYPOGRAPHY: Use 'Fredoka' for headings and large display numbers/scores to give a friendly learning vibe, and 'Nunito' for body text and long-form course reading to maintain high legibility.",
+    "IMAGE OVERLAYS: For the Specialty Library cards (SUAP, INCENDIE, etc.), use the provided images as backgrounds. YOU MUST use an expo-linear-gradient scrim over them (transparent -> 80% surfaceInverse at the bottom) so the white text layered on top remains readable.",
+    "AVATARS: Do not generate photo avatars. The prompt asks for 'choix parmi des icônes prédéfinies'. Use large, colorful icon tiles from the Phosphor icon set (e.g., Smiley, Shield, Fire) mapped to playful background tints (brandTertiary) for avatar selection.",
+    "HAPTICS: Integrate haptic feedback (expo-haptics) on answer selection (light), answer submission (medium), and correct/incorrect feedback (success/error types)."
+  ]
+}

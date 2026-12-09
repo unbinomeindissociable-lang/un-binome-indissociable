@@ -1,108 +1,640 @@
-import asyncio
-from contextlib import suppress
-from fastapi import FastAPI, APIRouter, Query
-from dotenv import load_dotenv
-from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
-from pymongo import ASCENDING, DESCENDING, IndexModel
-import os
-import logging
-from pathlib import Path
-from pydantic import BaseModel, Field
-from typing import List
-import uuid
-from datetime import datetime, timezone
+"""Un Binôme Indissociable - API.
 
+Architecture: FastAPI + MongoDB. All data access goes through `db` collections
+named like future Supabase tables (users, specialties, themes, chapters,
+subchapters, courses, questions, attempts, mistakes) so a later migration to
+Supabase (Postgres) is a 1:1 table mapping.
+"""
+import asyncio
+import logging
+import os
+import re
+from contextlib import suppress
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Annotated, Any, List, Literal, Optional
+
+import bcrypt
+import jwt
+from bson import ObjectId
+from dotenv import load_dotenv
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from motor.motor_asyncio import AsyncIOMotorClient
+from pydantic import BaseModel, BeforeValidator, ConfigDict, EmailStr, Field
+from pymongo import ASCENDING, DESCENDING, IndexModel
+from starlette.middleware.cors import CORSMiddleware
 
 ROOT_DIR = Path(__file__).parent
-load_dotenv(ROOT_DIR / '.env')
+load_dotenv(ROOT_DIR / ".env")
 
-# MongoDB connection
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
+client = AsyncIOMotorClient(os.environ["MONGO_URL"])
+db = client[os.environ["DB_NAME"]]
+JWT_SECRET = os.environ["JWT_SECRET"]
+JWT_DAYS = 30
+logger = logging.getLogger("binome")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 
-# One entry per collection: every field a route filters, sorts or dedupes on. Add the index in the same edit as the query.
+# ---------------------------------------------------------------- content tree
+# kind -> (parent field, parent kind)
+LEVELS: dict[str, tuple[Optional[str], Optional[str]]] = {
+    "specialties": (None, None),
+    "themes": ("specialty_id", "specialties"),
+    "chapters": ("theme_id", "themes"),
+    "subchapters": ("chapter_id", "chapters"),
+    "courses": ("subchapter_id", "subchapters"),
+    "questions": ("course_id", "courses"),
+}
+Kind = Literal["specialties", "themes", "chapters", "subchapters", "courses", "questions"]
+
 INDEXES: dict[str, list[IndexModel]] = {
-    "status_checks": [
-        IndexModel([("id", ASCENDING)], name="id", unique=True),
-        IndexModel([("timestamp", DESCENDING)], name="timestamp_desc"),
-    ],
+    "users": [IndexModel([("email", ASCENDING)], name="email", unique=True)],
+    "attempts": [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)], name="user_created")],
+    "mistakes": [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)], name="user_created")],
+    **{
+        k: [IndexModel([(p or "order", ASCENDING), ("order", ASCENDING)], name="parent_order"),
+            IndexModel([("specialty_id", ASCENDING)], name="specialty")]
+        for k, (p, _) in LEVELS.items()
+    },
 }
 
 
 async def ensure_indexes() -> None:
     for collection, models in INDEXES.items():
-        for model in models:  # one at a time so a bad spec skips only itself
+        for model in models:
             try:
                 await db[collection].create_indexes([model])
-            except Exception as exc:  # never block boot on an index; the log line names what to fix
-                logging.getLogger(__name__).error("ensure_indexes(%s.%s): %s", collection, model.document["name"], exc)
+            except Exception as exc:
+                logger.error("ensure_indexes(%s.%s): %s", collection, model.document["name"], exc)
 
-# Create the main app without a prefix
-app = FastAPI()
 
-# Probe endpoint for the deployer and pod health checks: root-level (not /api), no DB call.
+# ---------------------------------------------------------------- models
+PyObjectId = Annotated[str, BeforeValidator(lambda v: str(v) if isinstance(v, ObjectId) else v)]
+
+
+class BaseDocument(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="ignore")
+    id: PyObjectId = Field(alias="_id")
+
+    @classmethod
+    def from_mongo(cls, doc: dict):
+        return cls.model_validate(doc)
+
+    def to_mongo(self) -> dict:
+        d = self.model_dump(exclude={"id"})
+        return d
+
+
+AVATARS = ["shield-account", "fire", "fire-truck", "ambulance", "medical-bag", "heart-pulse", "lifebuoy",
+           "account-hard-hat", "pine-tree-fire", "car-emergency", "star-four-points", "trophy"]
+STATUTS = ["pompier_pro", "pompier_volontaire", "uiisc_riisc", "secouriste", "sante", "sauveteur", "civil", "autre"]
+
+
+class UserOut(BaseDocument):
+    email: str
+    pseudo: str
+    statut: str = "autre"
+    avatar: str = "shield-account"
+    role: str = "user"
+    created_at: Optional[str] = None
+
+
+class RegisterIn(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+    pseudo: str = Field(min_length=2, max_length=30)
+    statut: str = "autre"
+
+
+class LoginIn(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class ProfileIn(BaseModel):
+    pseudo: Optional[str] = Field(default=None, min_length=2, max_length=30)
+    statut: Optional[str] = None
+    avatar: Optional[str] = None
+
+
+class Option(BaseModel):
+    text: str = Field(min_length=1)
+    correct: bool = False
+
+
+class ContentIn(BaseModel):
+    """Union of editable fields for every level; unused fields are ignored per kind."""
+    title: Optional[str] = None
+    description: Optional[str] = ""
+    code: Optional[str] = None
+    image_url: Optional[str] = None
+    content: Optional[str] = None
+    prompt: Optional[str] = None
+    options: Optional[List[Option]] = None
+    explanation: Optional[str] = None
+    order: int = 0
+    published: bool = False
+    parent_id: Optional[str] = None
+
+
+class ContentOut(BaseDocument):
+    title: Optional[str] = None
+    description: Optional[str] = ""
+    code: Optional[str] = None
+    image_url: Optional[str] = None
+    content: Optional[str] = None
+    prompt: Optional[str] = None
+    options: Optional[List[Option]] = None
+    explanation: Optional[str] = None
+    order: int = 0
+    published: bool = False
+    specialty_id: Optional[str] = None
+    parent_id: Optional[str] = None
+    children_count: Optional[int] = None
+
+
+class AnswerIn(BaseModel):
+    question_id: str
+    selected: List[int]
+
+
+class StartAttemptIn(BaseModel):
+    course_id: str
+
+
+# ---------------------------------------------------------------- helpers
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def oid(value: str) -> ObjectId:
+    if not ObjectId.is_valid(value):
+        raise HTTPException(404, "Élément introuvable")
+    return ObjectId(value)
+
+
+def hash_pw(p: str) -> str:
+    return bcrypt.hashpw(p.encode(), bcrypt.gensalt()).decode()
+
+
+def verify_pw(p: str, h: str) -> bool:
+    try:
+        return bcrypt.checkpw(p.encode(), h.encode())
+    except ValueError:
+        return False
+
+
+def make_token(user_id: str) -> str:
+    n = datetime.now(timezone.utc)
+    return jwt.encode({"sub": user_id, "iat": n, "exp": n + timedelta(days=JWT_DAYS)}, JWT_SECRET, algorithm="HS256")
+
+
+bearer = HTTPBearer(auto_error=False)
+
+
+async def current_user(creds: Optional[HTTPAuthorizationCredentials] = Depends(bearer)) -> dict:
+    if not creds:
+        raise HTTPException(401, "Authentification requise")
+    try:
+        payload = jwt.decode(creds.credentials, JWT_SECRET, algorithms=["HS256"])
+        user = await db.users.find_one({"_id": ObjectId(payload["sub"])})
+    except Exception:
+        user = None
+    if not user:
+        raise HTTPException(401, "Session invalide ou expirée")
+    return user
+
+
+async def optional_user(creds: Optional[HTTPAuthorizationCredentials] = Depends(bearer)) -> Optional[dict]:
+    if not creds:
+        return None
+    try:
+        return await current_user(creds)
+    except HTTPException:
+        return None
+
+
+async def admin_user(user: dict = Depends(current_user)) -> dict:
+    if user.get("role") != "admin":
+        raise HTTPException(403, "Accès réservé aux administrateurs")
+    return user
+
+
+def content_out(kind: str, doc: dict, with_answers: bool) -> dict:
+    parent_field = LEVELS[kind][0]
+    doc = {**doc, "parent_id": doc.get(parent_field) if parent_field else None}
+    out = ContentOut.from_mongo(doc).model_dump()
+    if kind == "questions" and not with_answers and out.get("options"):
+        out["options"] = [{"text": o["text"], "correct": False} for o in out["options"]]
+        out["explanation"] = None
+        out["multiple"] = sum(1 for o in doc["options"] if o.get("correct")) > 1
+    return out
+
+
+def child_kind(kind: str) -> Optional[str]:
+    return next((k for k, (_, pk) in LEVELS.items() if pk == kind), None)
+
+
+# ---------------------------------------------------------------- app
+app = FastAPI(title="Un Binôme Indissociable")
+
+
 @app.get("/health", include_in_schema=False)
 @app.head("/health", include_in_schema=False)
 async def health():
     return {"status": "ok"}
 
-# Create a router with the /api prefix
-api_router = APIRouter(prefix="/api")
+
+api = APIRouter(prefix="/api")
 
 
-# Define Models
-class StatusCheck(BaseModel):
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class StatusCheckCreate(BaseModel):
-    client_name: str
-
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
+@api.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Un Binôme Indissociable API"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.dict()
-    status_obj = StatusCheck(**status_dict)
-    _ = await db.status_checks.insert_one(status_obj.dict())
-    return status_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks(limit: int = Query(20, ge=1, le=100)):
-    status_checks = await db.status_checks.find({}, {"_id": 0}).sort("timestamp", -1).limit(limit).to_list(limit)
-    return [StatusCheck(**status_check) for status_check in status_checks]
+# ---- auth
+@api.post("/auth/register")
+async def register(body: RegisterIn):
+    if body.statut not in STATUTS:
+        raise HTTPException(422, "Statut invalide")
+    email = body.email.lower()
+    if await db.users.find_one({"email": email}):
+        raise HTTPException(409, "Un compte existe déjà avec cet email")
+    doc = {"email": email, "password_hash": hash_pw(body.password), "pseudo": body.pseudo.strip(),
+           "statut": body.statut, "avatar": "shield-account", "role": "user", "created_at": now_iso()}
+    res = await db.users.insert_one(doc)
+    doc["_id"] = res.inserted_id
+    return {"token": make_token(str(res.inserted_id)), "user": UserOut.from_mongo(doc).model_dump()}
 
-# Include the router in the main app
-app.include_router(api_router)
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+@api.post("/auth/login")
+async def login(body: LoginIn):
+    user = await db.users.find_one({"email": body.email.lower()})
+    if not user or not verify_pw(body.password, user["password_hash"]):
+        raise HTTPException(401, "Email ou mot de passe incorrect")
+    return {"token": make_token(str(user["_id"])), "user": UserOut.from_mongo(user).model_dump()}
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
+
+@api.get("/auth/me")
+async def me(user: dict = Depends(current_user)):
+    return UserOut.from_mongo(user).model_dump()
+
+
+@api.patch("/me/profile")
+async def update_profile(body: ProfileIn, user: dict = Depends(current_user)):
+    upd = {k: v for k, v in body.model_dump().items() if v is not None}
+    if "statut" in upd and upd["statut"] not in STATUTS:
+        raise HTTPException(422, "Statut invalide")
+    if "avatar" in upd and upd["avatar"] not in AVATARS:
+        raise HTTPException(422, "Avatar invalide")
+    if upd:
+        await db.users.update_one({"_id": user["_id"]}, {"$set": upd})
+    return UserOut.from_mongo(await db.users.find_one({"_id": user["_id"]})).model_dump()
+
+
+# ---- public content (published only, admins see everything)
+@api.get("/content/{kind}")
+async def list_content(kind: Kind, parent_id: Optional[str] = None, user: Optional[dict] = Depends(optional_user)):
+    is_admin = bool(user and user.get("role") == "admin")
+    q: dict[str, Any] = {}
+    parent_field = LEVELS[kind][0]
+    if parent_field:
+        if not parent_id:
+            raise HTTPException(422, "parent_id requis")
+        q[parent_field] = parent_id
+    if not is_admin:
+        q["published"] = True
+    docs = await db[kind].find(q).sort("order", 1).to_list(500)
+    ck = child_kind(kind)
+    out = []
+    for d in docs:
+        item = content_out(kind, d, with_answers=is_admin)
+        if ck:
+            cq = {LEVELS[ck][0]: str(d["_id"])}
+            if not is_admin:
+                cq["published"] = True
+            item["children_count"] = await db[ck].count_documents(cq)
+        out.append(item)
+    return out
+
+
+@api.get("/content/{kind}/{item_id}")
+async def get_content(kind: Kind, item_id: str, user: Optional[dict] = Depends(optional_user)):
+    is_admin = bool(user and user.get("role") == "admin")
+    doc = await db[kind].find_one({"_id": oid(item_id)})
+    if not doc or (not doc.get("published") and not is_admin):
+        raise HTTPException(404, "Élément introuvable")
+    item = content_out(kind, doc, with_answers=is_admin)
+    # breadcrumb
+    crumbs = []
+    k, d = kind, doc
+    while LEVELS[k][0]:
+        pf, pk = LEVELS[k]
+        d = await db[pk].find_one({"_id": oid(d[pf])})
+        if not d:
+            break
+        crumbs.insert(0, {"kind": pk, "id": str(d["_id"]), "title": d.get("title")})
+        k = pk
+    item["breadcrumb"] = crumbs
+    return item
+
+
+@api.get("/specialties/{sid}/tree")
+async def specialty_tree(sid: str, user: Optional[dict] = Depends(optional_user)):
+    """Themes -> chapters -> subchapters -> courses for one specialty (titles only)."""
+    is_admin = bool(user and user.get("role") == "admin")
+    base = {"specialty_id": sid} if is_admin else {"specialty_id": sid, "published": True}
+    proj = {"title": 1, "order": 1, "published": 1, "description": 1,
+            "theme_id": 1, "chapter_id": 1, "subchapter_id": 1, "specialty_id": 1}
+    themes = await db.themes.find(base, proj).sort("order", 1).to_list(500)
+    chapters = await db.chapters.find(base, proj).sort("order", 1).to_list(1000)
+    subs = await db.subchapters.find(base, proj).sort("order", 1).to_list(2000)
+    courses = await db.courses.find(base, proj).sort("order", 1).to_list(5000)
+    done = set()
+    if user:
+        done = set(await db.attempts.distinct("course_id", {"user_id": str(user["_id"]), "finished": True}))
+
+    def s(d, kind):
+        return content_out(kind, d, with_answers=False)
+
+    def build_courses(sub_id):
+        return [{**s(c, "courses"), "completed": str(c["_id"]) in done}
+                for c in courses if c.get("subchapter_id") == sub_id]
+
+    tree = []
+    for t in themes:
+        tid = str(t["_id"])
+        chs = []
+        for c in [c for c in chapters if c.get("theme_id") == tid]:
+            cid = str(c["_id"])
+            chs.append({**s(c, "chapters"), "subchapters": [
+                {**s(sc, "subchapters"), "courses": build_courses(str(sc["_id"]))}
+                for sc in subs if sc.get("chapter_id") == cid]})
+        tree.append({**s(t, "themes"), "chapters": chs})
+    return tree
+
+
+# ---- quiz / attempts
+@api.post("/attempts")
+async def start_attempt(body: StartAttemptIn, user: dict = Depends(current_user)):
+    course = await db.courses.find_one({"_id": oid(body.course_id)})
+    if not course or (not course.get("published") and user.get("role") != "admin"):
+        raise HTTPException(404, "Cours introuvable")
+    qs = await db.questions.find({"course_id": body.course_id, "published": True}).sort("order", 1).to_list(200)
+    if not qs:
+        raise HTTPException(400, "Aucune question publiée pour ce cours")
+    doc = {"user_id": str(user["_id"]), "course_id": body.course_id, "course_title": course.get("title"),
+           "specialty_id": course.get("specialty_id"), "question_ids": [str(q["_id"]) for q in qs],
+           "answers": [], "finished": False, "score": 0, "total": len(qs), "created_at": now_iso()}
+    res = await db.attempts.insert_one(doc)
+    return {"attempt_id": str(res.inserted_id), "course_title": course.get("title"),
+            "questions": [content_out("questions", q, with_answers=False) for q in qs]}
+
+
+async def own_attempt(attempt_id: str, user: dict) -> dict:
+    a = await db.attempts.find_one({"_id": oid(attempt_id), "user_id": str(user["_id"])})
+    if not a:
+        raise HTTPException(404, "Session d'exercice introuvable")
+    return a
+
+
+@api.post("/attempts/{attempt_id}/answer")
+async def answer(attempt_id: str, body: AnswerIn, user: dict = Depends(current_user)):
+    a = await own_attempt(attempt_id, user)
+    if a["finished"]:
+        raise HTTPException(400, "Session déjà terminée")
+    if body.question_id not in a["question_ids"]:
+        raise HTTPException(400, "Question hors de cette session")
+    if any(x["question_id"] == body.question_id for x in a["answers"]):
+        raise HTTPException(409, "Question déjà répondue")
+    q = await db.questions.find_one({"_id": oid(body.question_id)})
+    if not q:
+        raise HTTPException(404, "Question introuvable")
+    if not body.selected or any(i < 0 or i >= len(q.get("options", [])) for i in body.selected):
+        raise HTTPException(422, "Réponse invalide")
+    correct_idx = sorted(i for i, o in enumerate(q.get("options", [])) if o.get("correct"))
+    is_correct = sorted(set(body.selected)) == correct_idx
+    await db.attempts.update_one({"_id": a["_id"]}, {"$push": {"answers": {
+        "question_id": body.question_id, "selected": sorted(set(body.selected)), "correct": is_correct}}})
+    if not is_correct:
+        await db.mistakes.insert_one({"user_id": str(user["_id"]), "question_id": body.question_id,
+                                      "course_id": a["course_id"], "prompt": q.get("prompt"),
+                                      "selected": body.selected, "correct_indices": correct_idx,
+                                      "created_at": now_iso()})
+    return {"correct": is_correct, "correct_indices": correct_idx, "explanation": q.get("explanation") or ""}
+
+
+@api.post("/attempts/{attempt_id}/finish")
+async def finish_attempt(attempt_id: str, user: dict = Depends(current_user)):
+    a = await own_attempt(attempt_id, user)
+    score = sum(1 for x in a["answers"] if x["correct"])
+    await db.attempts.update_one({"_id": a["_id"]}, {"$set": {"finished": True, "score": score, "finished_at": now_iso()}})
+    return await get_attempt(attempt_id, user)
+
+
+@api.get("/attempts/{attempt_id}")
+async def get_attempt(attempt_id: str, user: dict = Depends(current_user)):
+    a = await own_attempt(attempt_id, user)
+    qmap = {str(q["_id"]): q for q in await db.questions.find(
+        {"_id": {"$in": [ObjectId(i) for i in a["question_ids"]]}}).to_list(200)}
+    details = []
+    for x in a["answers"]:
+        q = qmap.get(x["question_id"], {})
+        details.append({"question_id": x["question_id"], "prompt": q.get("prompt"), "correct": x["correct"],
+                        "selected": x["selected"], "options": q.get("options", []),
+                        "explanation": q.get("explanation") or ""})
+    score = sum(1 for x in a["answers"] if x["correct"])
+    return {"id": str(a["_id"]), "course_id": a["course_id"], "course_title": a.get("course_title"),
+            "finished": a["finished"], "score": score, "total": a["total"],
+            "percent": round(100 * score / a["total"]) if a["total"] else 0,
+            "created_at": a["created_at"], "details": details}
+
+
+# ---- stats & history
+@api.get("/me/stats")
+async def my_stats(user: dict = Depends(current_user)):
+    uid = str(user["_id"])
+    attempts = await db.attempts.find({"user_id": uid, "finished": True}).to_list(5000)
+    answered = sum(len(a["answers"]) for a in attempts)
+    correct = sum(sum(1 for x in a["answers"] if x["correct"]) for a in attempts)
+    done_courses = {a["course_id"] for a in attempts}
+    specs = await db.specialties.find({"published": True}).sort("order", 1).to_list(100)
+    per_spec = []
+    for s in specs:
+        sid = str(s["_id"])
+        ids = [str(c["_id"]) for c in await db.courses.find({"specialty_id": sid, "published": True}, {"_id": 1}).to_list(5000)]
+        sa = [a for a in attempts if a.get("specialty_id") == sid]
+        per_spec.append({"id": sid, "title": s.get("title"), "code": s.get("code"),
+                         "total_courses": len(ids), "completed_courses": len(done_courses & set(ids)),
+                         "attempts": len(sa),
+                         "accuracy": round(100 * sum(a["score"] for a in sa) / max(1, sum(a["total"] for a in sa)))})
+    days = sorted({a["created_at"][:10] for a in attempts}, reverse=True)
+    streak, cursor = 0, datetime.now(timezone.utc).date()
+    for d in days:
+        if d == cursor.isoformat():
+            streak += 1
+            cursor -= timedelta(days=1)
+        elif streak == 0 and d == (cursor - timedelta(days=1)).isoformat():
+            streak, cursor = 1, cursor - timedelta(days=2)
+        else:
+            break
+    return {"attempts": len(attempts), "questions_answered": answered, "correct_answers": correct,
+            "accuracy": round(100 * correct / answered) if answered else 0,
+            "courses_completed": len(done_courses), "mistakes": await db.mistakes.count_documents({"user_id": uid}),
+            "streak_days": streak, "per_specialty": per_spec}
+
+
+@api.get("/me/history")
+async def my_history(limit: int = Query(50, ge=1, le=200), user: dict = Depends(current_user)):
+    docs = await db.attempts.find({"user_id": str(user["_id"]), "finished": True}).sort("created_at", -1).to_list(limit)
+    return [{"id": str(a["_id"]), "course_id": a["course_id"], "course_title": a.get("course_title"),
+             "score": a["score"], "total": a["total"],
+             "percent": round(100 * a["score"] / a["total"]) if a["total"] else 0,
+             "created_at": a["created_at"]} for a in docs]
+
+
+@api.get("/me/mistakes")
+async def my_mistakes(limit: int = Query(30, ge=1, le=200), user: dict = Depends(current_user)):
+    docs = await db.mistakes.find({"user_id": str(user["_id"])}).sort("created_at", -1).to_list(limit)
+    return [{"id": str(d["_id"]), "prompt": d.get("prompt"), "course_id": d.get("course_id"),
+             "created_at": d["created_at"]} for d in docs]
+
+
+# ---- admin
+FIELDS = {
+    "specialties": ["title", "description", "code", "image_url"],
+    "themes": ["title", "description"],
+    "chapters": ["title", "description"],
+    "subchapters": ["title", "description"],
+    "courses": ["title", "description", "content"],
+    "questions": ["prompt", "options", "explanation"],
+}
+
+
+def validate_payload(kind: str, body: ContentIn) -> dict:
+    data = {f: getattr(body, f) for f in FIELDS[kind]}
+    if kind == "questions":
+        if not (body.prompt or "").strip():
+            raise HTTPException(422, "L'intitulé de la question est requis")
+        opts = body.options or []
+        if len(opts) < 2:
+            raise HTTPException(422, "Au moins 2 réponses sont requises")
+        if not any(o.correct for o in opts):
+            raise HTTPException(422, "Au moins une bonne réponse est requise")
+        data["options"] = [o.model_dump() for o in opts]
+    elif not (body.title or "").strip():
+        raise HTTPException(422, "Le titre est requis")
+    data["order"] = body.order
+    data["published"] = body.published
+    return data
+
+
+@api.post("/admin/content/{kind}")
+async def admin_create(kind: Kind, body: ContentIn, _: dict = Depends(admin_user)):
+    data = validate_payload(kind, body)
+    pf, pk = LEVELS[kind]
+    if pf:
+        parent = await db[pk].find_one({"_id": oid(body.parent_id or "")})
+        if not parent:
+            raise HTTPException(422, "Parent introuvable")
+        data[pf] = body.parent_id
+        data["specialty_id"] = body.parent_id if pk == "specialties" else parent.get("specialty_id")
+    data["created_at"] = now_iso()
+    res = await db[kind].insert_one(data)
+    if kind == "specialties":
+        await db.specialties.update_one({"_id": res.inserted_id}, {"$set": {"specialty_id": str(res.inserted_id)}})
+    return content_out(kind, await db[kind].find_one({"_id": res.inserted_id}), with_answers=True)
+
+
+@api.put("/admin/content/{kind}/{item_id}")
+async def admin_update(kind: Kind, item_id: str, body: ContentIn, _: dict = Depends(admin_user)):
+    data = validate_payload(kind, body)
+    data["updated_at"] = now_iso()
+    res = await db[kind].update_one({"_id": oid(item_id)}, {"$set": data})
+    if not res.matched_count:
+        raise HTTPException(404, "Élément introuvable")
+    return content_out(kind, await db[kind].find_one({"_id": oid(item_id)}), with_answers=True)
+
+
+@api.patch("/admin/content/{kind}/{item_id}/publish")
+async def admin_publish(kind: Kind, item_id: str, published: bool = Query(...), _: dict = Depends(admin_user)):
+    res = await db[kind].update_one({"_id": oid(item_id)}, {"$set": {"published": published}})
+    if not res.matched_count:
+        raise HTTPException(404, "Élément introuvable")
+    return {"id": item_id, "published": published}
+
+
+@api.delete("/admin/content/{kind}/{item_id}")
+async def admin_delete(kind: Kind, item_id: str, _: dict = Depends(admin_user)):
+    ck = child_kind(kind)
+    if ck and await db[ck].count_documents({LEVELS[ck][0]: item_id}):
+        raise HTTPException(409, "Supprimez d'abord les éléments enfants")
+    res = await db[kind].delete_one({"_id": oid(item_id)})
+    if not res.deleted_count:
+        raise HTTPException(404, "Élément introuvable")
+    return {"deleted": True}
+
+
+@api.get("/admin/users")
+async def admin_users(search: str = "", _: dict = Depends(admin_user)):
+    q = {"$or": [{"email": {"$regex": re.escape(search), "$options": "i"}},
+                 {"pseudo": {"$regex": re.escape(search), "$options": "i"}}]} if search else {}
+    users = await db.users.find(q).sort("created_at", -1).to_list(500)
+    out = []
+    for u in users:
+        item = UserOut.from_mongo(u).model_dump()
+        item["attempts"] = await db.attempts.count_documents({"user_id": str(u["_id"]), "finished": True})
+        out.append(item)
+    return out
+
+
+@api.get("/admin/overview")
+async def admin_overview(_: dict = Depends(admin_user)):
+    counts = {k: await db[k].count_documents({}) for k in LEVELS}
+    return {"users": await db.users.count_documents({}),
+            "attempts": await db.attempts.count_documents({"finished": True}), "counts": counts}
+
+
+app.include_router(api)
+app.add_middleware(CORSMiddleware, allow_credentials=False, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+# ---------------------------------------------------------------- seed
+DEFAULT_SPECIALTIES = [
+    ("SUAP", "SUAP", "Secours d'urgence aux personnes : bilans, gestes de secours, prise en charge des victimes."),
+    ("INCENDIE", "INC", "Lutte contre l'incendie : établissements, ventilation, sécurité en intervention."),
+    ("SECOURS ROUTIER", "SR", "Désincarcération, balisage et prise en charge des victimes d'accidents de la route."),
+    ("FEUX DE FORÊT", "FDF", "Feux d'espaces naturels : stratégie, tactique, sécurité des personnels."),
+]
+
+
+async def seed() -> None:
+    email, pw = os.environ.get("ADMIN_EMAIL"), os.environ.get("ADMIN_PASSWORD")
+    if email and pw:
+        existing = await db.users.find_one({"email": email.lower()})
+        if not existing:
+            await db.users.insert_one({"email": email.lower(), "password_hash": hash_pw(pw), "pseudo": "Admin",
+                                       "statut": "autre", "avatar": "shield-account", "role": "admin",
+                                       "created_at": now_iso()})
+        elif existing.get("role") != "admin":
+            await db.users.update_one({"_id": existing["_id"]}, {"$set": {"role": "admin"}})
+    if await db.specialties.count_documents({}) == 0:
+        for i, (title, code, desc) in enumerate(DEFAULT_SPECIALTIES):
+            res = await db.specialties.insert_one({"title": title, "code": code, "description": desc,
+                                                   "image_url": None, "order": i, "published": True,
+                                                   "created_at": now_iso()})
+            await db.specialties.update_one({"_id": res.inserted_id}, {"$set": {"specialty_id": str(res.inserted_id)}})
+
 
 @app.on_event("startup")
-async def start_index_build():
-    app.state.index_task = asyncio.create_task(ensure_indexes())  # background: a big index build must not block boot
+async def startup():
+    app.state.index_task = asyncio.create_task(ensure_indexes())
+    await seed()
+
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
-    app.state.index_task.cancel()  # stop a build still running before its client closes
+    app.state.index_task.cancel()
     with suppress(asyncio.CancelledError):
         await app.state.index_task
     client.close()

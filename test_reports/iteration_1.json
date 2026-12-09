@@ -1,0 +1,50 @@
+{
+  "summary": "Backend: 16/16 pytest pass (auth, profile, admin CRUD/publish/409 delete/403, public visibility + hidden answers, tree/breadcrumb, full QCM flow incl. multi-correct, stats/history/mistakes, cross-user isolation). Frontend (390x844): landing, register (validation + duplicate errors), login (error), dashboard, admin UI creation of theme→chapter→subchapter→course→2 questions (one with 2 correct) all published, publish toggle (anon tree reflects), two-tap delete shows 409 message, admin users search, learner flow Spécialités→SUAP→theme→course→QCM→feedback w/ explanation→results 50%→stats/history/dashboard 'Reprendre' updated, profile avatar/statut/pseudo save persists. 1 medium bug: Profile form fields empty/default on cold load/refresh of /profile. Deprecated import detected: expo-router/unstable-native-tabs.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/attempts/{id}/answer", "issue": "selected indices not validated (e.g. [99] or negatives accepted, 200 and marked wrong). Should 422 when index out of range of options."},
+      {"endpoint": "PATCH /api/me/profile", "issue": "avatar value not validated against predefined avatar list (any string accepted)."},
+      {"endpoint": "DELETE /api/admin/content/courses|questions", "issue": "Deleting a course/questions leaves orphaned attempts and mistakes; history entry still points to deleted course (Recommencer -> 404)."},
+      {"endpoint": "GET /api/content/{kind}/{id}, POST /api/attempts", "issue": "Only the item's own 'published' flag is checked; a published course under an unpublished theme/chapter remains reachable by direct id."},
+      {"endpoint": "startup", "issue": "@app.on_event is deprecated in FastAPI; prefer lifespan handler. server.py is 632 lines (near 700 limit)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Profile screen (app/(tabs)/profile.tsx:26-28)", "issue": "pseudo/statut/avatar useState initialised from `user` at mount; when screen mounts before /auth/me resolves (refresh or deep link to /profile) the pseudo input is empty and statut/avatar show defaults, never re-synced. Saving then fails ('au moins 2 caractères') or overwrites statut/avatar with defaults. Fix: useEffect syncing state when user?.id changes.", "testID": "profile-pseudo-input", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Admin dashboard", "issues": ["KPI label 'Utilisateurs' wraps mid-word ('Utilisateur' / 's') at 390px width (admin-kpi-Utilisateurs)."]},
+      {"screen": "Admin content list", "issues": ["Pluralisation bug in child-count badge: '1 chapitres', '1 thèmes' etc. (src/components/admin-content-list.tsx:54)."]},
+      {"screen": "Quiz feedback (multi-answer)", "issues": ["After a wrong answer, correct options the user did NOT select are styled identically to selected ones (green check), so the user cannot see what they picked vs. missed. Results screen distinguishes '(votre choix)' but quiz screen does not."]},
+      {"screen": "Landing", "issues": ["White brand title 'Un Binôme Indissociable' at top sits on bright smoke area of hero image – low contrast; consider darker gradient overlay at top."]}
+    ],
+    "react_native_issues": [
+      {"component": "NativeTabs import", "issue": "Console warning: `expo-router/unstable-native-tabs` is deprecated, use `expo-router/native-tabs`. Reference: /app/frontend/app/(tabs)/_layout.tsx:2"}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_binome_api.py", "/app/backend/tests/cleanup_ui_test_data.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Fix Profile form state sync: add useEffect to set pseudo/statut/avatar when user loads (app/(tabs)/profile.tsx).",
+    "Migrate import in app/(tabs)/_layout.tsx from 'expo-router/unstable-native-tabs' to 'expo-router/native-tabs'.",
+    "Validate answer indices (0 <= i < len(options), non-empty) in POST /api/attempts/{id}/answer -> 422.",
+    "Validate avatar against predefined list in PATCH /api/me/profile.",
+    "Fix pluralisation in admin child-count badges; prevent 'Utilisateurs' KPI label mid-word wrap (smaller font / numberOfLines+adjustsFontSizeToFit).",
+    "Quiz feedback: distinguish 'selected & correct', 'missed correct' and 'selected & wrong' states for multi-answer questions.",
+    "Optional: cascade/handle orphaned attempts/mistakes on course/question delete; check ancestor publish state for direct-id access."
+  ],
+  "critical_code_review_comments": [
+    "Backend: Pydantic validation, ObjectId validation (404 on invalid id), _id excluded, env-based MONGO_URL/JWT_SECRET – good.",
+    "Answers correctly hidden for non-admins (options.correct=false, explanation=null) in list and attempt start.",
+    "Frontend uses process.env.EXPO_PUBLIC_BACKEND_URL (src/api.ts:4), testIDs present on all key interactive elements, loading/error/empty states via StateView."
+  ],
+  "updated_files": ["/app/backend/tests/test_binome_api.py", "/app/backend/tests/cleanup_ui_test_data.py"],
+  "success_rate": {"backend": "100% (16/16)", "frontend": "~95% (all flows work; 1 medium profile cold-load bug)"},
+  "seed_data_creation": "All TEST_ content (API + UI hierarchy under SUAP) deleted by id after testing; SUAP tree is empty again. Remaining: 3 TEST_ learner accounts (test_*@example.com, test_ui_74636@example.com / Passw0rd!, pseudo TEST_Renamed) with their attempts/mistakes – no user-delete endpoint exists. Admin account pseudo/role untouched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: EXPO_BACKEND_URL=$(grep EXPO_PUBLIC_BACKEND_URL /app/frontend/.env | cut -d= -f2) pytest /app/backend/tests/test_binome_api.py. Stack navigator keeps hidden screens in DOM – use '[data-testid=X] >> visible=true' with .last in Playwright. Python urllib gets 403 from ingress (Cloudflare UA); use requests or page.context.request. SUAP id 6b19992f13cdc9152fd3052e.",
+  "rca_of_issue": "Profile cold-load: AuthProvider starts with user=null & loading=true; profile.tsx calls useState(user?.pseudo ?? '') before user resolves, renders null until user exists, but state is never updated afterwards. Reproduce: login, navigate directly to /profile (or reload there) -> profile-pseudo shows name but profile-pseudo-input value is ''."
+}

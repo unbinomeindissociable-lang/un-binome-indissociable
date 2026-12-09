@@ -40,50 +40,50 @@ const light = {
   // Surfaces: backgrounds, from the screen down to small fills.
   // Each `on` key is the text and icon color for that background.
   // ---------------------------------------------------------------------------
-  surface: "#FFFFFF", // primary canvas, most of every screen
-  onSurface: "#111827", // text and icons on the canvas
-  surfaceSecondary: "#F9FAFB", // cards, sheets, list rows
-  onSurfaceSecondary: "#374151", // text and icons on cards, sheets, rows
-  surfaceTertiary: "#F3F4F6", // input backgrounds, chips, deepest nesting
-  onSurfaceTertiary: "#4B5563", // text on inputs and chips; also muted text
-  surfaceInverse: "#1F2937", // tooltips, snackbars, anything popping against the theme
-  onSurfaceInverse: "#FFFFFF", // text and icons on the inverse surface
-  muted: "#6B7280", // subdued text on surface: captions, timestamps, placeholders
+  surface: "#FFFFFF",
+  onSurface: "#111827",
+  surfaceSecondary: "#F3F4F6",
+  onSurfaceSecondary: "#1F2937",
+  surfaceTertiary: "#E5E7EB",
+  onSurfaceTertiary: "#374151",
+  surfaceInverse: "#111827",
+  onSurfaceInverse: "#F9FAFB",
+  muted: "#6B7280",
 
-  // ---------------------------------------------------------------------------
-  // Brand: the identity color and the fills built from it.
-  // Neutral by default; replace with the design guidelines values.
-  // ---------------------------------------------------------------------------
-  brand: "#111827", // base hue, anchor only; Primary, Secondary, Tertiary are weights of it
-  onBrand: "#FFFFFF", // text and icons placed directly on brand
-  brandPrimary: "#111827", // primary CTA, active tab indicator, selected states
-  onBrandPrimary: "#FFFFFF", // text and icons on brandPrimary
-  brandSecondary: "#E5E7EB", // secondary CTA, less prominent accents
-  onBrandSecondary: "#111827", // text and icons on brandSecondary
-  brandTertiary: "#F3F4F6", // chips, tags, badges, subtle brand moments
-  onBrandTertiary: "#111827", // text and icons on brandTertiary
+  brand: "#0A2540",
+  onBrand: "#FFFFFF",
+  brandPrimary: "#0A2540",
+  onBrandPrimary: "#FFFFFF",
+  brandPrimaryDeep: "#051526",
+  brandSecondary: "#E63946",
+  onBrandSecondary: "#FFFFFF",
+  brandSecondaryDeep: "#B82632",
+  brandTertiary: "#EAF0F6",
+  onBrandTertiary: "#0A2540",
 
-  // ---------------------------------------------------------------------------
-  // Status: semantic only, never decorative. Fill for badges, banners and
-  // toasts; the `on` key is text on that fill. The plain key is also safe as
-  // text on `surface`.
-  // ---------------------------------------------------------------------------
-  success: "#15803D",
+  success: "#10B981",
   onSuccess: "#FFFFFF",
-  warning: "#B45309",
+  successDeep: "#0A8A60",
+  successSoft: "#E7F8F1",
+  warning: "#F59E0B",
   onWarning: "#FFFFFF",
-  error: "#B91C1C",
+  warningSoft: "#FEF3E2",
+  error: "#E63946",
   onError: "#FFFFFF",
-  info: "#1D4ED8",
+  errorSoft: "#FDECEE",
+  info: "#3B82F6",
   onInfo: "#FFFFFF",
 
-  // ---------------------------------------------------------------------------
-  // Lines
-  // ---------------------------------------------------------------------------
-  border: "#E5E7EB", // hairline outline, 0.5pt or 1pt max: inputs, cards
-  borderStrong: "#D1D5DB", // focus rings, selected outlines, 1.5pt max
-  divider: "#E5E7EB", // subtle list separators
+  border: "#E5E7EB",
+  borderStrong: "#D1D5DB",
+  divider: "#F3F4F6",
+  scrim: "rgba(17,24,39,0.82)",
 };
+
+export const fonts = { display: "Fredoka", text: "Nunito" };
+export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 };
+export const radius = { sm: 8, md: 16, lg: 24, pill: 999 };
+export const CONTENT_MAX_WIDTH = 760;
 
 export type ThemeColors = typeof light;
 

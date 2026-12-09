@@ -1,0 +1,66 @@
+import { storage } from "@/src/utils/storage";
+
+export const TOKEN_KEY = "auth_token";
+const BASE = `${process.env.EXPO_PUBLIC_BACKEND_URL}/api`;
+
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export async function api<T = any>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
+  const token = await storage.secureGet<string | null>(TOKEN_KEY, null);
+  let res: Response;
+  try {
+    res = await fetch(BASE + path, {
+      method: opts.method ?? "GET",
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+    });
+  } catch {
+    throw new ApiError("Connexion impossible. Vérifiez votre réseau.", 0);
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    let msg = data?.detail;
+    if (Array.isArray(msg)) msg = "Certains champs sont invalides.";
+    throw new ApiError(msg || "Une erreur est survenue", res.status);
+  }
+  return data as T;
+}
+
+export type User = {
+  id: string;
+  email: string;
+  pseudo: string;
+  statut: string;
+  avatar: string;
+  role: "user" | "admin";
+};
+
+export type Kind = "specialties" | "themes" | "chapters" | "subchapters" | "courses" | "questions";
+
+export type Option = { text: string; correct: boolean };
+
+export type ContentItem = {
+  id: string;
+  title?: string | null;
+  description?: string | null;
+  code?: string | null;
+  image_url?: string | null;
+  content?: string | null;
+  prompt?: string | null;
+  options?: Option[] | null;
+  explanation?: string | null;
+  order: number;
+  published: boolean;
+  specialty_id?: string | null;
+  parent_id?: string | null;
+  children_count?: number | null;
+  multiple?: boolean;
+  completed?: boolean;
+  breadcrumb?: { kind: Kind; id: string; title: string }[];
+};

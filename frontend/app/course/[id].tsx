@@ -1,0 +1,84 @@
+import { useQuery } from "@tanstack/react-query";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { api, ContentItem } from "@/src/api";
+import { Button, Container, ScreenHeader, StateView } from "@/src/components/ui";
+import { fonts, makeStyles, radius, spacing } from "@/src/theme";
+
+/** Lightweight formatting: "# " heading, "- " bullet, blank line = paragraph. */
+function CourseBody({ text }: { text: string }) {
+  const styles = useStyles();
+  return (
+    <View style={{ gap: spacing.md }}>
+      {text.split(/\n/).map((line, i) => {
+        const l = line.trim();
+        if (!l) return null;
+        if (l.startsWith("# ")) return <Text key={i} style={styles.h}>{l.slice(2)}</Text>;
+        if (l.startsWith("- "))
+          return (
+            <View key={i} style={styles.bulletRow}>
+              <View style={styles.dot} />
+              <Text style={[styles.p, { flex: 1 }]}>{l.slice(2)}</Text>
+            </View>
+          );
+        return <Text key={i} style={styles.p}>{l}</Text>;
+      })}
+    </View>
+  );
+}
+
+export default function CourseScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const styles = useStyles();
+  const course = useQuery({ queryKey: ["content", "courses", id], queryFn: () => api<ContentItem>(`/content/courses/${id}`) });
+  const questions = useQuery({ queryKey: ["content", "questions", id], queryFn: () => api<ContentItem[]>(`/content/questions?parent_id=${id}`) });
+  const c = course.data;
+  const n = questions.data?.filter((q) => q.published).length ?? 0;
+  const crumbs = c?.breadcrumb?.map((b) => b.title).join(" · ");
+
+  return (
+    <View style={styles.root} testID="course-screen">
+      <ScreenHeader title={c?.title ?? "Cours"} subtitle={crumbs} onBack={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)"))} />
+      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xl }}>
+        <Container style={{ gap: spacing.lg }}>
+          <StateView loading={course.isLoading} error={course.error} onRetry={course.refetch} />
+          {c ? (
+            <>
+              {c.description ? <View style={styles.intro}><Text style={styles.introText}>{c.description}</Text></View> : null}
+              {c.content ? <CourseBody text={c.content} /> : <StateView empty emptyText="Le contenu de ce cours n’a pas encore été rédigé." />}
+            </>
+          ) : null}
+        </Container>
+      </ScrollView>
+      {c ? (
+        <View style={[styles.cta, { paddingBottom: insets.bottom + spacing.lg }]}>
+          <Container>
+            <Button
+              testID="course-start-quiz-button"
+              label={n ? `Passer au QCM (${n} question${n > 1 ? "s" : ""})` : "Aucun QCM disponible"}
+              disabled={!n}
+              variant="secondary"
+              icon="pencil-box-multiple"
+              onPress={() => router.push(`/quiz/${id}`)}
+            />
+          </Container>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const useStyles = makeStyles((colors) => ({
+  root: { flex: 1, backgroundColor: colors.surface },
+  intro: { padding: spacing.lg, borderRadius: radius.md, backgroundColor: colors.brandTertiary, borderLeftWidth: 4, borderLeftColor: colors.brandPrimary },
+  introText: { fontFamily: fonts.text, fontWeight: "700", fontSize: 15, lineHeight: 22, color: colors.onBrandTertiary },
+  h: { fontFamily: fonts.display, fontWeight: "600", fontSize: 21, color: colors.brandPrimary, marginTop: spacing.sm },
+  p: { fontFamily: fonts.text, fontSize: 16, lineHeight: 25, color: colors.onSurfaceSecondary },
+  bulletRow: { flexDirection: "row", gap: spacing.md, alignItems: "flex-start" },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.brandSecondary, marginTop: 9 },
+  cta: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
+}));
