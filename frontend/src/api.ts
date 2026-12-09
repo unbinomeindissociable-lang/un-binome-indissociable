@@ -57,6 +57,7 @@ export type ContentItem = {
   explanation?: string | null;
   schema?: { titre: string; type?: string; etapes: { titre: string; detail?: string }[] } | null;
   pages?: number[] | null;
+  pages_dir?: string | null;
   order: number;
   published: boolean;
   specialty_id?: string | null;

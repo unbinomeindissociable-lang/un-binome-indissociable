@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api, ContentItem } from "@/src/api";
@@ -13,13 +13,16 @@ import { fonts, makeStyles, radius, spacing } from "@/src/theme";
 function CourseTable({ rows }: { rows: string[][] }) {
   const styles = useStyles();
   const [head, ...body] = rows;
+  const { width } = useWindowDimensions();
+  const cols = Math.max(1, head.length);
+  const cellW = Math.max(110, (Math.min(width, 760) - 2 * spacing.lg - 2) / cols);
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} testID="course-table">
       <View style={styles.table}>
         {[head, ...body].map((r, i) => (
           <View key={i} style={[styles.tr, i === 0 && styles.th, i > 0 && i % 2 === 0 && styles.trAlt]}>
             {r.map((cell, k) => (
-              <Text key={k} style={[styles.td, i === 0 && styles.thText]}>{cell}</Text>
+              <Text key={k} style={[styles.td, { width: cellW }, i === 0 && styles.thText]}>{cell}</Text>
             ))}
           </View>
         ))}
@@ -81,7 +84,7 @@ export default function CourseScreen() {
             <>
               {c.description ? <View style={styles.intro}><Text style={styles.introText}>{c.description}</Text></View> : null}
               {c.schema?.etapes?.length ? <SchemaView schema={c.schema} /> : null}
-              {c.pages?.length ? <OfficialPages pages={c.pages} code={c.code} /> : null}
+              {c.pages?.length ? <OfficialPages pages={c.pages} code={c.code} dir={c.pages_dir} /> : null}
               {c.content ? <CourseBody text={c.content} /> : <StateView empty emptyText="Le contenu de ce cours n’a pas encore été rédigé." />}
             </>
           ) : null}

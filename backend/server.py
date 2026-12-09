@@ -150,6 +150,7 @@ class ContentOut(BaseDocument):
     explanation: Optional[str] = None
     schema_: Optional[dict] = Field(default=None, alias="schema", serialization_alias="schema")
     pages: Optional[List[int]] = None
+    pages_dir: Optional[str] = None
     order: int = 0
     published: bool = False
     specialty_id: Optional[str] = None
@@ -765,6 +766,46 @@ async def startup():
     await seed_pse()
     await seed_pse_ai()
     await seed_pse_pages()
+    await seed_psc()
+
+
+async def seed_psc() -> None:
+    """Import the PSC (Premiers secours citoyen) theme into SUAP once: courses, schemas, QCM, official pages."""
+    if await db.themes.find_one({"source": "RTN-PSC"}):
+        return
+    seeds = ROOT_DIR / "seeds"
+    suap = await db.specialties.find_one({"code": "SUAP"})
+    if not suap or not (seeds / "psc_rtn.json").exists():
+        return
+    import json
+    data = json.loads((seeds / "psc_rtn.json").read_text(encoding="utf-8"))
+    ai = json.loads((seeds / "psc_ai.json").read_text(encoding="utf-8"))
+    sid = str(suap["_id"])
+    base = {"published": True, "source": "RTN-PSC", "specialty_id": sid, "created_at": now_iso()}
+    tid = str((await db.themes.insert_one({**base, "order": -1, "title": "PSC — Premiers secours citoyen",
+                                           "description": "Les gestes qui sauvent pour tous : protéger, alerter, "
+                                                          "secourir. Référentiel national PSC (juillet 2026)."})).inserted_id)
+    types = {"AC": "Apports de connaissances", "PR": "Procédures", "FT": "Fiches techniques"}
+    for c_order, (num, ch_title) in enumerate(data["chapters"].items()):
+        ch_f = [f for f in data["fiches"] if f["chapter"] == num]
+        cid = str((await db.chapters.insert_one({**base, "title": ch_title, "description": "", "order": c_order,
+                                                 "theme_id": tid})).inserted_id)
+        for s_order, typ in enumerate([t for t in types if any(f["type"] == t for f in ch_f)]):
+            scid = str((await db.subchapters.insert_one({**base, "title": types[typ], "description": "",
+                                                         "order": s_order, "chapter_id": cid})).inserted_id)
+            for i, f in enumerate([f for f in ch_f if f["type"] == typ]):
+                item = ai.get(f["code"], {})
+                course_id = str((await db.courses.insert_one({
+                    **base, "title": f["title"], "order": i, "subchapter_id": scid, "code": f["code"],
+                    "description": f"Fiche {f['code']} · Référentiel PSC (mise à jour {f['date']})",
+                    "content": item.get("essentiel", ""), "schema": item.get("schema"), "pages": f["pages"],
+                    "pages_dir": "psc", "ai_v": PSE_AI_VERSION})).inserted_id)
+                qs = [{"prompt": q["prompt"], "options": q["options"], "explanation": q["explanation"], "order": k,
+                       "published": True, "course_id": course_id, "specialty_id": sid, "source": "RTN-PSC",
+                       "created_at": now_iso()} for k, q in enumerate(item.get("questions", []))]
+                if qs:
+                    await db.questions.insert_many(qs)
+    logger.info("Seeded PSC theme")
 
 
 async def seed_pse_pages() -> None:

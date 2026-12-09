@@ -7,10 +7,10 @@ import { Icon } from "@/src/components/ui";
 import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 const RATIO = 900 / 1273; // A4 page rendered at 900px wide
-export const pageUrl = (p: number) => `${process.env.EXPO_PUBLIC_BACKEND_URL}/api/static/rtn/p-${String(p).padStart(3, "0")}.jpg`;
+export const pageUrl = (p: number, dir = "rtn") => `${process.env.EXPO_PUBLIC_BACKEND_URL}/api/static/${dir}/p-${String(p).padStart(3, "0")}.jpg`;
 
 /** Thumbnails of the official fiche pages (tables, illustrations); tap opens a zoomable reader. */
-export function OfficialPages({ pages, code }: { pages: number[]; code?: string | null }) {
+export function OfficialPages({ pages, code, dir }: { pages: number[]; code?: string | null; dir?: string | null }) {
   const styles = useStyles();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -30,7 +30,7 @@ export function OfficialPages({ pages, code }: { pages: number[]; code?: string 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.lg }}>
         {pages.map((p, i) => (
           <Pressable key={p} testID={`official-page-${i}`} onPress={() => setOpen(i)} style={({ pressed }) => [styles.thumb, pressed && { opacity: 0.85 }]}>
-            <Image source={{ uri: pageUrl(p) }} style={{ width: 120, height: 120 / RATIO }} contentFit="cover" transition={200} />
+            <Image source={{ uri: pageUrl(p, dir ?? "rtn") }} style={{ width: 120, height: 120 / RATIO }} contentFit="cover" transition={200} />
             <Text style={styles.pageNo}>p. {p}</Text>
           </Pressable>
         ))}
@@ -50,7 +50,7 @@ export function OfficialPages({ pages, code }: { pages: number[]; code?: string 
             contentContainerStyle={{ paddingBottom: insets.bottom + spacing.lg, alignItems: "center", gap: spacing.sm }}
           >
             {pages.slice(open ?? 0).map((p) => (
-              <Image key={p} source={{ uri: pageUrl(p) }} style={{ width: pageW, height: pageW / RATIO }} contentFit="contain" />
+              <Image key={p} source={{ uri: pageUrl(p, dir ?? "rtn") }} style={{ width: pageW, height: pageW / RATIO }} contentFit="contain" />
             ))}
           </ScrollView>
         </View>

@@ -40,3 +40,6 @@ Free training/revision app (French) for civil security actors (SPP, SPV, UIISC/R
 - react-native-google-mobile-ads + expo-tracking-transparency; src/ads/index.tsx (native, lazy require, disabled in Expo Go) / index.web.tsx (no-op)
 - UMP consent form (GDPR) → iOS ATT → init; banner on dashboard + library; interstitial every 2nd finished quiz; rewarded video unlocks extra exam blanc (1 free/day, only when ads available)
 - Currently Google TEST app IDs (app.json plugin) and test unit IDs (EXPO_PUBLIC_ADMOB_* empty in frontend/.env) — replace with real IDs before store release
+
+## Update (2026-12-09) — PSC theme
+- New SUAP theme "PSC — Premiers secours citoyen" (order first): 3 chapters, 25 fiches (RTN PSC juillet 2026), seeds/psc_rtn.json + seeds/psc_ai.json (hand-written condensed course, schema, tables, 2–4 QCM each = 69 questions), official pages in backend/static/psc, courses.pages_dir="psc". Seeded once by seed_psc (source RTN-PSC)

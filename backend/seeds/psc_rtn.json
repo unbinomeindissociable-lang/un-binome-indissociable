@@ -1,0 +1,277 @@
+{
+ "chapters": {
+  "01": "Informations générales",
+  "02": "Secourir une personne",
+  "03": "Formation"
+ },
+ "fiches": [
+  {
+   "code": "01AC01",
+   "chapter": "01",
+   "type": "AC",
+   "date": "07-2026",
+   "title": "Le citoyen de sécurité civile",
+   "pages": [
+    6,
+    7
+   ]
+  },
+  {
+   "code": "01AC02",
+   "chapter": "01",
+   "type": "AC",
+   "date": "07-2026",
+   "title": "Alerte et protection des populations",
+   "pages": [
+    8,
+    9
+   ]
+  },
+  {
+   "code": "01AC03",
+   "chapter": "01",
+   "type": "AC",
+   "date": "12-2023",
+   "title": "Protection",
+   "pages": [
+    10
+   ]
+  },
+  {
+   "code": "01AC04",
+   "chapter": "01",
+   "type": "AC",
+   "date": "07-2026",
+   "title": "Alerte",
+   "pages": [
+    11,
+    12
+   ]
+  },
+  {
+   "code": "01AC05",
+   "chapter": "01",
+   "type": "AC",
+   "date": "12-2022",
+   "title": "Informations générales",
+   "pages": [
+    13
+   ]
+  },
+  {
+   "code": "02FT01",
+   "chapter": "02",
+   "type": "FT",
+   "date": "07-2026",
+   "title": "Compression",
+   "pages": [
+    17
+   ]
+  },
+  {
+   "code": "02FT02",
+   "chapter": "02",
+   "type": "FT",
+   "date": "07-2026",
+   "title": "Garrot",
+   "pages": [
+    18,
+    19
+   ]
+  },
+  {
+   "code": "02FT03",
+   "chapter": "02",
+   "type": "FT",
+   "date": "07-2026",
+   "title": "Désobstruction par des claques dans le dos",
+   "pages": [
+    22
+   ]
+  },
+  {
+   "code": "02FT04",
+   "chapter": "02",
+   "type": "FT",
+   "date": "07-2026",
+   "title": "Désobstruction par des compressions abdominales",
+   "pages": [
+    23
+   ]
+  },
+  {
+   "code": "02FT05",
+   "chapter": "02",
+   "type": "FT",
+   "date": "07-2026",
+   "title": "Désobstruction par des compressions thoraciques",
+   "pages": [
+    24,
+    25
+   ]
+  },
+  {
+   "code": "02FT06",
+   "chapter": "02",
+   "type": "FT",
+   "date": "07-2026",
+   "title": "Libération des voies aériennes",
+   "pages": [
+    29
+   ]
+  },
+  {
+   "code": "02FT07",
+   "chapter": "02",
+   "type": "FT",
+   "date": "07-2026",
+   "title": "Compressions thoraciques",
+   "pages": [
+    30,
+    31
+   ]
+  },
+  {
+   "code": "02FT08",
+   "chapter": "02",
+   "type": "FT",
+   "date": "07-2026",
+   "title": "Insufflations",
+   "pages": [
+    32
+   ]
+  },
+  {
+   "code": "02FT09",
+   "chapter": "02",
+   "type": "FT",
+   "date": "12-2023",
+   "title": "Défibrillation et DAE",
+   "pages": [
+    33,
+    34,
+    35
+   ]
+  },
+  {
+   "code": "02FT10",
+   "chapter": "02",
+   "type": "FT",
+   "date": "07-2026",
+   "title": "Position latérale de sécurité - PLS",
+   "pages": [
+    38,
+    39
+   ]
+  },
+  {
+   "code": "02FT11",
+   "chapter": "02",
+   "type": "FT",
+   "date": "07-2023",
+   "title": "Manœuvres physiques",
+   "pages": [
+    42
+   ]
+  },
+  {
+   "code": "02PR01",
+   "chapter": "02",
+   "type": "PR",
+   "date": "07-2026",
+   "title": "Hémorragies",
+   "pages": [
+    15,
+    16
+   ]
+  },
+  {
+   "code": "02PR02",
+   "chapter": "02",
+   "type": "PR",
+   "date": "07-2026",
+   "title": "Obstruction des voies aériennes",
+   "pages": [
+    20,
+    21
+   ]
+  },
+  {
+   "code": "02PR03",
+   "chapter": "02",
+   "type": "PR",
+   "date": "07-2026",
+   "title": "Arrêt cardiaque",
+   "pages": [
+    26,
+    27,
+    28
+   ]
+  },
+  {
+   "code": "02PR04",
+   "chapter": "02",
+   "type": "PR",
+   "date": "07-2026",
+   "title": "Perte de connaissance",
+   "pages": [
+    36,
+    37
+   ]
+  },
+  {
+   "code": "02PR05",
+   "chapter": "02",
+   "type": "PR",
+   "date": "07-2026",
+   "title": "Malaises",
+   "pages": [
+    40,
+    41
+   ]
+  },
+  {
+   "code": "02PR06",
+   "chapter": "02",
+   "type": "PR",
+   "date": "07-2026",
+   "title": "Plaies",
+   "pages": [
+    43,
+    44
+   ]
+  },
+  {
+   "code": "02PR07",
+   "chapter": "02",
+   "type": "PR",
+   "date": "07-2026",
+   "title": "Brûlures",
+   "pages": [
+    45,
+    46
+   ]
+  },
+  {
+   "code": "02PR08",
+   "chapter": "02",
+   "type": "PR",
+   "date": "07-2026",
+   "title": "Traumatismes",
+   "pages": [
+    47
+   ]
+  },
+  {
+   "code": "03AC01",
+   "chapter": "03",
+   "type": "AC",
+   "date": "07-2026",
+   "title": "Obligations pour les formations",
+   "pages": [
+    49,
+    50
+   ]
+  }
+ ]
+}
