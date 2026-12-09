@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api, ContentItem } from "@/src/api";
 import { Button, Container, ScreenHeader, StateView } from "@/src/components/ui";
+import { SchemaView } from "@/src/components/schema-view";
 import { fonts, makeStyles, radius, spacing } from "@/src/theme";
 
 /** Lightweight formatting: "# " heading, "- " bullet, blank line = paragraph. */
@@ -49,6 +50,7 @@ export default function CourseScreen() {
           {c ? (
             <>
               {c.description ? <View style={styles.intro}><Text style={styles.introText}>{c.description}</Text></View> : null}
+              {c.schema?.etapes?.length ? <SchemaView schema={c.schema} /> : null}
               {c.content ? <CourseBody text={c.content} /> : <StateView empty emptyText="Le contenu de ce cours n’a pas encore été rédigé." />}
             </>
           ) : null}

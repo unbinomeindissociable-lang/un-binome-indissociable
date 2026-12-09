@@ -17,7 +17,8 @@ Free training/revision app (French) for civil security actors (SPP, SPV, UIISC/R
 ## Update (2026-12-09) — SUAP / PSE content
 - Imported the 197 fiches of the Références techniques nationales PSE (DGSCGC, juillet 2026) into SUAP: themes PSE 1 (fiches PSE①, 117) and PSE 2 (fiches PSE② + complementary fiches, 80) → 13 RTN chapters → sub-chapters Apports de connaissances / Procédures / Fiches techniques → one course per fiche
 - Parser: backend/seeds/parse_rtn_pse.py → backend/seeds/pse_rtn.json; auto-imported once at startup (source="RTN-PSE"), so production gets it too
-- No QCM yet for these courses
+- AI pass (Claude Sonnet 5.5, Emergent key): seeds/generate_pse_ai.py → seeds/pse_ai.json (resumable). Each course gets a condensed 'essentiel' text, a native step schema (courses.schema) and 4 QCM. Applied at startup by seed_pse_ai (marker ai_v=1)
+- Status: 66/197 fiches done (LLM key budget exhausted) — rerun the script after top-up, then restart backend
 
 ## Backlog
 - P1: password reset, user deletion/role management in admin, cascade cleanup of attempts on course delete, hide content under unpublished parents

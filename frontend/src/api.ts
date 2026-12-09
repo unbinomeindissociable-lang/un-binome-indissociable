@@ -55,6 +55,7 @@ export type ContentItem = {
   prompt?: string | null;
   options?: Option[] | null;
   explanation?: string | null;
+  schema?: { titre: string; type?: string; etapes: { titre: string; detail?: string }[] } | null;
   order: number;
   published: boolean;
   specialty_id?: string | null;

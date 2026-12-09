@@ -146,6 +146,7 @@ class ContentOut(BaseDocument):
     prompt: Optional[str] = None
     options: Optional[List[Option]] = None
     explanation: Optional[str] = None
+    schema_: Optional[dict] = Field(default=None, alias="schema", serialization_alias="schema")
     order: int = 0
     published: bool = False
     specialty_id: Optional[str] = None
@@ -223,7 +224,8 @@ async def admin_user(user: dict = Depends(current_user)) -> dict:
 def content_out(kind: str, doc: dict, with_answers: bool) -> dict:
     parent_field = LEVELS[kind][0]
     doc = {**doc, "parent_id": doc.get(parent_field) if parent_field else None}
-    out = ContentOut.from_mongo(doc).model_dump()
+    out = ContentOut.from_mongo(doc).model_dump(by_alias=False)
+    out["schema"] = out.pop("schema_", None)
     if kind == "questions" and not with_answers and out.get("options"):
         out["options"] = [{"text": o["text"], "correct": False} for o in out["options"]]
         out["explanation"] = None
@@ -631,6 +633,7 @@ async def startup():
     app.state.index_task = asyncio.create_task(ensure_indexes())
     await seed()
     await seed_pse()
+    await seed_pse_ai()
 
 
 CHAPTER_NAMES = {
@@ -681,6 +684,37 @@ async def seed_pse() -> None:
                 if docs:
                     await db.courses.insert_many(docs)
     logger.info("Seeded SUAP PSE content from RTN")
+
+
+PSE_AI_VERSION = 1
+
+
+async def seed_pse_ai() -> None:
+    """Replace RTN courses by their condensed version + schema + QCM (once per course, marked ai_v)."""
+    path = ROOT_DIR / "seeds" / "pse_ai.json"
+    if not path.exists():
+        return
+    import json
+    data = json.loads(path.read_text(encoding="utf-8"))
+    pending = await db.courses.find({"source": "RTN-PSE", "ai_v": {"$ne": PSE_AI_VERSION}},
+                                    {"_id": 1, "code": 1, "specialty_id": 1}).to_list(1000)
+    done = 0
+    for c in pending:
+        item = data.get(c.get("code"))
+        if not item:
+            continue
+        cid = str(c["_id"])
+        await db.courses.update_one({"_id": c["_id"]}, {"$set": {
+            "content": item["essentiel"], "schema": item.get("schema"), "ai_v": PSE_AI_VERSION}})
+        if not await db.questions.find_one({"course_id": cid}):
+            qs = [{"prompt": q["prompt"], "options": q["options"], "explanation": q["explanation"], "order": i,
+                   "published": True, "course_id": cid, "specialty_id": c.get("specialty_id"),
+                   "source": "RTN-PSE-AI", "created_at": now_iso()} for i, q in enumerate(item["questions"])]
+            if qs:
+                await db.questions.insert_many(qs)
+        done += 1
+    if done:
+        logger.info("Applied AI summaries/QCM to %s PSE courses", done)
 
 
 @app.on_event("shutdown")
