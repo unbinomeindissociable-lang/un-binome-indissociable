@@ -35,3 +35,8 @@ Free training/revision app (French) for civil security actors (SPP, SPV, UIISC/R
 ## Update (2026-12-09) — Official pages & tables
 - Rendered RTN PDF pages 10–389 to backend/static/rtn/p-XXX.jpg (served at /api/static/rtn), courses.pages lists each fiche's pages (seed_pse_pages) → "Fiche officielle" thumbnails + full-screen reader in every SUAP course (all tables/figures preserved)
 - Course renderer supports markdown tables ("| a | b |"); AI prompt now asks to reproduce key tables
+
+## Update (2026-12-09) — Google AdMob
+- react-native-google-mobile-ads + expo-tracking-transparency; src/ads/index.tsx (native, lazy require, disabled in Expo Go) / index.web.tsx (no-op)
+- UMP consent form (GDPR) → iOS ATT → init; banner on dashboard + library; interstitial every 2nd finished quiz; rewarded video unlocks extra exam blanc (1 free/day, only when ads available)
+- Currently Google TEST app IDs (app.json plugin) and test unit IDs (EXPO_PUBLIC_ADMOB_* empty in frontend/.env) — replace with real IDs before store release

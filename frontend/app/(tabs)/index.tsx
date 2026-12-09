@@ -5,6 +5,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "@/src/api";
+import { AdBanner } from "@/src/ads";
 import { useAuth } from "@/src/auth";
 import { Avatar, Button, Container, Icon, ProgressBar, StateView } from "@/src/components/ui";
 import { specialtyIcon, statutLabel } from "@/src/constants";
@@ -108,6 +109,7 @@ export default function Dashboard() {
           ) : null}
         </Container>
       </ScrollView>
+      <AdBanner testID="dashboard-ad-banner" />
     </View>
   );
 }

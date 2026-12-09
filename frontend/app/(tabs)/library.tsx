@@ -4,6 +4,7 @@ import { RefreshControl, ScrollView, Text, useWindowDimensions, View } from "rea
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api, ContentItem } from "@/src/api";
+import { AdBanner } from "@/src/ads";
 import { SpecialtyCard } from "@/src/components/specialty-card";
 import { Container, StateView } from "@/src/components/ui";
 import { usesNativeTabs } from "@/src/navigation";
@@ -45,6 +46,7 @@ export default function Library() {
           ))}
         </Container>
       </ScrollView>
+      <AdBanner testID="library-ad-banner" />
     </View>
   );
 }

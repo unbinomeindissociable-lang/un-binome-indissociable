@@ -6,6 +6,7 @@ import Animated, { FadeIn, FadeInRight, SlideInDown, SlideInRight, ZoomIn } from
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api, ContentItem } from "@/src/api";
+import { showInterstitialEvery } from "@/src/ads";
 import { AnimatedProgress, QuizOption, ScorePill } from "@/src/components/quiz-option";
 import { Button, Container, haptic, Icon, StateView } from "@/src/components/ui";
 import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
@@ -59,6 +60,7 @@ export default function Quiz() {
       qc.invalidateQueries({ queryKey: ["me"] });
       qc.invalidateQueries({ queryKey: ["tree"] });
       qc.invalidateQueries({ queryKey: ["challenge"] });
+      await showInterstitialEvery(2);
       router.replace(`/results/${attemptId}`);
     } catch (e) {
       setErr((e as Error).message);
