@@ -1,12 +1,30 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ScrollView, Text, View } from "react-native";
-import Animated, { ZoomIn } from "react-native-reanimated";
+import { useEffect, useState } from "react";
+import { ScrollView, StyleProp, Text, TextStyle, View } from "react-native";
+import Animated, { BounceIn, FadeInDown, ZoomIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "@/src/api";
-import { Button, Container, Icon, StateView } from "@/src/components/ui";
+import { Button, Container, haptic, Icon, StateView } from "@/src/components/ui";
 import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
+
+function CountUp({ value, style }: { value: number; style: StyleProp<TextStyle> }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const start = Date.now();
+    const id = setInterval(() => {
+      const t = Math.min(1, (Date.now() - start) / 900);
+      setN(Math.round(value * (1 - Math.pow(1 - t, 3))));
+      if (t >= 1) {
+        clearInterval(id);
+        haptic(value >= 50 ? "success" : "error");
+      }
+    }, 30);
+    return () => clearInterval(id);
+  }, [value]);
+  return <Text style={style} testID="results-percent">{n}%</Text>;
+}
 
 type Attempt = {
   id: string; course_id: string; course_title: string; score: number; total: number; percent: number;
@@ -31,17 +49,19 @@ export default function Results() {
           <StateView loading={q.isLoading} error={q.error} onRetry={q.refetch} />
           {a ? (
             <>
-              <Animated.View entering={ZoomIn.springify()} style={[styles.scoreCard, { borderColor: tone }]}>
-                <Icon name={a.percent >= 80 ? "trophy" : a.percent >= 50 ? "medal" : "dumbbell"} size={44} color={tone} />
-                <Text style={[styles.pct, { color: tone }]} testID="results-percent">{a.percent}%</Text>
-                <Text style={styles.msg}>{message}</Text>
+              <Animated.View entering={ZoomIn.springify().damping(12)} style={[styles.scoreCard, { borderColor: tone }]}>
+                <Animated.View entering={BounceIn.delay(250)}>
+                  <Icon name={a.percent >= 80 ? "trophy" : a.percent >= 50 ? "medal" : "dumbbell"} size={52} color={tone} />
+                </Animated.View>
+                <CountUp value={a.percent} style={[styles.pct, { color: tone }]} />
+                <Animated.Text entering={FadeInDown.delay(500)} style={styles.msg}>{message}</Animated.Text>
                 <Text style={styles.sub} testID="results-score">{a.score} bonne{a.score > 1 ? "s" : ""} réponse{a.score > 1 ? "s" : ""} sur {a.total}</Text>
                 <Text style={styles.course} numberOfLines={2}>{a.course_title}</Text>
               </Animated.View>
 
               <Text style={styles.section}>Correction détaillée</Text>
               {a.details.map((d, i) => (
-                <View key={d.question_id} style={[styles.item, { borderLeftColor: d.correct ? colors.success : colors.error }]} testID={`results-detail-${i}`}>
+                <Animated.View key={d.question_id} entering={FadeInDown.delay(600 + i * 90)} style={[styles.item, { borderLeftColor: d.correct ? colors.success : colors.error }]} testID={`results-detail-${i}`}>
                   <View style={{ flexDirection: "row", gap: spacing.sm, alignItems: "flex-start" }}>
                     <Icon name={d.correct ? "check-circle" : "close-circle"} size={22} color={d.correct ? colors.success : colors.error} />
                     <Text style={styles.prompt}>{d.prompt}</Text>
@@ -56,7 +76,7 @@ export default function Results() {
                     );
                   })}
                   {d.explanation ? <Text style={styles.expl}>{d.explanation}</Text> : null}
-                </View>
+                </Animated.View>
               ))}
             </>
           ) : null}

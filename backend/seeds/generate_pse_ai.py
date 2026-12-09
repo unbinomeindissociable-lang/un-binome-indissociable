@@ -54,7 +54,13 @@ async def gen(f, sem, results):
                 chat = LlmChat(api_key=KEY, session_id=f"pse-{f['code']}-{attempt}", system_message=SYSTEM) \
                     .with_model("anthropic", "claude-sonnet-5-5")
                 txt = await chat.send_message(UserMessage(
-                    text=f"Fiche {f['code']} — {f['title']}\n\n{f['content'][:24000]}"))
+                    text=f"Fiche {f['code']} — {f['title']}\n"
+                         + ("C'est une FICHE TECHNIQUE / MANŒUVRE : le schéma est OBLIGATOIRE (type 'etapes', 4 à 8 étapes "
+                            "décrivant précisément la réalisation du geste, rôle de chaque secouriste si plusieurs).\n"
+                            if f["type"] == "FT" else
+                            "C'est une PROCÉDURE : fournis un schéma de la conduite à tenir (type 'arbre' si décisionnel).\n"
+                            if f["type"] == "PR" else "")
+                         + f"\n{f['content'][:24000]}"))
                 results[f["code"]] = parse(txt)
                 print("ok", f["code"], len(results[f["code"]]["questions"]), flush=True)
                 return

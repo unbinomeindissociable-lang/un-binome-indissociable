@@ -2,12 +2,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import Animated, { FadeIn, SlideInDown } from "react-native-reanimated";
+import Animated, { FadeIn, FadeInRight, SlideInDown, SlideInRight, ZoomIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api, ContentItem } from "@/src/api";
-import { Button, Container, haptic, Icon, ProgressBar, StateView } from "@/src/components/ui";
+import { AnimatedProgress, QuizOption, ScorePill } from "@/src/components/quiz-option";
+import { Button, Container, haptic, Icon, StateView } from "@/src/components/ui";
 import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
+
+const CHEERS = ["Bonne réponse !", "Excellent !", "Parfait !", "Bien vu !", "Bravo !"];
 
 type Feedback = { correct: boolean; correct_indices: number[]; explanation: string };
 
@@ -103,47 +106,23 @@ export default function Quiz() {
           <Pressable testID="quiz-close-button" onPress={close} style={styles.close} hitSlop={8}>
             <Icon name="close" size={26} color={colors.muted} />
           </Pressable>
-          <ProgressBar value={(100 * (idx + (feedback ? 1 : 0))) / total} height={14} testID="quiz-progress" />
-          <View style={styles.score} testID="quiz-score">
-            <Icon name="check-circle" size={20} color={colors.success} />
-            <Text style={styles.scoreText}>{good}</Text>
-          </View>
+          <AnimatedProgress value={(100 * (idx + (feedback ? 1 : 0))) / total} testID="quiz-progress" />
+          <ScorePill value={good} />
         </Container>
       </View>
 
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xl }}>
         <Container style={{ gap: spacing.lg }}>
-          <Animated.View key={q.id} entering={FadeIn.duration(250)} style={{ gap: spacing.sm }}>
+          <Animated.View key={q.id} entering={SlideInRight.springify().damping(18)} style={{ gap: spacing.sm }}>
             <Text style={styles.instr}>
               Question {idx + 1}/{total} · {multiple ? "Plusieurs réponses possibles" : "Une seule réponse"}
             </Text>
             <Text style={styles.prompt} testID="quiz-prompt">{q.prompt}</Text>
           </Animated.View>
-          <View style={{ gap: spacing.md }}>
-            {(q.options ?? []).map((o, i) => {
-              const st = tileState(i);
-              const pal = {
-                idle: [colors.surface, colors.border, colors.onSurface],
-                selected: [colors.brandTertiary, colors.brandPrimary, colors.brandPrimary],
-                correct: [colors.successSoft, colors.success, colors.successDeep],
-                wrong: [colors.errorSoft, colors.error, colors.error],
-                missed: [colors.surface, colors.success, colors.successDeep],
-              }[st];
-              return (
-                <Pressable
-                  key={i}
-                  testID={`quiz-option-${i}`}
-                  onPress={() => toggle(i)}
-                  style={({ pressed }) => [styles.opt, { backgroundColor: pal[0], borderColor: pal[1] }, pressed && !feedback && { transform: [{ translateY: 2 }], borderBottomWidth: 2 }]}
-                >
-                  <View style={[styles.mark, multiple ? { borderRadius: 6 } : { borderRadius: 14 }, { borderColor: pal[1], backgroundColor: st === "idle" ? colors.surface : pal[1] }]}>
-                    {st !== "idle" ? <Icon name={st === "wrong" ? "close" : "check"} size={16} color={colors.onBrandPrimary} /> : null}
-                  </View>
-                  <Text style={[styles.optText, { color: pal[2] }]}>{o.text}</Text>
-                  {st === "missed" ? <Text style={styles.missed}>Oubliée</Text> : null}
-                </Pressable>
-              );
-            })}
+          <View style={{ gap: spacing.md }} key={`opts-${q.id}`}>
+            {(q.options ?? []).map((o, i) => (
+              <QuizOption key={i} index={i} text={o.text} state={tileState(i)} multiple={multiple} locked={!!feedback} onPress={() => toggle(i)} />
+            ))}
           </View>
           {err ? <Text style={styles.err} testID="quiz-error">{err}</Text> : null}
         </Container>
@@ -152,19 +131,21 @@ export default function Quiz() {
       <View style={[styles.bottom, feedback && { backgroundColor: feedback.correct ? colors.successSoft : colors.errorSoft, borderTopColor: feedback.correct ? colors.success : colors.error }, { paddingBottom: insets.bottom + spacing.lg }]}>
         <Container style={{ gap: spacing.md }}>
           {feedback ? (
-            <Animated.View entering={SlideInDown.springify().damping(18)} testID="quiz-feedback" style={{ gap: spacing.xs }}>
+            <Animated.View entering={SlideInDown.springify().damping(14).stiffness(140)} testID="quiz-feedback" style={{ gap: spacing.xs }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
-                <Icon name={feedback.correct ? "check-decagram" : "alert-octagon"} size={28} color={feedback.correct ? colors.successDeep : colors.error} />
-                <Text style={[styles.fbTitle, { color: feedback.correct ? colors.successDeep : colors.error }]} testID="quiz-feedback-title">
-                  {feedback.correct ? "Bonne réponse !" : "Pas tout à fait…"}
-                </Text>
+                <Animated.View entering={ZoomIn.delay(120).springify().damping(7)}>
+                  <Icon name={feedback.correct ? "check-decagram" : "alert-octagon"} size={32} color={feedback.correct ? colors.successDeep : colors.error} />
+                </Animated.View>
+                <Animated.Text entering={FadeInRight.delay(160)} style={[styles.fbTitle, { color: feedback.correct ? colors.successDeep : colors.error }]} testID="quiz-feedback-title">
+                  {feedback.correct ? CHEERS[idx % CHEERS.length] : "Pas tout à fait…"}
+                </Animated.Text>
               </View>
               {!feedback.correct ? (
-                <Text style={styles.fbText}>
+                <Animated.Text entering={FadeIn.delay(240)} style={styles.fbText}>
                   Réponse{feedback.correct_indices.length > 1 ? "s" : ""} attendue{feedback.correct_indices.length > 1 ? "s" : ""} : {feedback.correct_indices.map((i) => q.options?.[i]?.text).join(" ; ")}
-                </Text>
+                </Animated.Text>
               ) : null}
-              {feedback.explanation ? <Text style={styles.fbText} testID="quiz-explanation">{feedback.explanation}</Text> : null}
+              {feedback.explanation ? <Animated.Text entering={FadeIn.delay(320)} style={styles.fbText} testID="quiz-explanation">{feedback.explanation}</Animated.Text> : null}
             </Animated.View>
           ) : null}
           {feedback ? (
