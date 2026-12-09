@@ -14,7 +14,7 @@ export function SpecialtyCard({ item, onPress, progress }: { item: ContentItem; 
   return (
     <Pressable testID={`specialty-card-${item.id}`} onPress={onPress} style={({ pressed }) => [styles.card, pressed && { transform: [{ scale: 0.97 }] }]}>
       {img ? <Image source={{ uri: img }} style={styles.abs} contentFit="cover" transition={250} /> : null}
-      <LinearGradient colors={["transparent", colors.scrim]} style={styles.abs} />
+      <LinearGradient colors={["transparent", colors.scrim]} style={styles.abs} pointerEvents="none" />
       <View style={styles.iconWrap}><Icon name={specialtyIcon(item.code)} size={20} color={colors.onBrandSecondary} /></View>
       <View style={styles.bottom}>
         <Text style={styles.title} numberOfLines={2}>{item.title}</Text>

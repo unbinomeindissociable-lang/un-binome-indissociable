@@ -630,6 +630,57 @@ async def seed() -> None:
 async def startup():
     app.state.index_task = asyncio.create_task(ensure_indexes())
     await seed()
+    await seed_pse()
+
+
+CHAPTER_NAMES = {
+    "01": "Attitude et comportement", "02": "Protection et sécurité", "03": "Hygiène et asepsie", "04": "Bilans",
+    "05": "Urgences vitales", "06": "Malaises et affections spécifiques", "07": "Traumatismes",
+    "08": "Atteintes circonstancielles et environnementales", "09": "Souffrance psychique et comportements inhabituels",
+    "10": "Relevage et brancardage", "11": "Situations particulières", "12": "Divers", "13": "Formations",
+}
+PSE_LEVELS = {
+    "PSE1": ("PSE 1 — Premiers secours en équipe de niveau 1",
+             "Les fiches à enseigner obligatoirement en PSE 1 : protection, bilans, urgences vitales, malaises, "
+             "traumatismes, relevage… Le socle de tout équipier secouriste."),
+    "PSE2": ("PSE 2 — Premiers secours en équipe de niveau 2",
+             "Les fiches propres au PSE 2 (immobilisations, relevage et brancardage en équipe, situations "
+             "particulières…) ainsi que les fiches complémentaires des Références techniques nationales."),
+}
+
+
+async def seed_pse() -> None:
+    """Import the SUAP / PSE course tree from the RTN PSE (DGSCGC, juillet 2026) once."""
+    if await db.themes.find_one({"source": "RTN-PSE"}):
+        return
+    path = ROOT_DIR / "seeds" / "pse_rtn.json"
+    suap = await db.specialties.find_one({"code": "SUAP"})
+    if not suap or not path.exists():
+        return
+    import json
+    data = json.loads(path.read_text(encoding="utf-8"))
+    sid = str(suap["_id"])
+    base = {"published": True, "source": "RTN-PSE", "specialty_id": sid, "created_at": now_iso()}
+    for t_order, (level, (t_title, t_desc)) in enumerate(PSE_LEVELS.items()):
+        fiches = [f for f in data["fiches"] if f["level"] == level]
+        tid = str((await db.themes.insert_one({**base, "title": t_title, "description": t_desc, "order": t_order,
+                                                "specialty_id": sid})).inserted_id)
+        for c_order, num in enumerate(sorted({f["chapter"] for f in fiches})):
+            ch_f = [f for f in fiches if f["chapter"] == num]
+            cid = str((await db.chapters.insert_one({**base, "title": CHAPTER_NAMES.get(num, num), "description": "",
+                                                     "order": c_order, "theme_id": tid})).inserted_id)
+            for s_order, typ in enumerate([t for t in ("AC", "PR", "FT") if any(f["type"] == t for f in ch_f)]):
+                scid = str((await db.subchapters.insert_one({**base, "title": data["types"][typ], "description": "",
+                                                             "order": s_order, "chapter_id": cid})).inserted_id)
+                docs = [{**base, "title": f["title"], "order": i, "subchapter_id": scid, "content": f["content"],
+                         "code": f["code"],
+                         "description": f"Fiche {f['code']} · Références techniques nationales PSE (mise à jour {f['date']})"
+                                        + ("" if f["mandatory"] else " · Fiche complémentaire"),
+                         }
+                        for i, f in enumerate(sorted([f for f in ch_f if f["type"] == typ], key=lambda x: x["code"]))]
+                if docs:
+                    await db.courses.insert_many(docs)
+    logger.info("Seeded SUAP PSE content from RTN")
 
 
 @app.on_event("shutdown")

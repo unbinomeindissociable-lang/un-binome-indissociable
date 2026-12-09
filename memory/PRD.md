@@ -14,6 +14,11 @@ Free training/revision app (French) for civil security actors (SPP, SPV, UIISC/R
 - Frontend (Expo Router): landing, login/register, tabs (Accueil, Spécialités, Stats, Profil; NativeTabs on iOS 26+), specialty, theme (chapters/sub-chapters/courses), course reader, QCM, results, admin (dashboard, content drill-down, editor with answers)
 - Tested: backend 16/16, all frontend flows pass (iteration_1)
 
+## Update (2026-12-09) — SUAP / PSE content
+- Imported the 197 fiches of the Références techniques nationales PSE (DGSCGC, juillet 2026) into SUAP: themes PSE 1 (fiches PSE①, 117) and PSE 2 (fiches PSE② + complementary fiches, 80) → 13 RTN chapters → sub-chapters Apports de connaissances / Procédures / Fiches techniques → one course per fiche
+- Parser: backend/seeds/parse_rtn_pse.py → backend/seeds/pse_rtn.json; auto-imported once at startup (source="RTN-PSE"), so production gets it too
+- No QCM yet for these courses
+
 ## Backlog
 - P1: password reset, user deletion/role management in admin, cascade cleanup of attempts on course delete, hide content under unpublished parents
 - P1: Supabase migration (auth, DB, storage)
