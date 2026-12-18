@@ -48,15 +48,22 @@ def themes():
     return {"pse1": pse1["id"], "pse2": pse2["id"]}
 
 
-def correct_indices(admin_tok, qid):
+def correct_indices(admin_tok, qid, shown=None):
+    # shown = displayed (shuffled) options of the session; map correct flags by text
     r = requests.get(f"{API}/content/questions/{qid}", headers=h(admin_tok))
     assert r.status_code == 200, r.text
-    return [i for i, o in enumerate(r.json()["options"]) if o.get("correct")]
+    if shown is None:
+        return [i for i, o in enumerate(r.json()["options"]) if o.get("correct")]
+    ok = {o["text"] for o in r.json()["options"] if o.get("correct")}
+    return [i for i, o in enumerate(shown) if o["text"] in ok]
 
 
-def wrong_selection(admin_tok, qid):
+def wrong_selection(admin_tok, qid, shown=None):
     r = requests.get(f"{API}/content/questions/{qid}", headers=h(admin_tok))
     opts = r.json()["options"]
+    if shown is not None:
+        ok = {o["text"] for o in opts if o.get("correct")}
+        return [next(i for i, o in enumerate(shown) if o["text"] not in ok)]
     return [next(i for i, o in enumerate(opts) if not o.get("correct"))]
 
 
@@ -103,7 +110,7 @@ class TestReview:
         qids = [q["id"] for q in d["questions"][:3]]
         for qid in qids:
             r = requests.post(f"{API}/attempts/{d['attempt_id']}/answer",
-                              json={"question_id": qid, "selected": wrong_selection(admin_tok, qid)}, headers=h(tok))
+                              json={"question_id": qid, "selected": wrong_selection(admin_tok, qid, next(q["options"] for q in d["questions"] if q["id"] == qid))}, headers=h(tok))
             assert r.json()["correct"] is False
         requests.post(f"{API}/attempts/{d['attempt_id']}/finish", headers=h(tok))
         assert requests.get(f"{API}/me/stats", headers=h(tok)).json()["to_review"] == 3
@@ -113,7 +120,7 @@ class TestReview:
         assert rv["mode"] == "review" and sorted(q["id"] for q in rv["questions"]) == sorted(qids)
         # answer first correctly
         r = requests.post(f"{API}/attempts/{rv['attempt_id']}/answer",
-                          json={"question_id": qids[0], "selected": correct_indices(admin_tok, qids[0])}, headers=h(tok))
+                          json={"question_id": qids[0], "selected": correct_indices(admin_tok, qids[0], next(q["options"] for q in rv["questions"] if q["id"] == qids[0]))}, headers=h(tok))
         assert r.json()["correct"] is True
         requests.post(f"{API}/attempts/{rv['attempt_id']}/finish", headers=h(tok))
         assert requests.get(f"{API}/me/stats", headers=h(tok)).json()["to_review"] == 2
@@ -141,7 +148,7 @@ class TestChallenge:
         aid = course_attempt["attempt_id"]
         qs = course_attempt["questions"]
         # u1 answers 1 correct
-        requests.post(f"{API}/attempts/{aid}/answer", json={"question_id": qs[0]["id"], "selected": correct_indices(admin_tok, qs[0]["id"])}, headers=h(u1))
+        requests.post(f"{API}/attempts/{aid}/answer", json={"question_id": qs[0]["id"], "selected": correct_indices(admin_tok, qs[0]["id"], qs[0]["options"])}, headers=h(u1))
         requests.post(f"{API}/attempts/{aid}/finish", headers=h(u1))
         r = requests.post(f"{API}/challenges", json={"attempt_id": aid}, headers=h(u1))
         assert r.status_code == 200, r.text
@@ -156,9 +163,9 @@ class TestChallenge:
         c = requests.post(f"{API}/attempts", json={"mode": "challenge", "challenge_code": code.lower()}, headers=h(u2))
         assert c.status_code == 200, c.text
         c = c.json()
-        assert [q["id"] for q in c["questions"]] == [q["id"] for q in qs]
+        assert sorted(q["id"] for q in c["questions"]) == sorted(q["id"] for q in qs)  # order reshuffled per player
         for q in c["questions"]:
-            requests.post(f"{API}/attempts/{c['attempt_id']}/answer", json={"question_id": q["id"], "selected": correct_indices(admin_tok, q["id"])}, headers=h(u2))
+            requests.post(f"{API}/attempts/{c['attempt_id']}/answer", json={"question_id": q["id"], "selected": correct_indices(admin_tok, q["id"], q["options"])}, headers=h(u2))
         f = requests.post(f"{API}/attempts/{c['attempt_id']}/finish", headers=h(u2)).json()
         assert f["challenge_code"] == code and f["score"] == len(qs)
         # double finish shouldn't duplicate

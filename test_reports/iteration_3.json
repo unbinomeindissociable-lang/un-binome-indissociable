@@ -1,0 +1,57 @@
+{
+  "summary": "Iteration 3: learning path, QCM random draw + options shuffle, sources, SVG illustrations. Backend: 39/39 tests pass (12 new in test_path_shuffle.py + 27 regression after updating 4 outdated tests that assumed stored option order / fixed challenge question order). Verified: /me/path returns PSC 1/PSE 1/PSE 2, only PSC unlocked for a new user; an exam <80% does not validate; 100% exam validates PSC and unlocks PSE 1 (then PSE 1 exam unlocks PSE 2); 401 without auth. Course mode: 10 unique questions, 3 consecutive sessions on the oxygen course had no overlap between consecutive sessions, options shuffled (>=5/20 differ from stored order), answer correct_indices match displayed order, GET/finish details options in displayed order, wrong answers -> mistakes -> review mode resolves (to_review back to 0), challenge + exam modes work with shuffle. DB: 222 courses all published, min 21 / max 27 questions, all with source_doc. SUAP description correct. Frontend (390x844): landing/library/specialty render SVG illustrations (no <img>), home shows category-SUAP (active) + INC/SR (aria-disabled, 'bientôt'), learning-path with 25 nodes, path-level-PSC1/PSE1/PSE2 headers (locked/validated states correct), path-truck, chapter node -> /course/<id>, Validation node -> /quiz/exam?theme=<id> with 30:00 timer, 'Tous les cours' 3 rows -> /theme/<id>, course screen shows course-source + schema + official pages each with 'Source :', course quiz end-to-end -> results with 10 details, admin edit shows edit-source-input prefilled. 2 functional UI bugs found in the learning path (toast off-screen, truck position after level validation).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/attempts (mode exam)", "issue": "No lock enforcement: exam for a locked level (e.g. PSE 2) can be started/passed from the /exam screen before PSE 1 is validated; /me/path then marks PSE 2 validated as soon as PSE 1 is validated. Acceptable if intended, otherwise check level unlocked before starting a level exam."},
+      {"endpoint": "startup migrate_texts", "issue": "update_many sets source_doc on every startup for courses where source_doc is null/empty, so an admin who intentionally clears a course source will see it re-filled after restart (server.py:861)."},
+      {"endpoint": "POST /api/attempts (mode challenge)", "issue": "Question order is reshuffled per player (random.shuffle applied to all modes). Same question set, different order — fine, just noting since previous tests asserted identical order."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Home learning path locked toast", "issue": "path-locked-toast is rendered at the TOP of the ScrollView (above the path). Locked nodes (PSE 1/PSE 2) are far down the path, so after tapping one the toast is off-screen (measured y=-520 and y=-2100) – user sees no feedback. Render the toast as an absolutely positioned overlay (outside the ScrollView, e.g. above the tab bar) or scroll to it. Also clear previous setTimeout so repeated taps don't hide the new toast early. Reference: /app/frontend/app/(tabs)/index.tsx:91", "testID": "path-locked-toast", "priority": "HIGH"},
+      {"component": "LearningPath current node / truck", "issue": "After validating PSC 1 by its exam (without finishing every PSC course), the truck stays on PSC node 0 'Informations générales' instead of moving to PSE 1: 'current' = first node that is unlocked && not done, and chapters of a validated level are still 'open'. Spec says the VSAV stops on the current level. Fix: skip validated levels when computing current (treat their nodes as done/open but not current), e.g. compute current inside the first unlocked && !validated level. Reference: /app/frontend/src/components/learning-path.tsx:48-57", "testID": "path-truck", "priority": "MEDIUM"},
+      {"component": "LearningPath auto-scroll", "issue": "Path is long (25 nodes); home does not scroll to the current node/truck, so for a user on PSE 1/PSE 2 the truck is off-screen on open.", "testID": "learning-path", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home", "issues": ["Category 'bientôt' label fontSize 9 (index.tsx:158) – too small, use >= 11", "Level header title numberOfLines=1 truncates 'PSE 1 — Premiers secours en équipe …' at 390px"]},
+      {"screen": "Landing / Library / Specialty SVG art", "issues": ["'SAPEURS-POMPIERS' text on the VSAV is clipped at the right edge (landing hero and SUAP library card)", "Specialty hero: 'Spécialité' badge overlaps the rescuer figures and figures' heads are cropped under the header/back button"]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_path_shuffle.py",
+    "/app/backend/tests/test_binome_api.py",
+    "/app/backend/tests/test_modes_challenges.py",
+    "/app/backend/tests/pass_level_exam.py",
+    "/app/test_reports/pytest/pytest_iter3.xml",
+    "/app/test_reports/pytest/pytest_regression3.xml"
+  ],
+  "action_items": [
+    "HIGH: Make path-locked-toast visible when tapping a locked node lower in the path (overlay outside ScrollView / scroll to toast) – app/(tabs)/index.tsx:91",
+    "MEDIUM: In LearningPath, place 'current' node and truck in the first unlocked & non-validated level (truck stays on PSC after PSC is validated) – learning-path.tsx:48-57",
+    "LOW: Auto-scroll home ScrollView to the current node on load",
+    "LOW: Increase 'bientôt' font size; fix clipped 'SAPEURS-POMPIERS' text on VSAV SVG; specialty hero badge overlap",
+    "OPTIONAL: Decide whether a level exam should be blocked while the level is locked (backend + /exam screen)"
+  ],
+  "critical_code_review_comments": [
+    "server.py is 1027 lines (>700) – split into routers (auth, content, attempts, challenges, admin, seeds).",
+    "Option shuffle implementation is correct: perms stored per attempt, answer/correct_indices and details use displayed order, mistakes store indices in stored order (not exposed).",
+    "index.tsx onLocked uses setTimeout without clearing the previous timer.",
+    "No deprecated Expo packages (expo-av / expo-barcode-scanner / expo-background-fetch) found."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_path_shuffle.py (new)",
+    "/app/backend/tests/pass_level_exam.py (new helper)",
+    "/app/backend/tests/test_binome_api.py (map answers by displayed option text – options now shuffled)",
+    "/app/backend/tests/test_modes_challenges.py (correct_indices/wrong_selection map by displayed options; challenge order compared as set)"
+  ],
+  "success_rate": {"backend": "100% (39/39)", "frontend": "~88% (all requested flows work; 2 path UX bugs: off-screen toast, truck position after validation)"},
+  "seed_data_creation": "Created TEST_ users via /api/auth/register (TEST_path, TEST_shuf, TEST_rev, TEST_chal, TEST_alpha/beta, TEST_Alice test_ui_889d4c@example.com / TEST_Bob test_ui_966d79@example.com, password Passw0rd!). TEST_Alice has PSC 1 validated via exam. No seeded content modified (admin edit screen opened but not saved).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Options are shuffled per attempt: to answer correctly, map admin GET /api/content/questions/{id} correct flags to the displayed options BY TEXT (see correct_display_idx in test_path_shuffle.py). Run test_path_shuffle.py with -n 0 (classes share a module-level user). Set EXPO_PUBLIC_BACKEND_URL env (export from frontend/.env) for older test files. tests/pass_level_exam.py <email> <level_index> passes a level exam 100% for a TEST_ user (password Passw0rd!). Path: 25 nodes (PSC: 0-2 chapters, 3 = Validation PSC 1; PSE 1 starts at 4). Oxygen course id 6b199e48ad35bd9b05970852 (has schema + official pages). SUAP specialty id 6b19992f13cdc9152fd3052e.",
+  "rca_of_issue": "Toast: rendered inside ScrollView content before LearningPath, so its position is the top of the scroll content, not the viewport. Truck: current index = first node with state 'open'; nodes of a validated level whose chapters aren't all completed remain 'open', so current stays in PSC."
+}

@@ -1,19 +1,18 @@
-import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, Text, View } from "react-native";
 
 import { ContentItem } from "@/src/api";
+import { SceneArt } from "@/src/components/illustrations";
 import { Icon } from "@/src/components/ui";
-import { specialtyIcon, specialtyImage } from "@/src/constants";
+import { specialtyIcon } from "@/src/constants";
 import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export function SpecialtyCard({ item, onPress, progress }: { item: ContentItem; onPress: () => void; progress?: number }) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const img = specialtyImage(item);
   return (
     <Pressable testID={`specialty-card-${item.id}`} onPress={onPress} style={({ pressed }) => [styles.card, pressed && { transform: [{ scale: 0.97 }] }]}>
-      {img ? <Image source={{ uri: img }} style={styles.abs} contentFit="cover" transition={250} /> : null}
+      <View style={styles.abs} pointerEvents="none"><SceneArt code={item.code} /></View>
       <LinearGradient colors={["transparent", colors.scrim]} style={styles.abs} pointerEvents="none" />
       <View style={styles.iconWrap}><Icon name={specialtyIcon(item.code)} size={20} color={colors.onBrandSecondary} /></View>
       <View style={styles.bottom}>

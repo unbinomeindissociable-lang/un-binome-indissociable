@@ -2,11 +2,12 @@ import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { ContentItem } from "@/src/api";
+import { SourceNote } from "@/src/components/source-note";
 import { Icon } from "@/src/components/ui";
 import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 /** Native step diagram: numbered nodes linked by a vertical connector. */
-export function SchemaView({ schema }: { schema: NonNullable<ContentItem["schema"]> }) {
+export function SchemaView({ schema, source }: { schema: NonNullable<ContentItem["schema"]>; source?: string | null }) {
   const styles = useStyles();
   const { colors } = useTheme();
   const steps = schema.etapes ?? [];
@@ -31,6 +32,7 @@ export function SchemaView({ schema }: { schema: NonNullable<ContentItem["schema
             </View>
           </Animated.View>
         ))}
+        {source ? <SourceNote text={source} compact /> : null}
       </View>
     </View>
   );

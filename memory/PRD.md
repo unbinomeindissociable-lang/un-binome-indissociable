@@ -43,3 +43,10 @@ Free training/revision app (French) for civil security actors (SPP, SPV, UIISC/R
 
 ## Update (2026-12-09) — PSC theme
 - New SUAP theme "PSC — Premiers secours citoyen" (order first): 3 chapters, 25 fiches (RTN PSC juillet 2026), seeds/psc_rtn.json + seeds/psc_ai.json (hand-written condensed course, schema, tables, 2–4 QCM each = 69 questions), official pages in backend/static/psc, courses.pages_dir="psc". Seeded once by seed_psc (source RTN-PSC)
+
+## Update (2026-12-18) — Parcours, sources, illustrations, QCM x20
+- Home = Duolingo-like path (src/components/learning-path.tsx): SUAP/INCENDIE/SR selector (only SUAP active), PSC 1 → PSE 1 → PSE 2; chapter dots + "Validation" exam dot per level; level validated by exam ≥ 80 %; next level locked until then. GET /api/me/path. Animated VSAV SVG drives to current dot. "Tous les cours" free access section.
+- SUAP = "Secours d'urgence et d'assistance aux personnes" (migrate_texts at startup).
+- courses.source_doc (admin editable "Source"), shown under course text, schema and official pages (SourceNote).
+- Photos replaced by SVG illustrations (src/components/illustrations.tsx: VSAV, FPT, CCF, secouriste tenue F1, sac de secours, DAE).
+- QCM: seeds/generate_qcm_more.py → seeds/qcm_extra.json (≥20 per course), applied by seed_qcm_extra (source QCM-EXTRA, qx_n). Sessions of 10 random questions, avoiding previous session's questions, answer order shuffled per attempt (attempt.perms).

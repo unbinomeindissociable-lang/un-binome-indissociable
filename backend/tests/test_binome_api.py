@@ -136,6 +136,12 @@ class TestPublic:
         assert requests.get(f"{API}/content/courses/notanid").status_code == 404
 
 
+def idx(qs, qid, texts):
+    # options are shuffled per session: map by displayed text
+    q = next(x for x in qs if x["id"] == qid)
+    return sorted(i for i, o in enumerate(q["options"]) if o["text"] in texts)
+
+
 class TestQuiz:
     def test_full_flow(self, user, tree):
         r = requests.post(f"{API}/attempts", json={"course_id": tree["course"]}, headers=h(user["tok"]))
@@ -143,18 +149,19 @@ class TestQuiz:
         a = r.json()
         aid = a["attempt_id"]
         assert len(a["questions"]) == 2 and not any(o["correct"] for q in a["questions"] for o in q["options"])
-        r = requests.post(f"{API}/attempts/{aid}/answer", json={"question_id": tree["q1"], "selected": [0]}, headers=h(user["tok"]))
-        assert r.json() == {"correct": True, "correct_indices": [0], "explanation": "exp1"}
+        r = requests.post(f"{API}/attempts/{aid}/answer", json={"question_id": tree["q1"], "selected": idx(a["questions"], tree["q1"], {"A"})}, headers=h(user["tok"]))
+        assert r.json() == {"correct": True, "correct_indices": idx(a["questions"], tree["q1"], {"A"}), "explanation": "exp1"}
         assert requests.post(f"{API}/attempts/{aid}/answer", json={"question_id": tree["q1"], "selected": [0]}, headers=h(user["tok"])).status_code == 409
-        r = requests.post(f"{API}/attempts/{aid}/answer", json={"question_id": tree["q2"], "selected": [0]}, headers=h(user["tok"]))
-        assert r.json()["correct"] is False and r.json()["correct_indices"] == [0, 1]
+        r = requests.post(f"{API}/attempts/{aid}/answer", json={"question_id": tree["q2"], "selected": idx(a["questions"], tree["q2"], {"C"})}, headers=h(user["tok"]))
+        assert r.json()["correct"] is False and r.json()["correct_indices"] == idx(a["questions"], tree["q2"], {"A", "B"})
         r = requests.post(f"{API}/attempts/{aid}/finish", headers=h(user["tok"]))
         assert r.status_code == 200 and r.json()["score"] == 1 and r.json()["percent"] == 50 and r.json()["finished"]
         g = requests.get(f"{API}/attempts/{aid}", headers=h(user["tok"])).json()
         assert len(g["details"]) == 2
         # multi-correct full answer
-        aid2 = requests.post(f"{API}/attempts", json={"course_id": tree["course"]}, headers=h(user["tok"])).json()["attempt_id"]
-        r = requests.post(f"{API}/attempts/{aid2}/answer", json={"question_id": tree["q2"], "selected": [1, 0]}, headers=h(user["tok"]))
+        a2 = requests.post(f"{API}/attempts", json={"course_id": tree["course"]}, headers=h(user["tok"])).json()
+        aid2 = a2["attempt_id"]
+        r = requests.post(f"{API}/attempts/{aid2}/answer", json={"question_id": tree["q2"], "selected": idx(a2["questions"], tree["q2"], {"A", "B"})[::-1]}, headers=h(user["tok"]))
         assert r.json()["correct"] is True
         requests.post(f"{API}/attempts/{aid2}/finish", headers=h(user["tok"]))
 

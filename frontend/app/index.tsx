@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Redirect, useRouter } from "expo-router";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
@@ -8,8 +7,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api, ContentItem } from "@/src/api";
 import { useAuth } from "@/src/auth";
+import { SceneArt } from "@/src/components/illustrations";
 import { Button, Container, Icon, IconName } from "@/src/components/ui";
-import { HERO_IMAGE, specialtyIcon, STATUTS } from "@/src/constants";
+import { specialtyIcon, STATUTS } from "@/src/constants";
 import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
@@ -38,7 +38,7 @@ export default function Landing() {
     <View style={styles.root} testID="landing-screen">
       <ScrollView contentContainerStyle={{ paddingBottom: spacing.xl }}>
         <View style={styles.hero}>
-          <Image source={{ uri: HERO_IMAGE }} style={StyleSheetAbs} contentFit="cover" transition={300} />
+          <View style={StyleSheetAbs}><SceneArt testID="landing-hero-art" /></View>
           <LinearGradient colors={[colors.scrim, "rgba(17,24,39,0.35)", colors.scrim]} style={StyleSheetAbs} />
           <Container style={[styles.heroInner, { paddingTop: insets.top + spacing.xl }]}>
             <View style={styles.logoRow}>

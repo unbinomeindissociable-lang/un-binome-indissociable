@@ -19,7 +19,7 @@ export default function AdminEdit() {
   const { colors } = useTheme();
   const styles = useStyles();
   const [loading, setLoading] = useState(!!id);
-  const [f, setF] = useState<Partial<ContentItem>>({ title: "", description: "", code: "", image_url: "", content: "", prompt: "", explanation: "", order: 0, published: false });
+  const [f, setF] = useState<Partial<ContentItem>>({ title: "", description: "", code: "", image_url: "", content: "", source_doc: "", prompt: "", explanation: "", order: 0, published: false });
   const [options, setOptions] = useState<Option[]>([{ text: "", correct: true }, { text: "", correct: false }]);
   const [orderText, setOrderText] = useState("0");
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +45,7 @@ export default function AdminEdit() {
   const save = async () => {
     setError(null);
     const body = {
-      title: f.title, description: f.description, code: f.code || null, image_url: f.image_url || null, content: f.content,
+      title: f.title, description: f.description, code: f.code || null, image_url: f.image_url || null, content: f.content, source_doc: f.source_doc || null,
       prompt: f.prompt, explanation: f.explanation, order: parseInt(orderText, 10) || 0, published: !!f.published,
       options: isQ ? options.filter((o) => o.text.trim()).map((o) => ({ text: o.text.trim(), correct: o.correct })) : undefined,
       parent_id: parent_id ?? f.parent_id,
@@ -130,6 +130,9 @@ export default function AdminEdit() {
                     style={{ minHeight: 240 }}
                     testID="edit-content-input"
                   />
+                ) : null}
+                {kind === "courses" ? (
+                  <Field label="Source (référentiel, édition, auteur)" value={f.source_doc ?? ""} onChangeText={set("source_doc")} testID="edit-source-input" placeholder="Ex : Référentiel technique national…, édition juillet 2026, DGSCGC" />
                 ) : null}
               </>
             )}

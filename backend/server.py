@@ -8,6 +8,7 @@ Supabase (Postgres) is a 1:1 table mapping.
 import asyncio
 import logging
 import os
+import random
 import re
 from contextlib import suppress
 from datetime import datetime, timedelta, timezone
@@ -134,6 +135,7 @@ class ContentIn(BaseModel):
     prompt: Optional[str] = None
     options: Optional[List[Option]] = None
     explanation: Optional[str] = None
+    source_doc: Optional[str] = None
     order: int = 0
     published: bool = False
     parent_id: Optional[str] = None
@@ -151,6 +153,7 @@ class ContentOut(BaseDocument):
     schema_: Optional[dict] = Field(default=None, alias="schema", serialization_alias="schema")
     pages: Optional[List[int]] = None
     pages_dir: Optional[str] = None
+    source_doc: Optional[str] = None
     order: int = 0
     published: bool = False
     specialty_id: Optional[str] = None
@@ -392,6 +395,8 @@ async def specialty_tree(sid: str, user: Optional[dict] = Depends(optional_user)
 EXAM_SIZE = 30
 EXAM_SECONDS = 30 * 60
 REVIEW_SIZE = 20
+COURSE_SESSION = 10
+PASS_PERCENT = 80
 
 
 def new_attempt(user: dict, qs: list, **extra) -> dict:
@@ -445,15 +450,39 @@ async def start_attempt(body: StartAttemptIn, user: dict = Depends(current_user)
         course = await db.courses.find_one({"_id": oid(body.course_id or "")})
         if not course or (not course.get("published") and user.get("role") != "admin"):
             raise HTTPException(404, "Cours introuvable")
-        qs = await db.questions.find({"course_id": body.course_id, "published": True}).sort("order", 1).to_list(200)
-        if not qs:
+        pool = await db.questions.find({"course_id": body.course_id, "published": True}).to_list(500)
+        if not pool:
             raise HTTPException(400, "Aucune question publiée pour ce cours")
+        # no immediate repetition: skip the questions of the previous session on this course when the pool allows it
+        prev = await db.attempts.find_one({"user_id": uid, "course_id": body.course_id, "mode": "course"},
+                                          sort=[("created_at", DESCENDING)])
+        seen = set(prev["question_ids"]) if prev else set()
+        fresh = [q for q in pool if str(q["_id"]) not in seen]
+        random.shuffle(fresh)
+        rest = [q for q in pool if str(q["_id"]) in seen]
+        random.shuffle(rest)
+        qs = (fresh + rest)[:COURSE_SESSION]
         doc = new_attempt(user, qs, course_id=body.course_id, course_title=course.get("title"),
                           specialty_id=course.get("specialty_id"))
+    random.shuffle(qs)
+    doc["question_ids"] = [str(q["_id"]) for q in qs]
+    # answer order shuffled per session: perms[qid][displayed index] = stored index
+    doc["perms"] = {str(q["_id"]): random.sample(range(len(q.get("options", []))), len(q.get("options", []))) for q in qs}
     res = await db.attempts.insert_one(doc)
     return {"attempt_id": str(res.inserted_id), "course_title": doc["course_title"], "mode": doc["mode"],
             "time_limit": doc.get("time_limit"),
-            "questions": [content_out("questions", q, with_answers=False) for q in qs]}
+            "questions": [shuffled_out(q, doc["perms"][str(q["_id"])]) for q in qs]}
+
+
+def shuffled_out(q: dict, perm: list[int]) -> dict:
+    out = content_out("questions", q, with_answers=False)
+    out["options"] = [out["options"][j] for j in perm]
+    return out
+
+
+def perm_of(a: dict, qid: str, n: int) -> list[int]:
+    p = (a.get("perms") or {}).get(qid)
+    return p if p and len(p) == n else list(range(n))
 
 
 async def own_attempt(attempt_id: str, user: dict) -> dict:
@@ -477,7 +506,9 @@ async def answer(attempt_id: str, body: AnswerIn, user: dict = Depends(current_u
         raise HTTPException(404, "Question introuvable")
     if not body.selected or any(i < 0 or i >= len(q.get("options", [])) for i in body.selected):
         raise HTTPException(422, "Réponse invalide")
-    correct_idx = sorted(i for i, o in enumerate(q.get("options", [])) if o.get("correct"))
+    perm = perm_of(a, body.question_id, len(q.get("options", [])))
+    shown = [q["options"][j] for j in perm]
+    correct_idx = sorted(i for i, o in enumerate(shown) if o.get("correct"))
     is_correct = sorted(set(body.selected)) == correct_idx
     if a.get("time_limit"):
         started = datetime.fromisoformat(a["created_at"])
@@ -488,7 +519,8 @@ async def answer(attempt_id: str, body: AnswerIn, user: dict = Depends(current_u
     if not is_correct:
         await db.mistakes.insert_one({"user_id": str(user["_id"]), "question_id": body.question_id,
                                       "course_id": q.get("course_id"), "prompt": q.get("prompt"),
-                                      "selected": body.selected, "correct_indices": correct_idx,
+                                      "selected": sorted(perm[i] for i in body.selected),
+                                      "correct_indices": sorted(perm[i] for i in correct_idx),
                                       "resolved": False, "created_at": now_iso()})
     elif a.get("mode") == "review":
         await db.mistakes.update_many({"user_id": str(user["_id"]), "question_id": body.question_id},
@@ -517,8 +549,10 @@ async def get_attempt(attempt_id: str, user: dict = Depends(current_user)):
     details = []
     for x in a["answers"]:
         q = qmap.get(x["question_id"], {})
+        opts = q.get("options", [])
+        opts = [opts[j] for j in perm_of(a, x["question_id"], len(opts))]
         details.append({"question_id": x["question_id"], "prompt": q.get("prompt"), "correct": x["correct"],
-                        "selected": x["selected"], "options": q.get("options", []),
+                        "selected": x["selected"], "options": opts,
                         "explanation": q.get("explanation") or ""})
     score = sum(1 for x in a["answers"] if x["correct"])
     return {"id": str(a["_id"]), "course_id": a.get("course_id"), "course_title": a.get("course_title"),
@@ -615,6 +649,49 @@ async def my_stats(user: dict = Depends(current_user)):
             "streak_days": streak, "per_specialty": per_spec}
 
 
+PATH_LEVELS = [("RTN-PSC", "PSC 1"), ("PSE1", "PSE 1"), ("PSE2", "PSE 2")]
+
+
+@api.get("/me/path")
+async def my_path(user: dict = Depends(current_user)):
+    """SUAP learning path PSC 1 -> PSE 1 -> PSE 2. A level is validated by a level exam >= PASS_PERCENT;
+    the next level unlocks once the previous one is validated."""
+    uid = str(user["_id"])
+    suap = await db.specialties.find_one({"code": "SUAP"})
+    if not suap:
+        return {"levels": [], "pass_percent": PASS_PERCENT}
+    themes = await db.themes.find({"specialty_id": str(suap["_id"]), "published": True}).to_list(100)
+
+    def find(key):
+        if key.startswith("RTN-"):
+            return next((t for t in themes if t.get("source") == key), None)
+        return next((t for t in themes if t.get("source") == "RTN-PSE" and t.get("title", "").replace(" ", "").startswith(key)), None)
+
+    done = set(await db.attempts.distinct("course_id", {"user_id": uid, "finished": True, "mode": "course"}))
+    levels, unlocked = [], True
+    for key, short in PATH_LEVELS:
+        t = find(key)
+        if not t:
+            continue
+        tid = str(t["_id"])
+        chapters = await db.chapters.find({"theme_id": tid, "published": True}).sort("order", 1).to_list(100)
+        chs = []
+        for c in chapters:
+            sc = [str(x["_id"]) for x in await db.subchapters.find({"chapter_id": str(c["_id"]), "published": True}, {"_id": 1}).sort("order", 1).to_list(100)]
+            cs = await db.courses.find({"subchapter_id": {"$in": sc}, "published": True}, {"_id": 1, "subchapter_id": 1, "order": 1}).to_list(1000)
+            cs.sort(key=lambda x: (sc.index(x["subchapter_id"]), x.get("order", 0)))
+            cids = [str(x["_id"]) for x in cs]
+            chs.append({"id": str(c["_id"]), "title": c.get("title"), "total": len(cids), "done": len(done & set(cids)),
+                        "next_course_id": next((x for x in cids if x not in done), cids[0] if cids else None)})
+        best = await db.attempts.find({"user_id": uid, "mode": "exam", "theme_id": tid, "finished": True}).to_list(500)
+        best_pct = max([round(100 * x["score"] / x["total"]) for x in best if x.get("total")] or [0])
+        validated = unlocked and best_pct >= PASS_PERCENT
+        levels.append({"theme_id": tid, "short": short, "title": t.get("title"), "chapters": chs,
+                       "unlocked": unlocked, "validated": validated, "best_exam": best_pct})
+        unlocked = unlocked and validated
+    return {"levels": levels, "pass_percent": PASS_PERCENT}
+
+
 @api.get("/me/history")
 async def my_history(limit: int = Query(50, ge=1, le=200), user: dict = Depends(current_user)):
     docs = await db.attempts.find({"user_id": str(user["_id"]), "finished": True}).sort("created_at", -1).to_list(limit)
@@ -637,7 +714,7 @@ FIELDS = {
     "themes": ["title", "description"],
     "chapters": ["title", "description"],
     "subchapters": ["title", "description"],
-    "courses": ["title", "description", "content"],
+    "courses": ["title", "description", "content", "source_doc"],
     "questions": ["prompt", "options", "explanation"],
 }
 
@@ -733,8 +810,14 @@ app.mount("/api/static", StaticFiles(directory=ROOT_DIR / "static"), name="stati
 app.add_middleware(CORSMiddleware, allow_credentials=False, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 # ---------------------------------------------------------------- seed
+SUAP_DESC = ("Secours d'urgence et d'assistance aux personnes : bilans, gestes de secours, "
+             "prise en charge des victimes.")
+SOURCES = {
+    "RTN-PSE": "Référentiel technique national de premiers secours en équipe, édition juillet 2026, DGSCGC",
+    "RTN-PSC": "Référentiel technique national de premiers secours citoyen, édition juillet 2026, DGSCGC",
+}
 DEFAULT_SPECIALTIES = [
-    ("SUAP", "SUAP", "Secours d'urgence aux personnes : bilans, gestes de secours, prise en charge des victimes."),
+    ("SUAP", "SUAP", SUAP_DESC),
     ("INCENDIE", "INC", "Lutte contre l'incendie : établissements, ventilation, sécurité en intervention."),
     ("SECOURS ROUTIER", "SR", "Désincarcération, balisage et prise en charge des victimes d'accidents de la route."),
     ("FEUX DE FORÊT", "FDF", "Feux d'espaces naturels : stratégie, tactique, sécurité des personnels."),
@@ -767,6 +850,40 @@ async def startup():
     await seed_pse_ai()
     await seed_pse_pages()
     await seed_psc()
+    await seed_qcm_extra()
+    await migrate_texts()
+
+
+async def migrate_texts() -> None:
+    """SUAP full name + a citable source on every imported course."""
+    await db.specialties.update_one({"code": "SUAP"}, {"$set": {"description": SUAP_DESC}})
+    for src, label in SOURCES.items():
+        await db.courses.update_many({"source": src, "source_doc": {"$exists": False}}, {"$set": {"source_doc": label}})
+
+
+async def seed_qcm_extra() -> None:
+    """Add the extra generated QCM (target >= 20 per course) once per course, tracked by qx_n."""
+    path = ROOT_DIR / "seeds" / "qcm_extra.json"
+    if not path.exists():
+        return
+    import json
+    data = json.loads(path.read_text(encoding="utf-8"))
+    added = 0
+    for key, qs in data.items():
+        src, code = key.split(":", 1)
+        course = await db.courses.find_one({"source": f"RTN-{src}", "code": code}, {"_id": 1, "specialty_id": 1, "qx_n": 1})
+        if not course or course.get("qx_n") == len(qs):
+            continue
+        cid = str(course["_id"])
+        await db.questions.delete_many({"course_id": cid, "source": "QCM-EXTRA"})
+        await db.questions.insert_many([{"prompt": q["prompt"], "options": q["options"], "explanation": q["explanation"],
+                                         "order": 100 + i, "published": True, "course_id": cid,
+                                         "specialty_id": course.get("specialty_id"), "source": "QCM-EXTRA",
+                                         "created_at": now_iso()} for i, q in enumerate(qs)])
+        await db.courses.update_one({"_id": course["_id"]}, {"$set": {"qx_n": len(qs)}})
+        added += 1
+    if added:
+        logger.info("Added extra QCM to %s courses", added)
 
 
 async def seed_psc() -> None:

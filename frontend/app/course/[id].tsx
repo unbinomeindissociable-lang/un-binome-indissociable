@@ -7,6 +7,7 @@ import { api, ContentItem } from "@/src/api";
 import { Button, Container, ScreenHeader, StateView } from "@/src/components/ui";
 import { SchemaView } from "@/src/components/schema-view";
 import { OfficialPages } from "@/src/components/official-pages";
+import { SourceNote } from "@/src/components/source-note";
 import { fonts, makeStyles, radius, spacing } from "@/src/theme";
 
 /** Lightweight formatting: "# " heading, "- " bullet, "| a | b |" table rows, other line = paragraph. */
@@ -83,9 +84,10 @@ export default function CourseScreen() {
           {c ? (
             <>
               {c.description ? <View style={styles.intro}><Text style={styles.introText}>{c.description}</Text></View> : null}
-              {c.schema?.etapes?.length ? <SchemaView schema={c.schema} /> : null}
-              {c.pages?.length ? <OfficialPages pages={c.pages} code={c.code} dir={c.pages_dir} /> : null}
+              {c.schema?.etapes?.length ? <SchemaView schema={c.schema} source={c.source_doc} /> : null}
+              {c.pages?.length ? <OfficialPages pages={c.pages} code={c.code} dir={c.pages_dir} source={c.source_doc} /> : null}
               {c.content ? <CourseBody text={c.content} /> : <StateView empty emptyText="Le contenu de ce cours n’a pas encore été rédigé." />}
+              {c.source_doc ? <SourceNote text={c.source_doc} code={c.code} testID="course-source" /> : null}
             </>
           ) : null}
         </Container>
@@ -95,7 +97,7 @@ export default function CourseScreen() {
           <Container>
             <Button
               testID="course-start-quiz-button"
-              label={n ? `Passer au QCM (${n} question${n > 1 ? "s" : ""})` : "Aucun QCM disponible"}
+              label={n ? `Passer au QCM (${Math.min(10, n)} questions tirées parmi ${n})` : "Aucun QCM disponible"}
               disabled={!n}
               variant="secondary"
               icon="pencil-box-multiple"
