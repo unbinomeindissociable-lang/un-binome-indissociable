@@ -29,12 +29,15 @@ function CountUp({ value, style }: { value: number; style: StyleProp<TextStyle> 
 
 type Attempt = {
   id: string; course_id: string | null; course_title: string; score: number; total: number; percent: number;
-  mode: "course" | "exam" | "review" | "challenge"; theme_id?: string | null; challenge_code?: string | null;
+  mode: "course" | "exam" | "review" | "challenge" | "path" | "path_exam"; theme_id?: string | null; challenge_code?: string | null;
+  path_passed?: boolean | null;
   details: { question_id: string; prompt: string; correct: boolean; selected: number[]; options: { text: string; correct: boolean }[]; explanation: string }[];
 };
 
 const retryHref = (a: Attempt) =>
-  a.mode === "exam" ? `/quiz/exam?theme=${a.theme_id}`
+  a.mode === "path" ? `/quiz/path?course=${a.course_id}`
+  : a.mode === "path_exam" ? `/quiz/path_exam?theme=${a.theme_id}`
+  : a.mode === "exam" ? `/quiz/exam?theme=${a.theme_id}`
   : a.mode === "review" ? "/quiz/review"
   : a.mode === "challenge" ? `/quiz/challenge?code=${a.challenge_code}`
   : `/quiz/${a.course_id}`;
@@ -85,6 +88,14 @@ export default function Results() {
                 <Animated.Text entering={FadeInDown.delay(500)} style={styles.msg}>{message}</Animated.Text>
                 <Text style={styles.sub} testID="results-score">{a.score} bonne{a.score > 1 ? "s" : ""} réponse{a.score > 1 ? "s" : ""} sur {a.total}</Text>
                 <Text style={styles.course} numberOfLines={2}>{a.course_title}</Text>
+                {a.mode === "path" || a.mode === "path_exam" ? (
+                  <Animated.View entering={FadeInDown.delay(700)} style={[styles.pathBadge, { backgroundColor: a.path_passed ? colors.successSoft : colors.errorSoft }]} testID="results-path-status">
+                    <Icon name={a.path_passed ? "check-decagram" : "heart-broken"} size={20} color={a.path_passed ? colors.successDeep : colors.error} />
+                    <Text style={[styles.pathText, { color: a.path_passed ? colors.successDeep : colors.error }]}>
+                      {a.path_passed ? "Épreuve validée : étape suivante débloquée !" : "Non validé (moins de 80 %) · −1 cœur"}
+                    </Text>
+                  </Animated.View>
+                ) : null}
               </Animated.View>
 
               <Text style={styles.section}>Correction détaillée</Text>
@@ -116,12 +127,12 @@ export default function Results() {
             {shareErr ? <Text style={styles.shareErr} testID="results-share-error">{shareErr}</Text> : null}
             {a.mode === "challenge" && a.challenge_code ? (
               <Button label="Voir le classement du défi" variant="secondary" icon="podium" onPress={() => router.dismissTo(`/challenge/${a.challenge_code}`)} testID="results-leaderboard-button" />
-            ) : a.mode !== "review" ? (
+            ) : a.mode !== "review" && a.mode !== "path" && a.mode !== "path_exam" ? (
               <Button label="Défier un binôme" variant="secondary" icon="sword-cross" onPress={shareChallenge} loading={sharing} testID="results-challenge-button" />
             ) : null}
             <View style={{ flexDirection: "row", gap: spacing.md }}>
               <Button label="Recommencer" variant="outline" icon="refresh" onPress={() => router.replace(retryHref(a) as any)} testID="results-retry-button" style={{ flex: 1, paddingHorizontal: spacing.md }} />
-              <Button label="Terminer" onPress={() => router.replace("/(tabs)")} testID="results-done-button" style={{ flex: 1, paddingHorizontal: spacing.md }} />
+              <Button label="Terminer" onPress={() => (a.mode === "path" || a.mode === "path_exam") && a.theme_id ? router.dismissTo({ pathname: "/path/level/[themeId]", params: { themeId: a.theme_id } }) : router.replace("/(tabs)")} testID="results-done-button" style={{ flex: 1, paddingHorizontal: spacing.md }} />
             </View>
           </Container>
         </View>
@@ -144,4 +155,6 @@ const useStyles = makeStyles((colors) => ({
   opt: { fontFamily: fonts.text, fontWeight: "700", fontSize: 14, marginLeft: 30 },
   expl: { fontFamily: fonts.text, fontSize: 14, lineHeight: 20, color: colors.onSurfaceSecondary, marginLeft: 30, fontStyle: "italic" },
   cta: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
+  pathBadge: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.pill, marginTop: spacing.sm },
+  pathText: { fontFamily: fonts.text, fontWeight: "800", fontSize: 13 },
 }));

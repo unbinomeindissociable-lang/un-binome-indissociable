@@ -13,7 +13,7 @@ import { IMAGES, specialtyIcon, STATUTS } from "@/src/constants";
 import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
-  { icon: "book-open-variant", title: "Des cours structurés", text: "Spécialité, thème, chapitre, sous-chapitre : chaque notion trouve sa place." },
+  { icon: "book-open-variant", title: "Des cours structurés", text: "Cours, thème, chapitre, sous-chapitre : chaque notion trouve sa place." },
   { icon: "checkbox-marked-circle-outline", title: "Des QCM corrigés", text: "Correction immédiate et explication pour chaque réponse." },
   { icon: "chart-line", title: "Votre progression", text: "Score, erreurs, historique : suivez votre évolution séance après séance." },
 ];
@@ -38,7 +38,7 @@ export default function Landing() {
     <View style={styles.root} testID="landing-screen">
       <ScrollView contentContainerStyle={{ paddingBottom: spacing.xl }}>
         <View style={styles.hero}>
-          <Image source={{ uri: IMAGES.hero }} style={StyleSheetAbs} contentFit="cover" transition={300} testID="landing-hero-art" />
+          <Image source={IMAGES.hero} style={StyleSheetAbs} contentFit="cover" transition={300} testID="landing-hero-art" />
           <LinearGradient colors={[colors.scrim, "rgba(17,24,39,0.35)", colors.scrim]} style={StyleSheetAbs} />
           <Container style={[styles.heroInner, { paddingTop: insets.top + spacing.xl }]}>
             <View style={styles.logoRow}>
@@ -73,7 +73,7 @@ export default function Landing() {
             </Animated.View>
           ))}
 
-          <Text style={styles.sectionTitle}>Spécialités disponibles</Text>
+          <Text style={styles.sectionTitle}>Cours disponibles</Text>
           <View style={styles.specGrid}>
             {(specs.data ?? []).map((s) => (
               <View key={s.id} style={styles.specPill} testID={`landing-specialty-${s.code}`}>

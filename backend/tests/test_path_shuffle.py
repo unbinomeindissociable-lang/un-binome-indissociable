@@ -92,15 +92,15 @@ class TestPath:
         d = requests.get(f"{API}/me/path", headers=h(user)).json()
         assert d["levels"][0]["validated"] is False and d["levels"][1]["unlocked"] is False
 
-    def test_passed_exam_unlocks_next(self, user, admin_tok):
+    def test_free_exam_does_not_unlock_path(self, user, admin_tok):
         psc = requests.get(f"{API}/me/path", headers=h(user)).json()["levels"][0]
         _, res = run_session(user, admin_tok, {"mode": "exam", "theme_id": psc["theme_id"]}, right=True)
         assert res["percent"] == 100
         d = requests.get(f"{API}/me/path", headers=h(user)).json()
         lv = d["levels"]
-        assert lv[0]["validated"] is True and lv[0]["best_exam"] == 100
-        assert lv[1]["unlocked"] is True and lv[1]["validated"] is False
-        assert lv[2]["unlocked"] is False
+        # iteration 5: free "examen blanc" never counts for the path (path uses path_progress/path_levels)
+        assert lv[0]["validated"] is False and lv[0]["best_exam"] == 0
+        assert lv[1]["unlocked"] is False and lv[2]["unlocked"] is False
 
     def test_path_requires_auth(self):
         assert requests.get(f"{API}/me/path").status_code == 401
@@ -165,4 +165,4 @@ class TestShuffle:
         s, res = run_session(user, admin_tok, {"mode": "exam", "theme_id": lv["theme_id"]}, right=True)
         assert len(s["questions"]) == 30 and res["percent"] == 100
         d = requests.get(f"{API}/me/path", headers=h(user)).json()["levels"]
-        assert d[1]["validated"] is True and d[2]["unlocked"] is True
+        assert d[1]["validated"] is False and d[2]["unlocked"] is False  # iteration 5: exams don't feed the path

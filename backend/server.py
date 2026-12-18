@@ -168,7 +168,7 @@ class AnswerIn(BaseModel):
 
 
 class StartAttemptIn(BaseModel):
-    mode: Literal["course", "exam", "review", "challenge"] = "course"
+    mode: Literal["course", "exam", "review", "challenge", "path", "path_exam"] = "course"
     course_id: Optional[str] = None
     theme_id: Optional[str] = None
     challenge_code: Optional[str] = None
@@ -415,6 +415,8 @@ async def theme_course_ids(theme_id: str) -> list[str]:
 @api.post("/attempts")
 async def start_attempt(body: StartAttemptIn, user: dict = Depends(current_user)):
     uid = str(user["_id"])
+    if body.mode in ("path", "path_exam"):
+        return await start_path_attempt(body, user)
     if body.mode == "exam":
         theme = await db.themes.find_one({"_id": oid(body.theme_id or ""), "published": True})
         if not theme:
@@ -465,6 +467,10 @@ async def start_attempt(body: StartAttemptIn, user: dict = Depends(current_user)
         qs = (fresh + rest)[:COURSE_SESSION]
         doc = new_attempt(user, qs, course_id=body.course_id, course_title=course.get("title"),
                           specialty_id=course.get("specialty_id"))
+    return await save_attempt(doc, qs)
+
+
+async def save_attempt(doc: dict, qs: list) -> dict:
     random.shuffle(qs)
     doc["question_ids"] = [str(q["_id"]) for q in qs]
     # answer order shuffled per session: perms[qid][displayed index] = stored index
@@ -535,6 +541,8 @@ async def finish_attempt(attempt_id: str, user: dict = Depends(current_user)):
     score = sum(1 for x in a["answers"] if x["correct"])
     if not a["finished"]:
         await db.attempts.update_one({"_id": a["_id"]}, {"$set": {"finished": True, "score": score, "finished_at": now_iso()}})
+        if a.get("mode") in ("path", "path_exam"):
+            await record_path_result(a, score, user)
         if a.get("challenge_code"):
             await db.challenges.update_one({"code": a["challenge_code"]}, {"$push": {"participants": {
                 "user_id": str(user["_id"]), "pseudo": user.get("pseudo"), "avatar": user.get("avatar"),
@@ -560,7 +568,7 @@ async def get_attempt(attempt_id: str, user: dict = Depends(current_user)):
             "mode": a.get("mode", "course"), "theme_id": a.get("theme_id"), "challenge_code": a.get("challenge_code"),
             "finished": a["finished"], "score": score, "total": a["total"],
             "percent": round(100 * score / a["total"]) if a["total"] else 0,
-            "created_at": a["created_at"], "details": details}
+            "created_at": a["created_at"], "details": details, "path_passed": a.get("path_passed")}
 
 
 # ---- challenges (défi binôme)
@@ -653,14 +661,37 @@ async def my_stats(user: dict = Depends(current_user)):
 PATH_LEVELS = [("RTN-PSC", "PSC 1"), ("PSE1", "PSE 1"), ("PSE2", "PSE 2")]
 
 
-@api.get("/me/path")
-async def my_path(user: dict = Depends(current_user)):
-    """SUAP learning path PSC 1 -> PSE 1 -> PSE 2. A level is validated by a level exam >= PASS_PERCENT;
-    the next level unlocks once the previous one is validated."""
-    uid = str(user["_id"])
+# ---- parcours (path): own storage (path_progress / path_levels), never fed by the free "Cours" QCMs
+HEARTS_MAX = 5
+HEART_REGEN_SECONDS = 2 * 3600
+
+
+async def hearts_state(user: dict) -> dict:
+    """Lazy regeneration: +1 heart every 2 h counted from hearts_at (persisted timestamp)."""
+    now = datetime.now(timezone.utc)
+    hearts = user.get("hearts", HEARTS_MAX)
+    if "hearts" not in user:
+        await db.users.update_one({"_id": user["_id"]}, {"$set": {"hearts": HEARTS_MAX}})
+    at = datetime.fromisoformat(user["hearts_at"]) if user.get("hearts_at") else now
+    if hearts < HEARTS_MAX:
+        gained = int((now - at).total_seconds() // HEART_REGEN_SECONDS)
+        if gained:
+            hearts = min(HEARTS_MAX, hearts + gained)
+            at = at + timedelta(seconds=gained * HEART_REGEN_SECONDS)
+            await db.users.update_one({"_id": user["_id"]}, {"$set": {"hearts": hearts, "hearts_at": at.isoformat()}})
+    nxt = None if hearts >= HEARTS_MAX else max(0, int(HEART_REGEN_SECONDS - (now - at).total_seconds()))
+    return {"hearts": hearts, "max": HEARTS_MAX, "next_in": nxt, "regen_seconds": HEART_REGEN_SECONDS}
+
+
+@api.get("/me/hearts")
+async def my_hearts(user: dict = Depends(current_user)):
+    return await hearts_state(user)
+
+
+async def path_state(uid: str) -> list[dict]:
     suap = await db.specialties.find_one({"code": "SUAP"})
     if not suap:
-        return {"levels": [], "pass_percent": PASS_PERCENT}
+        return []
     themes = await db.themes.find({"specialty_id": str(suap["_id"]), "published": True}).to_list(100)
 
     def find(key):
@@ -668,7 +699,8 @@ async def my_path(user: dict = Depends(current_user)):
             return next((t for t in themes if t.get("source") == key), None)
         return next((t for t in themes if t.get("source") == "RTN-PSE" and t.get("title", "").replace(" ", "").startswith(key)), None)
 
-    done = set(await db.attempts.distinct("course_id", {"user_id": uid, "finished": True, "mode": "course"}))
+    done = set(await db.path_progress.distinct("course_id", {"user_id": uid, "validated": True}))
+    lv_docs = {d["theme_id"]: d for d in await db.path_levels.find({"user_id": uid}).to_list(20)}
     levels, unlocked = [], True
     for key, short in PATH_LEVELS:
         t = find(key)
@@ -676,22 +708,113 @@ async def my_path(user: dict = Depends(current_user)):
             continue
         tid = str(t["_id"])
         chapters = await db.chapters.find({"theme_id": tid, "published": True}).sort("order", 1).to_list(100)
-        chs = []
+        chs, prev_ok = [], unlocked
         for c in chapters:
             sc = [str(x["_id"]) for x in await db.subchapters.find({"chapter_id": str(c["_id"]), "published": True}, {"_id": 1}).sort("order", 1).to_list(100)]
             cs = await db.courses.find({"subchapter_id": {"$in": sc}, "published": True}, {"_id": 1, "subchapter_id": 1, "order": 1, "title": 1}).to_list(1000)
             cs.sort(key=lambda x: (sc.index(x["subchapter_id"]), x.get("order", 0)))
-            cids = [str(x["_id"]) for x in cs]
+            items = []
+            for x in cs:
+                cid = str(x["_id"])
+                ok = cid in done
+                items.append({"id": cid, "title": x.get("title"), "done": ok, "unlocked": prev_ok})
+                prev_ok = prev_ok and ok
+            cids = [i["id"] for i in items]
             chs.append({"id": str(c["_id"]), "title": c.get("title"), "total": len(cids), "done": len(done & set(cids)),
                         "next_course_id": next((x for x in cids if x not in done), cids[0] if cids else None),
-                        "courses": [{"id": str(x["_id"]), "title": x.get("title"), "done": str(x["_id"]) in done} for x in cs]})
-        best = await db.attempts.find({"user_id": uid, "mode": "exam", "theme_id": tid, "finished": True}).to_list(500)
-        best_pct = max([round(100 * x["score"] / x["total"]) for x in best if x.get("total")] or [0])
-        validated = unlocked and best_pct >= PASS_PERCENT
+                        "courses": items})
+        lv = lv_docs.get(tid, {})
+        validated = unlocked and bool(lv.get("validated"))
         levels.append({"theme_id": tid, "short": short, "title": t.get("title"), "chapters": chs,
-                       "unlocked": unlocked, "validated": validated, "best_exam": best_pct})
+                       "unlocked": unlocked, "validated": validated, "best_exam": lv.get("best", 0),
+                       "exam_unlocked": prev_ok})
         unlocked = unlocked and validated
-    return {"levels": levels, "pass_percent": PASS_PERCENT}
+    return levels
+
+
+@api.get("/me/path")
+async def my_path(user: dict = Depends(current_user)):
+    """SUAP path PSC 1 -> PSE 1 -> PSE 2. Each course is validated by a path QCM >= PASS_PERCENT, in order;
+    the level is validated by its validation exam >= PASS_PERCENT; the next level unlocks only then."""
+    return {"levels": await path_state(str(user["_id"])), "pass_percent": PASS_PERCENT,
+            "hearts": await hearts_state(user)}
+
+
+async def start_path_attempt(body: StartAttemptIn, user: dict) -> dict:
+    uid = str(user["_id"])
+    levels = await path_state(uid)
+    if body.mode == "path":
+        level = next((lv for lv in levels for c in lv["chapters"] for x in c["courses"] if x["id"] == body.course_id), None)
+        item = next((x for c in (level or {}).get("chapters", []) for x in c["courses"] if x["id"] == body.course_id), None)
+        if not level or not item:
+            raise HTTPException(404, "Ce cours ne fait pas partie du parcours")
+        if not level["unlocked"] or not item["unlocked"]:
+            raise HTTPException(403, "Épreuve verrouillée : validez d'abord l'épreuve précédente du parcours")
+    else:
+        level = next((lv for lv in levels if lv["theme_id"] == body.theme_id), None)
+        if not level:
+            raise HTTPException(404, "Niveau introuvable")
+        if not level["unlocked"] or not level["exam_unlocked"]:
+            raise HTTPException(403, "Épreuve verrouillée : validez d'abord tous les cours de ce niveau")
+    h = await hearts_state(user)
+    if h["hearts"] <= 0:
+        raise HTTPException(403, {"code": "no_hearts", "message": "Plus de cœurs disponibles", "next_in": h["next_in"]})
+    if body.mode == "path":
+        course = await db.courses.find_one({"_id": oid(body.course_id)})
+        pool = await db.questions.find({"course_id": body.course_id, "published": True}).to_list(500)
+        if not pool:
+            raise HTTPException(400, "Aucune question publiée pour ce cours")
+        prev = await db.attempts.find_one({"user_id": uid, "course_id": body.course_id, "mode": "path"}, sort=[("created_at", DESCENDING)])
+        seen = set(prev["question_ids"]) if prev else set()
+        fresh = [q for q in pool if str(q["_id"]) not in seen]
+        rest = [q for q in pool if str(q["_id"]) in seen]
+        random.shuffle(fresh)
+        random.shuffle(rest)
+        qs = (fresh + rest)[:COURSE_SESSION]
+        doc = new_attempt(user, qs, mode="path", course_id=body.course_id, theme_id=level["theme_id"],
+                          course_title=f"Parcours · {course.get('title')}", specialty_id=course.get("specialty_id"))
+    else:
+        cids = await theme_course_ids(level["theme_id"])
+        qs = await db.questions.aggregate([{"$match": {"course_id": {"$in": cids}, "published": True}},
+                                           {"$sample": {"size": EXAM_SIZE}}]).to_list(EXAM_SIZE)
+        if len(qs) < 5:
+            raise HTTPException(400, "Pas encore assez de questions pour cette validation")
+        doc = new_attempt(user, qs, mode="path_exam", theme_id=level["theme_id"], course_title=f"Validation {level['short']}",
+                          time_limit=EXAM_SECONDS)
+    # the heart is staked when the test starts (quitting does not avoid the loss) and given back if passed;
+    # atomic decrement so two simultaneous starts cannot both use the last heart
+    staked = await db.users.update_one({"_id": user["_id"], "hearts": {"$gte": 1}}, {"$inc": {"hearts": -1}})
+    if not staked.modified_count:
+        raise HTTPException(403, {"code": "no_hearts", "message": "Plus de cœurs disponibles", "next_in": h["next_in"]})
+    if h["hearts"] >= HEARTS_MAX:
+        await db.users.update_one({"_id": user["_id"]}, {"$set": {"hearts_at": now_iso()}})
+    doc["heart_staked"] = True
+    return await save_attempt(doc, qs)
+
+
+async def change_hearts(user: dict, delta: int) -> None:
+    h = await hearts_state(await db.users.find_one({"_id": user["_id"]}))
+    upd = {"hearts": max(0, min(HEARTS_MAX, h["hearts"] + delta))}
+    if delta < 0 and h["hearts"] >= HEARTS_MAX:
+        upd["hearts_at"] = now_iso()  # regen timer starts at the first lost heart
+    await db.users.update_one({"_id": user["_id"]}, {"$set": upd})
+
+
+async def record_path_result(a: dict, score: int, user: dict) -> None:
+    pct = round(100 * score / a["total"]) if a["total"] else 0
+    passed = pct >= PASS_PERCENT
+    uid = str(user["_id"])
+    coll, key = (db.path_progress, {"user_id": uid, "course_id": a["course_id"]}) if a["mode"] == "path" \
+        else (db.path_levels, {"user_id": uid, "theme_id": a["theme_id"]})
+    prev = await coll.find_one(key) or {}
+    await coll.update_one(key, {"$set": {"best": max(pct, prev.get("best", 0)), "validated": bool(prev.get("validated")) or passed,
+                                         "updated_at": now_iso()}}, upsert=True)
+    await db.attempts.update_one({"_id": a["_id"]}, {"$set": {"path_passed": passed}})
+    a["path_passed"] = passed
+    if passed and a.get("heart_staked"):
+        await change_hearts(user, +1)
+    elif not passed and not a.get("heart_staked"):
+        await change_hearts(user, -1)
 
 
 @api.get("/me/history")
@@ -864,7 +987,12 @@ async def seed_videos() -> None:
         return
     import json
     for code, vids in json.loads(path.read_text(encoding="utf-8")).items():
+        vids = [{**v, "owner": "la Sécurité civile"} for v in vids]
         await db.courses.update_one({"source": "RTN-PSE", "code": code}, {"$set": {"videos": vids}})
+    psc = ROOT_DIR / "seeds" / "videos_psc.json"
+    if psc.exists():
+        for code, vids in json.loads(psc.read_text(encoding="utf-8")).items():
+            await db.courses.update_one({"source": "RTN-PSC", "code": code}, {"$set": {"videos": vids}})
 
 
 async def migrate_texts() -> None:

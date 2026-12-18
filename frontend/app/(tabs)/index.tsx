@@ -9,7 +9,9 @@ import { Image } from "expo-image";
 import { api, ContentItem } from "@/src/api";
 import { AdBanner } from "@/src/ads";
 import { useAuth } from "@/src/auth";
+import { HeartsPill } from "@/src/components/hearts";
 import { PathLevel } from "@/src/components/learning-path";
+import { DisclaimerBanner } from "@/src/components/legal";
 import { Avatar, Container, Icon } from "@/src/components/ui";
 import { IMAGES, specialtyIcon } from "@/src/constants";
 import { usesNativeTabs } from "@/src/navigation";
@@ -54,7 +56,7 @@ export default function Home() {
         <Container style={styles.headerRow}>
           <Avatar name={user?.avatar ?? "shield-account"} size={44} />
           <Text style={styles.hello} numberOfLines={1} testID="dashboard-greeting">Salut {user?.pseudo} !</Text>
-          <View style={styles.pill}><Icon name="target" size={18} color={colors.brandPrimary} /><Text style={styles.pillText}>{s?.accuracy ?? 0}%</Text></View>
+          <HeartsPill />
           <View style={[styles.pill, { backgroundColor: colors.warningSoft }]} testID="dashboard-streak">
             <Icon name="fire" size={18} color={colors.warning} />
             <Text style={[styles.pillText, { color: colors.warning }]}>{s?.streak_days ?? 0}</Text>
@@ -67,6 +69,7 @@ export default function Home() {
         refreshControl={<RefreshControl refreshing={path.isRefetching} onRefresh={() => { stats.refetch(); path.refetch(); }} />}
       >
         <Container style={{ gap: spacing.lg }}>
+          <DisclaimerBanner testID="home-disclaimer" />
           <Text style={styles.section}>Choisis ta catégorie</Text>
           <View style={{ gap: spacing.md }}>
             {CATEGORIES.map((c, i) => (
@@ -89,7 +92,7 @@ export default function Home() {
                     )}
                   </View>
                   <View style={[styles.catArt, !c.active && { opacity: 0.35 }]}>
-                    {c.image ? <Image source={{ uri: c.image }} style={{ width: "100%", height: "100%" }} contentFit="contain" /> : <Icon name={specialtyIcon(c.code)} size={48} color={colors.muted} />}
+                    {c.image ? <Image source={c.image} style={{ width: "100%", height: "100%" }} contentFit="contain" /> : <Icon name={specialtyIcon(c.code)} size={48} color={colors.muted} />}
                   </View>
                 </Pressable>
               </Animated.View>
@@ -145,10 +148,10 @@ function ModeCard({ icon, title, text, onPress, testID, badge, disabled }: { ico
 
 const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.surface },
-  header: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, gap: spacing.md },
+  header: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, gap: spacing.md, zIndex: 10, elevation: 10 },
   headerRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   hello: { flex: 1, fontFamily: fonts.display, fontWeight: "600", fontSize: 20, color: colors.onSurface },
-  pill: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: spacing.md, height: 36, borderRadius: radius.pill, backgroundColor: colors.brandTertiary },
+  pill: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: spacing.md, height: 44, borderRadius: radius.pill, backgroundColor: colors.brandTertiary },
   pillText: { fontFamily: fonts.display, fontWeight: "700", fontSize: 16, color: colors.brandPrimary },
   soon: { fontFamily: fonts.text, fontWeight: "800", fontSize: 11, color: colors.muted, textTransform: "uppercase" },
   catCard: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.lg, minHeight: 120, borderRadius: radius.lg, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.brandPrimary, backgroundColor: colors.brandTertiary },

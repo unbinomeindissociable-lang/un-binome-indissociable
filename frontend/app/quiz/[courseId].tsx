@@ -5,7 +5,8 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import Animated, { FadeIn, FadeInRight, SlideInDown, SlideInRight, ZoomIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { api, ContentItem } from "@/src/api";
+import { api, ApiError, ContentItem } from "@/src/api";
+import { NoHearts } from "@/src/components/hearts";
 import { showInterstitialEvery } from "@/src/ads";
 import { AnimatedProgress, QuizOption, ScorePill } from "@/src/components/quiz-option";
 import { Button, Container, haptic, Icon, StateView } from "@/src/components/ui";
@@ -16,7 +17,7 @@ const CHEERS = ["Bonne réponse !", "Excellent !", "Parfait !", "Bien vu !", "Br
 type Feedback = { correct: boolean; correct_indices: number[]; explanation: string };
 
 export default function Quiz() {
-  const { courseId, theme, code } = useLocalSearchParams<{ courseId: string; theme?: string; code?: string }>();
+  const { courseId, theme, code, course } = useLocalSearchParams<{ courseId: string; theme?: string; code?: string; course?: string }>();
   const router = useRouter();
   const qc = useQueryClient();
   const insets = useSafeAreaInsets();
@@ -38,12 +39,18 @@ export default function Quiz() {
     setLoadErr(null);
     setAttempt(null);
     const body =
-      courseId === "exam" ? { mode: "exam", theme_id: theme }
+      courseId === "path" ? { mode: "path", course_id: course }
+      : courseId === "path_exam" ? { mode: "path_exam", theme_id: theme }
+      : courseId === "exam" ? { mode: "exam", theme_id: theme }
       : courseId === "review" ? { mode: "review" }
       : courseId === "challenge" ? { mode: "challenge", challenge_code: code }
       : { mode: "course", course_id: courseId };
     api("/attempts", { method: "POST", body })
       .then((a) => {
+        if (a.mode === "path" || a.mode === "path_exam") {
+          qc.invalidateQueries({ queryKey: ["me", "hearts"] });
+          qc.invalidateQueries({ queryKey: ["me", "path"] });
+        }
         setAttempt(a);
         setIdx(0); setSelected([]); setFeedback(null); setGood(0);
         setRemaining(a.time_limit ?? null);
@@ -51,7 +58,7 @@ export default function Quiz() {
       })
       .catch(setLoadErr);
   };
-  useEffect(start, [courseId, theme, code]);
+  useEffect(start, [courseId, theme, code, course]);
 
   const finishAttempt = async (attemptId: string) => {
     setBusy(true);
@@ -69,6 +76,7 @@ export default function Quiz() {
   };
 
   const timed = remaining !== null;
+  const isExam = attempt?.mode === "exam" || attempt?.mode === "path_exam";
   useEffect(() => {
     if (!deadline) return;
     // computed from a wall-clock deadline so time keeps running while the app is in background
@@ -82,7 +90,7 @@ export default function Quiz() {
   }, [remaining]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const close = () => {
-    if (attempt?.mode === "exam" && !confirmClose) {
+    if ((isExam || attempt?.mode === "path") && !confirmClose) {
       setConfirmClose(true);
       setTimeout(() => setConfirmClose(false), 3000);
       return;
@@ -91,6 +99,13 @@ export default function Quiz() {
     else router.replace("/(tabs)");
   };
 
+  if (!attempt && loadErr instanceof ApiError && loadErr.info?.code === "no_hearts")
+    return (
+      <View style={[styles.root, { paddingTop: insets.top + spacing.xl }]}>
+        <NoHearts nextIn={loadErr.info.next_in} onRetry={start} />
+        <Button label="Retour" variant="outline" onPress={close} style={{ margin: spacing.lg }} testID="quiz-error-back" />
+      </View>
+    );
   if (!attempt)
     return (
       <View style={[styles.root, { paddingTop: insets.top + spacing.xl }]}>
@@ -115,7 +130,7 @@ export default function Quiz() {
     haptic("medium");
     try {
       const f = await api<Feedback>(`/attempts/${attempt.attempt_id}/answer`, { method: "POST", body: { question_id: q.id, selected } });
-      if (attempt.mode === "exam") {
+      if (isExam) {
         if (f.correct) setGood((g) => g + 1);
         setBusy(false);
         if (idx + 1 < total) {
@@ -175,7 +190,7 @@ export default function Quiz() {
 
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xl }}>
         <Container style={{ gap: spacing.lg }}>
-          {confirmClose ? <Text style={styles.err} testID="quiz-confirm-close">Touchez × à nouveau pour quitter l’examen (vos réponses seront perdues).</Text> : null}
+          {confirmClose ? <Text style={styles.err} testID="quiz-confirm-close">{attempt.mode === "path" ? "Touchez × à nouveau pour quitter : le cœur engagé sera perdu." : "Touchez × à nouveau pour quitter l’examen (vos réponses seront perdues)."}</Text> : null}
           <Animated.View key={q.id} entering={SlideInRight.springify().damping(18)} style={{ gap: spacing.sm }}>
             <Text style={styles.instr}>
               Question {idx + 1}/{total} · {multiple ? "Plusieurs réponses possibles" : "Une seule réponse"}
@@ -214,7 +229,7 @@ export default function Quiz() {
           {feedback ? (
             <Button label={idx + 1 < total ? "Continuer" : "Voir mes résultats"} variant={feedback.correct ? "success" : "danger"} onPress={next} loading={busy} testID="quiz-continue-button" />
           ) : (
-            <Button label={attempt.mode === "exam" ? (idx + 1 < total ? "Valider et suivante" : "Terminer l’examen") : "Vérifier"} onPress={check} disabled={selected.length === 0} loading={busy} testID="quiz-check-button" />
+            <Button label={isExam ? (idx + 1 < total ? "Valider et suivante" : "Terminer l’examen") : "Vérifier"} onPress={check} disabled={selected.length === 0} loading={busy} testID="quiz-check-button" />
           )}
         </Container>
       </View>

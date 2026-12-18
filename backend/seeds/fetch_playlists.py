@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).parent.parent / ".env")
 out = {}
-for k in ["PSE1_PLAYLIST_ID", "PSE2_PLAYLIST_ID"]:
+for k in ["PSE1_PLAYLIST_ID", "PSE2_PLAYLIST_ID", "PSC_PLAYLIST_ID"]:
     pid = os.environ.get(k)
     print(k, "set" if pid else "MISSING")
     if not pid:

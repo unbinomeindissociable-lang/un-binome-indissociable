@@ -26,8 +26,8 @@ export default function Library() {
     <View style={styles.root} testID="library-screen">
       <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
         <Container>
-          <Text style={styles.title}>Bibliothèque</Text>
-          <Text style={styles.sub}>Choisissez une spécialité pour commencer.</Text>
+          <Text style={styles.title}>Cours</Text>
+          <Text style={styles.sub}>Choisissez un cours pour commencer.</Text>
         </Container>
       </View>
       <ScrollView
@@ -35,7 +35,7 @@ export default function Library() {
         refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={q.refetch} />}
       >
         <Container style={{ gap: spacing.md }}>
-          <StateView loading={q.isLoading} error={q.error} onRetry={q.refetch} empty={!q.isLoading && !q.error && items.length === 0} emptyText="Aucune spécialité disponible." />
+          <StateView loading={q.isLoading} error={q.error} onRetry={q.refetch} empty={!q.isLoading && !q.error && items.length === 0} emptyText="Aucun cours disponible." />
           {rows.map((row, i) => (
             <View key={i} style={{ flexDirection: "row", gap: spacing.md }}>
               {row.map((s) => (

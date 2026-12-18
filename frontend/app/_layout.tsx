@@ -10,6 +10,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { AuthProvider } from "@/src/auth";
 import { ErrorBoundary } from "@/src/components/error-boundary";
+import { LegalGate } from "@/src/components/legal";
 import { queryClient } from "@/src/query-client";
 import { useTheme } from "@/src/theme";
 
@@ -41,6 +42,7 @@ export default function RootLayout() {
             <AuthProvider>
               <StatusBar style="dark" />
               <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surface } }} />
+              <LegalGate />
             </AuthProvider>
           </KeyboardProvider>
         </QueryClientProvider>

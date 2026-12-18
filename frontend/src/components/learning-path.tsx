@@ -1,17 +1,21 @@
-import { useEffect, useMemo } from "react";
+import { Image } from "expo-image";
+import { useEffect, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming, ZoomIn } from "react-native-reanimated";
+import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming, ZoomIn } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 
 import { Icon, IconName } from "@/src/components/ui";
-import { VsavIcon } from "@/src/components/illustrations";
+import { IMAGES } from "@/src/constants";
+import { storage } from "@/src/utils/storage";
 import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
-export type PathCourse = { id: string; title: string; done: boolean };
+export type PathCourse = { id: string; title: string; done: boolean; unlocked: boolean };
 export type PathChapter = { id: string; title: string; total: number; done: number; next_course_id: string | null; courses: PathCourse[] };
-export type PathLevel = { theme_id: string; short: string; title: string; unlocked: boolean; validated: boolean; best_exam: number; chapters: PathChapter[] };
+export type PathLevel = { theme_id: string; short: string; title: string; unlocked: boolean; validated: boolean; best_exam: number; exam_unlocked: boolean; chapters: PathChapter[] };
 
-type Node = { key: string; x: number; y: number; state: "done" | "current" | "open"; icon: IconName; label: string; onPress: () => void; exam?: boolean };
+type Node = { key: string; x: number; y: number; state: "done" | "current" | "locked"; icon: IconName; label: string; onPress: () => void; exam?: boolean };
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const NODE = 64;
 const LABEL_W = 124;
@@ -21,8 +25,8 @@ const OFFSETS = [0, 0.55, 0.8, 0.55, 0, -0.55, -0.8, -0.55];
 
 /** Duolingo-like winding path inside one level: one dot per course in order, then the validation exam.
  *  A VSAV drives from dot to dot and stops on the current course. */
-export function LearningPath({ level, width, onCourse, onExam, onCurrentY }: {
-  level: PathLevel; width: number; onCourse: (courseId: string) => void; onExam: () => void; onCurrentY?: (y: number) => void;
+export function LearningPath({ level, width, onCourse, onExam, onLocked, onCurrentY }: {
+  level: PathLevel; width: number; onCourse: (courseId: string) => void; onExam: () => void; onLocked: () => void; onCurrentY?: (y: number) => void;
 }) {
   const styles = useStyles();
   const { colors } = useTheme();
@@ -35,9 +39,10 @@ export function LearningPath({ level, width, onCourse, onExam, onCurrentY }: {
     let y = 0;
     let k = 0;
     let current = -1;
-    const push = (n: Omit<Node, "x" | "y" | "state">, done: boolean) => {
-      let state: Node["state"] = done ? "done" : "open";
-      if (!done && current < 0) { state = "current"; current = nodes.length; }
+    const push = (n: Omit<Node, "x" | "y" | "state">, done: boolean, unlocked: boolean) => {
+      let state: Node["state"] = done ? "done" : "locked";
+      if (!done && unlocked && current < 0) { state = "current"; current = nodes.length; }
+      if (state === "locked") n = { ...n, onPress: onLocked };
       nodes.push({ ...n, x: cx + OFFSETS[k % OFFSETS.length] * amp, y: y + NODE / 2, state });
       k += 1;
       y += STEP;
@@ -45,23 +50,26 @@ export function LearningPath({ level, width, onCourse, onExam, onCurrentY }: {
     level.chapters.forEach((c) => {
       headers.push({ y, title: c.title, key: c.id });
       y += HEADER + spacing.md;
-      c.courses.forEach((co) => push({ key: co.id, icon: "book-open-variant", label: co.title, onPress: () => onCourse(co.id) }, co.done));
+      c.courses.forEach((co) => push({ key: co.id, icon: "book-open-variant", label: co.title, onPress: () => onCourse(co.id) }, co.done, co.unlocked));
     });
-    push({ key: "exam", icon: "trophy", label: `Validation ${level.short}`, exam: true, onPress: onExam }, level.validated);
+    push({ key: "exam", icon: "trophy", label: `Validation ${level.short}`, exam: true, onPress: onExam }, level.validated, level.exam_unlocked);
     if (current < 0) current = nodes.length - 1;
     return { nodes, headers, height: y, currentIndex: current };
-  }, [level, cx, amp, onCourse, onExam]);
+  }, [level, cx, amp, onCourse, onExam, onLocked]);
 
-  const road = useMemo(() => {
-    if (nodes.length < 2) return "";
-    let d = `M${nodes[0].x} ${nodes[0].y}`;
-    for (let i = 1; i < nodes.length; i++) {
-      const a = nodes[i - 1], b = nodes[i];
-      const my = (a.y + b.y) / 2;
-      d += ` C${a.x} ${my} ${b.x} ${my} ${b.x} ${b.y}`;
-    }
-    return d;
-  }, [nodes]);
+  // one road segment per step; the segment leading to a validated step turns green
+  const segments = useMemo(() => nodes.slice(1).map((b, i) => {
+    const a = nodes[i];
+    const my = (a.y + b.y) / 2;
+    return { d: `M${a.x} ${a.y} C${a.x} ${my} ${b.x} ${my} ${b.x} ${b.y}`, len: Math.hypot(b.x - a.x, b.y - a.y) * 1.35 + 20, green: b.state === "done" };
+  }), [nodes]);
+  const greenCount = segments.filter((s) => s.green).length;
+  // only the segments validated since the last visit are animated (smooth green fill)
+  const [seen, setSeen] = useState<number | null>(null);
+  useEffect(() => {
+    const key = `path_green_${level.theme_id}`;
+    storage.getItem<number>(key, 0).then((v) => { setSeen(Math.min(v ?? 0, greenCount)); storage.setItem(key, greenCount); });
+  }, [level.theme_id, greenCount]);
 
   const tx = useSharedValue(0);
   const ty = useSharedValue(0);
@@ -86,8 +94,9 @@ export function LearningPath({ level, width, onCourse, onExam, onCurrentY }: {
   return (
     <View style={{ width, height }} testID="learning-path">
       <Svg width={width} height={height} style={styles.abs}>
-        <Path d={road} stroke={colors.surfaceTertiary} strokeWidth={14} fill="none" strokeLinecap="round" />
-        <Path d={road} stroke={colors.surface} strokeWidth={2} strokeDasharray="10 12" fill="none" />
+        {segments.map((s, i) => <Path key={`r${i}`} d={s.d} stroke={colors.surfaceTertiary} strokeWidth={14} fill="none" strokeLinecap="round" />)}
+        {seen !== null ? segments.map((s, i) => (s.green ? <GreenSegment key={`g${i}`} d={s.d} len={s.len} color={colors.success} animate={i >= seen} delay={(i - seen) * 350 + 300} /> : null)) : null}
+        {segments.map((s, i) => <Path key={`d${i}`} d={s.d} stroke={colors.surface} strokeWidth={2} strokeDasharray="10 12" fill="none" />)}
       </Svg>
 
       {headers.map((h) => (
@@ -105,15 +114,15 @@ export function LearningPath({ level, width, onCourse, onExam, onCurrentY }: {
             onPress={n.onPress}
             style={({ pressed }) => [styles.node, styles[n.state], n.exam && styles.exam, pressed && { transform: [{ translateY: 4 }], borderBottomWidth: 2 }]}
           >
-            <Icon name={n.state === "done" ? "check-bold" : n.icon} size={28} color={n.state === "done" ? colors.onSuccess : colors.onBrandSecondary} />
+            <Icon name={n.state === "done" ? "check-bold" : n.state === "locked" ? "lock" : n.icon} size={28} color={n.state === "done" ? colors.onSuccess : n.state === "locked" ? colors.muted : colors.onBrandSecondary} />
           </Pressable>
-          <Text style={styles.label} numberOfLines={2}>{n.label}</Text>
+          <Text style={[styles.label, n.state === "locked" && { color: colors.muted }]} numberOfLines={2}>{n.label}</Text>
         </Animated.View>
       ))}
 
       {nodes.length ? (
         <Animated.View style={[styles.truck, truck]} pointerEvents="none" testID="path-truck">
-          <VsavIcon width={84} />
+          <Image source={IMAGES.vsav} style={styles.truckImg} contentFit="contain" />
         </Animated.View>
       ) : null}
     </View>
@@ -128,8 +137,18 @@ const useStyles = makeStyles((colors) => ({
   node: { width: NODE, height: NODE, borderRadius: NODE / 2, alignItems: "center", justifyContent: "center", borderBottomWidth: 6 },
   done: { backgroundColor: colors.success, borderBottomColor: colors.successDeep },
   current: { backgroundColor: colors.brandSecondary, borderBottomColor: colors.brandSecondaryDeep, borderWidth: 4, borderColor: colors.brandTertiary },
-  open: { backgroundColor: colors.brandPrimary, borderBottomColor: colors.brandPrimaryDeep },
+  locked: { backgroundColor: colors.surfaceTertiary, borderBottomColor: colors.borderStrong },
   exam: { borderRadius: radius.md },
   label: { width: LABEL_W, marginTop: 4, textAlign: "center", fontFamily: fonts.text, fontWeight: "800", fontSize: 11, color: colors.onSurfaceSecondary },
   truck: { position: "absolute", top: 0, left: 0 },
+  truckImg: { width: 92, height: 61 },
 }));
+
+function GreenSegment({ d, len, color, animate, delay }: { d: string; len: number; color: string; animate: boolean; delay: number }) {
+  const off = useSharedValue(animate ? len : 0);
+  useEffect(() => {
+    if (animate) off.value = withDelay(delay, withTiming(0, { duration: 900, easing: Easing.out(Easing.cubic) }));
+  }, [animate, delay, off]);
+  const props = useAnimatedProps(() => ({ strokeDashoffset: off.value }));
+  return <AnimatedPath d={d} stroke={color} strokeWidth={14} fill="none" strokeLinecap="round" strokeDasharray={[len, len]} animatedProps={props} />;
+}

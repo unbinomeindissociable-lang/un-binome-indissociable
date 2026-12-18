@@ -39,7 +39,7 @@ export default function StatsScreen() {
                 <Tile label="Erreurs enregistrées" value={String(s.mistakes)} icon="close-circle" testID="stats-mistakes" />
               </View>
 
-              <Text style={styles.section}>Par spécialité</Text>
+              <Text style={styles.section}>Par cours</Text>
               {s.per_specialty.map((p) => (
                 <View key={p.id} style={styles.card}>
                   <View style={{ flexDirection: "row", justifyContent: "space-between" }}>

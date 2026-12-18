@@ -56,3 +56,10 @@ Free training/revision app (French) for civil security actors (SPP, SPV, UIISC/R
 - User images (public assets) in src/constants.ts IMAGES: landing hero, SUAP/INC specialty cards & hero, category cards.
 - QCM button: "Passer au QCM" (Button keepCase).
 - YouTube: seeds/fetch_playlists.py (env PSE1_PLAYLIST_ID/PSE2_PLAYLIST_ID, yt-dlp metadata only) → seeds/videos.json (62 courses, 64 videos), seed_videos at startup → courses.videos; CourseVideos + YouTubeEmbed (WebView native / iframe web). Unmatched: KofRk1pBV5I (untitled/unavailable).
+
+## Update (2026-12-18 c) — hearts, strict path, legal, PSC videos
+- Path has its own storage (path_progress per course, path_levels per level) fed only by modes "path" / "path_exam"; free "Cours" QCMs never count. Server enforces order (403 if previous step not validated, exam needs all courses, level needs previous level).
+- Step validated only if ≥ 80 %; below → −1 heart. Hearts: users.hearts / hearts_at, 5 max, +1 every 2 h (lazy, timestamp-based), GET /api/me/hearts; 0 hearts → 403 {code:no_hearts,next_in}.
+- Frontend: HeartsPill (header, tap = countdown), NoHearts screen in quiz, green road segments animate for newly validated steps, ambulance = user VSAV image; images compressed to WebP in assets/images/vehicles (same names).
+- "Spécialité(s)" renamed "Cours". LegalGate popup at every launch + DisclaimerBanner on home; videos disclaimer; video owner per video.
+- PSC playlist (env PSC_PLAYLIST_ID) → seeds/videos_psc.json (9 videos, 8 courses, channel MAIF).

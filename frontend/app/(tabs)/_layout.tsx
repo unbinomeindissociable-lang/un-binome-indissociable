@@ -21,7 +21,7 @@ export default function TabsLayout() {
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="library">
           <NativeTabs.Trigger.Icon sf="books.vertical.fill" />
-          <NativeTabs.Trigger.Label>Spécialités</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Label>Cours</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="stats">
           <NativeTabs.Trigger.Icon sf="chart.bar.fill" />
@@ -47,7 +47,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: "Accueil", tabBarButtonTestID: "tab-home", tabBarIcon: ({ color }) => <Icon name="home" color={color} size={26} /> }} />
-      <Tabs.Screen name="library" options={{ title: "Spécialités", tabBarButtonTestID: "tab-library", tabBarIcon: ({ color }) => <Icon name="bookshelf" color={color} size={26} /> }} />
+      <Tabs.Screen name="library" options={{ title: "Cours", tabBarButtonTestID: "tab-library", tabBarIcon: ({ color }) => <Icon name="bookshelf" color={color} size={26} /> }} />
       <Tabs.Screen name="stats" options={{ title: "Stats", tabBarButtonTestID: "tab-stats", tabBarIcon: ({ color }) => <Icon name="chart-bar" color={color} size={26} /> }} />
       <Tabs.Screen name="profile" options={{ title: "Profil", tabBarButtonTestID: "tab-profile", tabBarIcon: ({ color }) => <Icon name="account-circle" color={color} size={26} /> }} />
     </Tabs>

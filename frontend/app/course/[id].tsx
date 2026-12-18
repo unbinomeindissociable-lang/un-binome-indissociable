@@ -66,7 +66,7 @@ function CourseBody({ text }: { text: string }) {
 }
 
 export default function CourseScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, path } = useLocalSearchParams<{ id: string; path?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const styles = useStyles();
@@ -84,12 +84,12 @@ export default function CourseScreen() {
           <StateView loading={course.isLoading} error={course.error} onRetry={course.refetch} />
           {c ? (
             <>
+              {c.videos?.length ? <CourseVideos videos={c.videos} /> : null}
               {c.description ? <View style={styles.intro}><Text style={styles.introText}>{c.description}</Text></View> : null}
               {c.schema?.etapes?.length ? <SchemaView schema={c.schema} source={c.source_doc} /> : null}
               {c.pages?.length ? <OfficialPages pages={c.pages} code={c.code} dir={c.pages_dir} source={c.source_doc} /> : null}
               {c.content ? <CourseBody text={c.content} /> : <StateView empty emptyText="Le contenu de ce cours n’a pas encore été rédigé." />}
               {c.source_doc ? <SourceNote text={c.source_doc} code={c.code} testID="course-source" /> : null}
-              {c.videos?.length ? <CourseVideos videos={c.videos} /> : null}
             </>
           ) : null}
         </Container>
@@ -104,7 +104,7 @@ export default function CourseScreen() {
               variant="secondary"
               keepCase
               icon="pencil-box-multiple"
-              onPress={() => router.push(`/quiz/${id}`)}
+              onPress={() => router.push(path ? `/quiz/path?course=${id}` : `/quiz/${id}`)}
             />
           </Container>
         </View>

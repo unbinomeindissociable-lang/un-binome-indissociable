@@ -52,7 +52,7 @@ export default function AdminHome() {
 
           {tab === "content" ? (
             <>
-              <Text style={styles.hint}>Spécialités → Thèmes → Chapitres → Sous-chapitres → Cours → Questions. Touchez un élément pour gérer son contenu.</Text>
+              <Text style={styles.hint}>Cours → Thèmes → Chapitres → Sous-chapitres → Cours → Questions. Touchez un élément pour gérer son contenu.</Text>
               <AdminContentList kind="specialties" />
             </>
           ) : (

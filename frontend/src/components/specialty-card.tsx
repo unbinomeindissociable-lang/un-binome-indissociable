@@ -14,7 +14,7 @@ export function SpecialtyCard({ item, onPress, progress }: { item: ContentItem; 
   return (
     <Pressable testID={`specialty-card-${item.id}`} onPress={onPress} style={({ pressed }) => [styles.card, pressed && { transform: [{ scale: 0.97 }] }]}>
       {specialtyImage(item.code) ? (
-        <Image source={{ uri: specialtyImage(item.code) }} style={styles.abs} contentFit="cover" transition={250} />
+        <Image source={specialtyImage(item.code)} style={styles.abs} contentFit="cover" transition={250} />
       ) : (
         <View style={styles.abs} pointerEvents="none"><SceneArt code={item.code} /></View>
       )}

@@ -26,7 +26,7 @@ export default function SpecialtyScreen() {
     <View style={styles.root} testID="specialty-screen">
       <View style={styles.hero}>
         {s && specialtyImage(s.code) ? (
-          <Image source={{ uri: specialtyImage(s.code) }} style={styles.abs} contentFit="cover" transition={250} />
+          <Image source={specialtyImage(s.code)} style={styles.abs} contentFit="cover" transition={250} />
         ) : s ? <View style={styles.abs}><SceneArt code={s.code} align="xMidYMax" /></View> : null}
         <LinearGradient colors={["transparent", colors.scrim]} style={styles.abs} />
         <Container style={[styles.heroInner, { paddingTop: insets.top + spacing.sm }]}>
@@ -35,7 +35,7 @@ export default function SpecialtyScreen() {
           </Pressable>
           {s ? (
             <View style={{ gap: spacing.sm }}>
-              <View style={styles.tag}><Icon name={specialtyIcon(s.code)} size={16} color={colors.onBrandSecondary} /><Text style={styles.tagText}>Spécialité</Text></View>
+              <View style={styles.tag}><Icon name={specialtyIcon(s.code)} size={16} color={colors.onBrandSecondary} /><Text style={styles.tagText}>Cours</Text></View>
               <Text style={styles.title} testID="specialty-title">{s.title}</Text>
             </View>
           ) : null}

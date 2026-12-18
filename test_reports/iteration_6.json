@@ -1,0 +1,46 @@
+{
+  "summary": "Iteration 6 checked the follow-up fixes from iteration 5, on backend and frontend (mobile 390x844). Backend: 14/14 tests pass in the updated test_path_hearts.py, plus 12/12 in the test_path_shuffle.py regression. POST /api/attempts (path or path_exam) lowers hearts by 1 straight away. A quit (unfinished) attempt keeps the heart lost. A finish at >=80% gives the heart back (5->4->5, and capped at 5 when hearts went back to 5 during the attempt). A finish below 80% leaves it lost with no second deduction. Calling finish twice does not refund twice. At 0 hearts, start returns 403 no_hearts with next_in and takes nothing. path_exam starts with >=5 questions and a time_limit once unlocked, stakes the heart and refunds it on a pass (full PSC 1 run: 160 s). Frontend: hearts-pill (54x44) and dashboard-streak (52x44) are now 44 px high. The hearts popover is on top of the home-disclaimer banner (elementFromPoint hit-test = popover at 3 points). The Cours tab title reads 'Cours' ('Bibliothèque' is gone). After a path QCM, 'Terminer' goes to /path/level/<themeId> for both a fail (30%) and a pass (100%). After the pass, the node turns green and the truck moves to the next node, and browser back then goes level -> /path/SUAP -> dashboard (the course screen was removed from the history). Only one POST /attempts is sent per quiz start, so the heart is not staked twice. One integration bug: after a path QCM starts, the hearts cache is not refreshed, so after a quit the dashboard pill shows the old count (5 while the server has 4).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/attempts (path/path_exam)", "issue": "The check and the stake are not atomic: hearts_state is read, then change_hearts does a $set (read-modify-write). Two parallel starts at 1 heart can both pass the check. Use a conditional update ({hearts:{$gt:0}}, $inc -1) if this matters."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Path QCM start -> quit -> dashboard", "issue": "start() in app/quiz/[courseId].tsx:48-55 does not invalidate ['me','hearts'] (or ['me','path']) after POST /attempts succeeds. The stake happens on the server, but the HeartsPill shows the old value until a reload or a finish. Reproduced: start the QCM on path-node-2, quiz-close, back to the dashboard: hearts-count shows 5 while /api/me/hearts returns 4. Fix: in .then(), when courseId is 'path' or 'path_exam', call qc.invalidateQueries({queryKey:['me','hearts']}) and qc.invalidateQueries({queryKey:['me','path']}).", "affected_testIDs": ["hearts-count", "hearts-pill", "quiz-close-button"]}
+    ],
+    "design_issues": [
+      {"screen": "Quiz (mode path)", "issues": ["quiz-close on a path QCM (not path_exam) closes at once with no warning, even though the heart is already lost. close() only asks to confirm when isExam. Add a confirmation such as 'Quitter = −1 cœur perdu' for mode path too."]},
+      {"screen": "Hearts popover / level map copy", "issues": ["The popover hint says '−1 cœur par épreuve du parcours échouée (moins de 80 %)'. The level subtitle says '(sinon −1 cœur)'. Neither text says that the heart is taken when the test starts and that quitting loses it. Consider: '1 cœur est engagé à chaque épreuve, rendu si ≥ 80 %'."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_path_hearts.py",
+    "/app/backend/tests/test_path_shuffle.py",
+    "/app/test_reports/pytest/pytest_iter6.xml",
+    "/app/test_reports/pytest/pytest_iter6_level.xml"
+  ],
+  "action_items": [
+    "MEDIUM: app/quiz/[courseId].tsx start(): after a path or path_exam attempt starts, invalidate ['me','hearts'] and ['me','path'] so that the header shows the staked heart right away, even if the user quits.",
+    "LOW: Ask for confirmation on quiz-close for mode 'path' (the heart is already lost), as is done for exams.",
+    "LOW: Update the hearts copy (popover hint, level subtitle) to explain the stake at start and the refund at >=80%.",
+    "LOW (optional): Make the heart stake atomic (findOneAndUpdate with hearts>0 and $inc) to avoid a race on parallel starts."
+  ],
+  "critical_code_review_comments": [
+    "Staking is correct: start_path_attempt sets heart_staked=True and calls change_hearts(-1) after every lock, hearts and question-count check. A 403 or 400 therefore never costs a heart. record_path_result refunds only when passed and heart_staked. The legacy branch (-1 on a fail for older attempts without the flag) keeps old unfinished attempts consistent.",
+    "finish_attempt is idempotent (the finished guard), so a double finish cannot refund twice. Verified.",
+    "change_hearts on a refund to 5 leaves hearts_at at its old value. This is harmless: regen only counts while hearts < 5, and the next loss from 5 resets hearts_at.",
+    "If the refund comes after a regen that already brought hearts back to 5, the refund is lost (capped). This matches the spec 'capped at 5'."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_path_hearts.py (expectations updated for staking; new TestHeartStaking class with 5 tests; TestLevelValidation checks the path_exam stake and refund)"
+  ],
+  "success_rate": {"backend": "100% (14/14 test_path_hearts + 12/12 test_path_shuffle)", "frontend": "90% (all requested fixes verified; 1 stale-hearts cache issue)"},
+  "seed_data_creation": "Created TEST_ users via register (password Passw0rd!): test_ui_55bd1da8@example.com (PSC courses 1-3 validated, 3 hearts), plus pytest users TEST_hearts, TEST_stake and TEST_level. test_refund_capped_at_5 sets hearts=5 directly in MongoDB, only on its own TEST_stake user, filtered by its email. There is no delete endpoint, so the users were not removed. No seed or admin data was changed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "PSC theme 6b19b2988745d9bfcc7cb289. The legal modal appears after every page.goto, so accept it each time. To answer the UI quiz correctly, capture the POST /api/attempts response and look up the correct options with the admin token via GET /api/content/questions/{id} (match by option text). TestLevelValidation takes about 160 s; run it with -n 0 -k TestLevelValidation in the background. The level map has no header-back-button testID (it uses the native Stack header), so use page.go_back()."
+}

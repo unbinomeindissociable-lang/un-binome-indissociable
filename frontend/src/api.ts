@@ -5,9 +5,11 @@ const BASE = `${process.env.EXPO_PUBLIC_BACKEND_URL}/api`;
 
 export class ApiError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  info?: Record<string, any>;
+  constructor(message: string, status: number, info?: Record<string, any>) {
     super(message);
     this.status = status;
+    this.info = info;
   }
 }
 
@@ -26,8 +28,10 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     let msg = data?.detail;
+    let info: Record<string, any> | undefined;
     if (Array.isArray(msg)) msg = "Certains champs sont invalides.";
-    throw new ApiError(msg || "Une erreur est survenue", res.status);
+    else if (msg && typeof msg === "object") { info = msg; msg = msg.message; }
+    throw new ApiError(msg || "Une erreur est survenue", res.status, info);
   }
   return data as T;
 }
@@ -59,7 +63,7 @@ export type ContentItem = {
   pages?: number[] | null;
   pages_dir?: string | null;
   source_doc?: string | null;
-  videos?: { id: string; title: string; channel: string }[] | null;
+  videos?: { id: string; title: string; channel: string; owner?: string }[] | null;
   order: number;
   published: boolean;
   specialty_id?: string | null;

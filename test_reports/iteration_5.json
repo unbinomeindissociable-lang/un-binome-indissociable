@@ -1,0 +1,56 @@
+{
+  "summary": "Iteration 5 tested the path rules, hearts, legal notices, the 'Cours' rename, the PSC/PSE videos and the webp images, on both backend and frontend (mobile 390x844). Backend: all 9 tests pass in the new test_path_hearts.py. They cover the order lock (403), the 80% threshold, the -1 heart on a fail, the 0-heart block (no_hearts with next_in), free Cours QCMs never counting for the path, and a full PSC 1 run. In that run all 25 courses are validated in order, the path_exam then unlocks, a failed exam costs 1 heart, a 100% exam validates the level and PSE 1 unlocks. Two old regression tests (test_path_shuffle.py) assumed the free exam validates the path, so I updated them to the new design; they pass now. Frontend: the flows below work end to end. The legal modal opens at every launch and closes after accept. The home-disclaimer banner shows. The hearts pill (0/4) sits next to the flame and the popover counts down. Locked nodes show the toast. The current node opens /course/<id>?path=1, and 'Passer au QCM' starts /quiz/path?course=<id>. At 0 hearts the quiz shows no-hearts with a running timer. path-truck renders the VSAV webp image. The road segment leading to a validated node turns green with an animated stroke-dashoffset (1.13 -> 0). Results show both path statuses. The PSC 'Arrêt cardiaque' (02PR03) course shows the MAIF iframe, the disclaimer and 'Vidéo propriété de la MAIF. Tous droits réservés.' before the description. The PSE course shows 'la Sécurité civile'. The tab reads 'Cours', the specialty tag reads 'Cours', and the landing/SUAP/INC images load from bundled webp. One UI bug was found and fixed: the hearts popover was rendered behind the home-disclaimer banner.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/attempts/{id}/finish (path)", "issue": "A heart is only lost when the attempt is finished. A learner who is failing can quit the path QCM (quiz-close) before the last question and avoid the -1 heart. Unfinished path attempts are never penalised."},
+      {"endpoint": "POST /api/attempts mode path_exam", "issue": "There is no minimum question count, unlike the free exam (len(qs) < 5 -> 400). A level with no published questions would create a total=0 attempt, which scores 0% and costs a heart."},
+      {"endpoint": "GET /api/me/path, POST /api/attempts (path)", "issue": "path_state() runs 2 queries per chapter for all 3 levels (N+1) on every call, and start_path_attempt calls it again. This is fine now but will slow down as PSE content grows."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "HeartsPill popover on the dashboard", "issue": "FIXED by the testing agent. hearts-popover (position absolute, zIndex 20) is inside the header View, which had no zIndex, so the ScrollView sibling (home-disclaimer banner) painted over it and hid 'Prochain cœur dans …'. Added zIndex:10 and elevation:10 to styles.header in app/(tabs)/index.tsx. Checked: the element at the hearts-next position is now hearts-next.", "testID": "hearts-popover", "priority": "HIGH (fixed)"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Dashboard header", "issues": ["hearts-pill (55x36) and dashboard-streak (52x36) are 36px high, below the 44px minimum touch target. Add hitSlop or a height of 44."]},
+      {"screen": "Results (path mode)", "issues": ["'Terminer' calls router.back() and lands on the course screen (/course/<id>?path=1), not on the path level map. The learner does not see the newly green segment or the truck moving forward."]},
+      {"screen": "Library (tab 'Cours')", "issues": ["The screen title still reads 'Bibliothèque' while the tab reads 'Cours'. This may be intended, but consider 'Cours' for consistency with the rename."]},
+      {"screen": "Course videos (PSE)", "issues": ["The channel is shown as 'Protection Civile' (FNPC, an association) while the owner line says 'la Sécurité civile' (DGSCGC). Check that the attribution matches the real owner of the channel."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_path_hearts.py",
+    "/app/backend/tests/test_path_shuffle.py",
+    "/app/backend/tests/setup_path_user_iter5.py",
+    "/app/backend/tests/pass_current_path_course.py",
+    "/app/backend/tests/check_videos_iter5.py",
+    "/app/test_reports/pytest/pytest_iter5.xml"
+  ],
+  "action_items": [
+    "MEDIUM: Make quitting a path QCM count as a failure. Either finish (penalise) abandoned path/path_exam attempts when the user closes the quiz, or penalise at start and refund on pass. Otherwise learners can dodge the -1 heart.",
+    "LOW: Add a 44px touch target (hitSlop) to hearts-pill and dashboard-streak.",
+    "LOW: On path results, make 'Terminer' go back to the path level map (/path/level/<theme_id>) so the green segment animation and the truck move are seen.",
+    "LOW: Add a minimum question guard for path_exam, as for the free exam.",
+    "LOW: Check the PSE video owner attribution ('Protection Civile' channel vs 'la Sécurité civile').",
+    "INFO: tests/pass_level_exam.py (old helper) uses mode 'exam' and can no longer validate a path level. Use TestLevelValidation in test_path_hearts.py or setup_path_user_iter5.py instead."
+  ],
+  "critical_code_review_comments": [
+    "Path order is enforced in the backend (start_path_attempt uses path_state with item.unlocked / level.unlocked / exam_unlocked). The free course and exam modes never write to path_progress/path_levels. Verified.",
+    "Heart regen is timestamp based and computed lazily (hearts_at advances by gained*2h). The regen timer starts on the first lost heart from full. It persists server side, and next_in is correct (7100-7200 s just after a loss).",
+    "GreenSegment estimates the length as hypot*1.35+20, which is larger than the real cubic length for the current offsets, so the dash covers the whole segment. Keep this in mind if STEP/OFFSETS change: an underestimate would show gaps.",
+    "The 'seen' green count is written to storage right on mount. A quick remount (e.g. a refetch) can skip the animation. Minor."
+  ],
+  "updated_files": [
+    "/app/frontend/app/(tabs)/index.tsx (header zIndex/elevation fix for the hearts popover, re-indented the HeartsPill line)",
+    "/app/backend/tests/test_path_hearts.py (new)",
+    "/app/backend/tests/test_path_shuffle.py (2 obsolete assertions updated to the new rule 'free exam does not feed the path')"
+  ],
+  "success_rate": {"backend": "100% (9/9 new + 12/12 updated regression)", "frontend": "95% (1 UI layering bug found and fixed; all requested flows pass)"},
+  "seed_data_creation": "Created TEST_ users via register: test_d87d0aaa@example.com (0 hearts, PSC course 1 validated), test_ui_741a5782@example.com (PSC courses 1-3 validated, 4 hearts), plus users from the pytest runs (TEST_level with PSC 1 validated, TEST_path users). All use the password Passw0rd!. There is no user-delete endpoint, so they were not removed. No seed or admin data was changed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "PSC theme 6b19b2988745d9bfcc7cb289 (25 courses + Validation node = path-node-25). PSC 02PR03 Arrêt cardiaque = 6b19b2988745d9bfcc7cb2a6 (MAIF video -507oHu3nhk). The PSE course with a video is 6b199e48ad35bd9b0597080f (02FT01). The legal modal reappears after every page.goto, so accept it each time. A full PSC level validation takes about 3 min in pytest (run with -n 0 and a timeout near 290 s). Use tests/setup_path_user_iter5.py N to create a user with N PSC courses validated."
+}

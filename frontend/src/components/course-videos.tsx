@@ -5,7 +5,7 @@ import { Icon } from "@/src/components/ui";
 import { YouTubeEmbed } from "@/src/components/youtube-embed";
 import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
-type Video = { id: string; title: string; channel: string };
+type Video = { id: string; title: string; channel: string; owner?: string };
 
 function openVideo(id: string) {
   const url = `https://www.youtube.com/watch?v=${id}`;
@@ -20,6 +20,10 @@ export function CourseVideos({ videos }: { videos: Video[] }) {
   return (
     <View style={{ gap: spacing.lg }} testID="course-videos">
       <Text style={styles.section}>Vidéo{videos.length > 1 ? "s" : ""}</Text>
+      <View style={styles.warn} testID="videos-disclaimer">
+        <Icon name="alert-circle-outline" size={18} color={colors.warning} />
+        <Text style={styles.warnText}>Les vidéos peuvent ne pas être à jour et servent uniquement à illustrer la scène. Se baser sur le contenu du cours.</Text>
+      </View>
       {videos.map((v) => (
         <View key={v.id} style={styles.card} testID={`course-video-${v.id}`}>
           <YouTubeEmbed id={v.id} title={v.title} />
@@ -30,7 +34,7 @@ export function CourseVideos({ videos }: { videos: Video[] }) {
               <Icon name="youtube" size={18} color={colors.brandSecondary} />
               <Text style={styles.linkText}>Voir sur YouTube</Text>
             </Pressable>
-            <Text style={styles.rights}>Vidéo propriété de la Sécurité civile. Tous droits réservés.</Text>
+            <Text style={styles.rights}>Vidéo propriété de {v.owner ?? "la Sécurité civile"}. Tous droits réservés.</Text>
           </View>
         </View>
       ))}
@@ -46,5 +50,7 @@ const useStyles = makeStyles((colors) => ({
   channel: { fontFamily: fonts.text, fontWeight: "700", fontSize: 13, color: colors.muted },
   link: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44 },
   linkText: { fontFamily: fonts.text, fontWeight: "800", fontSize: 14, color: colors.brandSecondary },
+  warn: { flexDirection: "row", gap: spacing.sm, alignItems: "flex-start", padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.warningSoft },
+  warnText: { flex: 1, fontFamily: fonts.text, fontWeight: "700", fontSize: 13, lineHeight: 18, color: colors.onSurface },
   rights: { fontFamily: fonts.text, fontSize: 11, color: colors.muted, fontStyle: "italic" },
 }));
