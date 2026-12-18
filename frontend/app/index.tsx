@@ -7,9 +7,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api, ContentItem } from "@/src/api";
 import { useAuth } from "@/src/auth";
-import { SceneArt } from "@/src/components/illustrations";
+import { Image } from "expo-image";
 import { Button, Container, Icon, IconName } from "@/src/components/ui";
-import { specialtyIcon, STATUTS } from "@/src/constants";
+import { IMAGES, specialtyIcon, STATUTS } from "@/src/constants";
 import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
@@ -38,7 +38,7 @@ export default function Landing() {
     <View style={styles.root} testID="landing-screen">
       <ScrollView contentContainerStyle={{ paddingBottom: spacing.xl }}>
         <View style={styles.hero}>
-          <View style={StyleSheetAbs}><SceneArt testID="landing-hero-art" /></View>
+          <Image source={{ uri: IMAGES.hero }} style={StyleSheetAbs} contentFit="cover" transition={300} testID="landing-hero-art" />
           <LinearGradient colors={[colors.scrim, "rgba(17,24,39,0.35)", colors.scrim]} style={StyleSheetAbs} />
           <Container style={[styles.heroInner, { paddingTop: insets.top + spacing.xl }]}>
             <View style={styles.logoRow}>

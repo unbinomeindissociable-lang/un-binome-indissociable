@@ -8,6 +8,7 @@ import { Button, Container, ScreenHeader, StateView } from "@/src/components/ui"
 import { SchemaView } from "@/src/components/schema-view";
 import { OfficialPages } from "@/src/components/official-pages";
 import { SourceNote } from "@/src/components/source-note";
+import { CourseVideos } from "@/src/components/course-videos";
 import { fonts, makeStyles, radius, spacing } from "@/src/theme";
 
 /** Lightweight formatting: "# " heading, "- " bullet, "| a | b |" table rows, other line = paragraph. */
@@ -88,6 +89,7 @@ export default function CourseScreen() {
               {c.pages?.length ? <OfficialPages pages={c.pages} code={c.code} dir={c.pages_dir} source={c.source_doc} /> : null}
               {c.content ? <CourseBody text={c.content} /> : <StateView empty emptyText="Le contenu de ce cours n’a pas encore été rédigé." />}
               {c.source_doc ? <SourceNote text={c.source_doc} code={c.code} testID="course-source" /> : null}
+              {c.videos?.length ? <CourseVideos videos={c.videos} /> : null}
             </>
           ) : null}
         </Container>
@@ -97,9 +99,10 @@ export default function CourseScreen() {
           <Container>
             <Button
               testID="course-start-quiz-button"
-              label={n ? `Passer au QCM (${Math.min(10, n)} questions tirées parmi ${n})` : "Aucun QCM disponible"}
+              label={n ? "Passer au QCM" : "Aucun QCM disponible"}
               disabled={!n}
               variant="secondary"
+              keepCase
               icon="pencil-box-multiple"
               onPress={() => router.push(`/quiz/${id}`)}
             />

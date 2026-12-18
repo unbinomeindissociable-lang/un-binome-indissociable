@@ -53,3 +53,14 @@ export const CHILD_KIND: Partial<Record<Kind, Kind>> = {
 
 export const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
+
+// User-supplied vehicle illustrations (public assets), matched by file name.
+const ASSET_BASE = "https://customer-assets-lxgj4vgw.emergentagent.net/job_binome-securite--3bhlab1p/artifacts/";
+export const IMAGES = {
+  hero: `${ASSET_BASE}ba270fa10b5c9836_Camion%20de%20pompiers%20au%20coucher%20du%20soleil.png`,
+  fpt: `${ASSET_BASE}ebc42691242398e5_Camion%20de%20pompiers%20FPT%20fran%C3%A7ais%20d%C3%A9taill%C3%A9.png`,
+  vsavScene: `${ASSET_BASE}79d9679982571ab5_VSAV%20des%20Sapeurs-Pompiers%20au%20Cr%C3%A9puscule.png`,
+  vsav: `${ASSET_BASE}e5e152268aea8b57_VSAV%20des%20sapeurs-pompiers%20fran%C3%A7ais.png`,
+};
+const SPECIALTY_IMAGES: Record<string, string> = { SUAP: IMAGES.vsavScene, INC: IMAGES.hero };
+export const specialtyImage = (code?: string | null) => (code ? SPECIALTY_IMAGES[code.toUpperCase()] : undefined);

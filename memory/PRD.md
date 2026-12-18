@@ -50,3 +50,9 @@ Free training/revision app (French) for civil security actors (SPP, SPV, UIISC/R
 - courses.source_doc (admin editable "Source"), shown under course text, schema and official pages (SourceNote).
 - Photos replaced by SVG illustrations (src/components/illustrations.tsx: VSAV, FPT, CCF, secouriste tenue F1, sac de secours, DAE).
 - QCM: seeds/generate_qcm_more.py → seeds/qcm_extra.json (≥20 per course), applied by seed_qcm_extra (source QCM-EXTRA, qx_n). Sessions of 10 random questions, avoiding previous session's questions, answer order shuffled per attempt (attempt.perms).
+
+## Update (2026-12-18 b) — 3-level path, user images, videos
+- Home = level 1 category cards (SUAP active; INCENDIE/SR "Bientôt"); /path/[category] = level 2 (PSC1/PSE1/PSE2 lock cards); /path/level/[themeId] = level 3 winding path, one dot per course + Validation dot, SVG VSAV.
+- User images (public assets) in src/constants.ts IMAGES: landing hero, SUAP/INC specialty cards & hero, category cards.
+- QCM button: "Passer au QCM" (Button keepCase).
+- YouTube: seeds/fetch_playlists.py (env PSE1_PLAYLIST_ID/PSE2_PLAYLIST_ID, yt-dlp metadata only) → seeds/videos.json (62 courses, 64 videos), seed_videos at startup → courses.videos; CourseVideos + YouTubeEmbed (WebView native / iframe web). Unmatched: KofRk1pBV5I (untitled/unavailable).

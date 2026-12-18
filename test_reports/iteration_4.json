@@ -1,0 +1,37 @@
+{
+  "summary": "Iteration 4: tested the 3-level navigation, the 4 uploaded images, the PSE YouTube videos and the QCM button text. Backend: 8/8 new tests pass (test_nav_videos.py) and 12/12 regression tests pass (test_path_shuffle.py). Covered: /me/path courses [{id,title,done}] in order, PSC 1 = 25 courses, course done flag after finish, PSC exam 100% -> PSE 1 unlocked, 05PR04 has 2 'Protection Civile' videos, exactly 62 PSE courses have videos (68 videos, matching seeds/videos.json), PSC courses have none. Frontend at 390x844, all checked flows work and there were no page errors: landing hero (FPT sunset) loads at 1536px; home shows category-SUAP (VSAV cutout, '0/3 niveaux validés'), INC (FPT cutout, greyed) and SR (SVG) both aria-disabled with 'BIENTÔT', and tapping INC does not navigate; mode-exam/review/challenge present; 3 all-courses rows open /theme/<id>. category-SUAP opens /path/SUAP with level-card-PSC1/PSE1/PSE2; a new user has only PSC 1 unlocked; tapping PSE 2 shows path-locked-toast on screen (y=750, fixes the HIGH issue from iteration 3). level-card-PSC1 opens /path/level/<id> with 26 path-node-N (25 courses + 'Validation PSC 1') and path-truck; node 0 opens /course/<id>; the last node opens /quiz/exam?theme=<id> with a 30:00 timer. A user with PSC validated sees PSC 'Niveau validé' and PSE 1 unlocked (118 nodes, truck stops on the current course node 2 after 2 courses done, auto-scrolls there). Opening a locked level by URL shows the locked message and no nodes. Course 05PR04 shows course-videos with 2 iframes (src youtube.com/embed/<id>?rel=0, 354x199, allowFullscreen), titles, channel, video-link-<id> (44px tall) and the rights notice. Library: SUAP uses the VSAV scene, INC the FPT sunset, SR/FDF SVGs; specialty heroes render. Remaining issues are UI only: the QCM button text is rendered uppercase, path labels break mid-word, and the YouTube link replaces the app tab on web. No deprecated packages and no SafeAreaView issues found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Course QCM button", "issue": "The label in the source is exactly 'Passer au QCM', but the shared Button style btnText uses textTransform:'uppercase' (src/components/ui.tsx:176), so the screen shows 'PASSER AU QCM'. The user asked for this text exactly.", "testID": "course-start-quiz-button", "priority": "MEDIUM"},
+      {"component": "LearningPath node labels", "issue": "Labels break mid-word ('Information s générales', 'Défibrillatio n et DAE', 'Compressio ns ...'). The label is 124px wide but sits inside nodeWrap, which is only NODE=64px wide (learning-path.tsx:126,132), so on web it wraps at about 64px.", "testID": "path-node-N", "priority": "MEDIUM"},
+      {"component": "CourseVideos link", "issue": "On web, 'Voir sur YouTube' (Linking.openURL) loads YouTube in the same tab, so the user leaves the app. No new tab opened in the test.", "testID": "video-link-<id>", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home", "issues": ["The SUAP card subtitle is cut after 2 lines at 390px, which hides 'PSC 1, PSE 1, PSE 2'."]},
+      {"screen": "Level path", "issues": ["The truck overlaps right-side current nodes by about 8px.", "When a level is validated by the exam without doing its courses, the trophy node turns green but the truck stays on course 0. Possibly confusing.", "The locked-level screen (opened by URL) uses a book icon instead of a lock and has no back button when there is no history."]},
+      {"screen": "Images", "issues": ["The 4 uploaded PNGs are 1.8 to 2.2 MB each (1536px). They are heavy for mobile: compress them or convert to WebP."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_nav_videos.py", "/app/backend/tests/test_path_shuffle.py", "/app/test_reports/pytest/pytest_iter4.xml"],
+  "action_items": [
+    "MEDIUM: Show the course button exactly as 'Passer au QCM'. Add an option to the Button component to turn off the uppercase style (ui.tsx:176) and use it in course/[id].tsx:102.",
+    "MEDIUM: Fix the path node labels that break mid-word. Make nodeWrap as wide as the label (124) and position it at left n.x-62, or position the label absolutely (learning-path.tsx:100,126,132).",
+    "LOW: On web, open 'Voir sur YouTube' in a new tab (window.open(url,'_blank') or expo-web-browser) so the app is not replaced.",
+    "LOW: Compress the 4 uploaded images; optionally polish the locked-level screen (lock icon, back button) and the truck offset."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 1039 lines (over 700); consider splitting it into routers.",
+    "/me/path runs one subchapters query and one courses query per chapter (N+1 queries). It is fine at the current size but could be batched.",
+    "path/[category].tsx always shows the SUAP subtitle and does not check the category param, so /path/INC would still show the SUAP levels."
+  ],
+  "updated_files": ["/app/backend/tests/test_nav_videos.py"],
+  "success_rate": {"backend": "100% (20/20)", "frontend": "~92% (all functional flows pass; 2 medium UI issues)"},
+  "seed_data_creation": "TEST_ users created via register: test_ui4a_28036@example.com (new user, PSC 1 course 0 not done) and test_ui4b_32737@example.com (PSC exam passed 100%, 2 PSE 1 courses finished); password Passw0rd!. pytest also creates test_<hex>@example.com users. There is no user-delete endpoint, so these users were left in place.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Theme ids: PSC 6b19b2988745d9bfcc7cb289, PSE1 6b199e48ad35bd9b059707f9, PSE2 6b199e48ad35bd9b05970897. 05PR04 = 6b199e48ad35bd9b0597084a (index 61 in the PSE 1 path, videos zw80f8cpIXQ and M4HHa_fsJzo). PSC 1 has 26 nodes (25 + Validation) and PSE 1 has 118. Run the tests with -n 0. tests/pass_level_exam.py <email> <level_idx> validates a level for a TEST_ user.",
+  "rca_of_issue": "Label wrap: an absolutely positioned 64px nodeWrap with alignItems:center holds a 124px Text; React Native Web shrinks the Text to the parent width. Uppercase: the global btnText style in ui.tsx."
+}

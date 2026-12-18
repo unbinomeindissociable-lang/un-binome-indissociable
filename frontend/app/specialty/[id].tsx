@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
@@ -8,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, ContentItem } from "@/src/api";
 import { SceneArt } from "@/src/components/illustrations";
 import { Badge, Container, Icon, StateView } from "@/src/components/ui";
-import { specialtyIcon } from "@/src/constants";
+import { specialtyIcon, specialtyImage } from "@/src/constants";
 import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export default function SpecialtyScreen() {
@@ -24,7 +25,9 @@ export default function SpecialtyScreen() {
   return (
     <View style={styles.root} testID="specialty-screen">
       <View style={styles.hero}>
-        {s ? <View style={styles.abs}><SceneArt code={s.code} align="xMidYMax" /></View> : null}
+        {s && specialtyImage(s.code) ? (
+          <Image source={{ uri: specialtyImage(s.code) }} style={styles.abs} contentFit="cover" transition={250} />
+        ) : s ? <View style={styles.abs}><SceneArt code={s.code} align="xMidYMax" /></View> : null}
         <LinearGradient colors={["transparent", colors.scrim]} style={styles.abs} />
         <Container style={[styles.heroInner, { paddingTop: insets.top + spacing.sm }]}>
           <Pressable testID="specialty-back-button" onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/library"))} style={styles.back}>

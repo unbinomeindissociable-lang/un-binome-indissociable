@@ -1,18 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { useCallback, useRef, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Image } from "expo-image";
+
 import { api, ContentItem } from "@/src/api";
 import { AdBanner } from "@/src/ads";
 import { useAuth } from "@/src/auth";
-import { LearningPath, PathLevel } from "@/src/components/learning-path";
-import { Avatar, Container, Icon, StateView } from "@/src/components/ui";
-import { specialtyIcon } from "@/src/constants";
+import { PathLevel } from "@/src/components/learning-path";
+import { Avatar, Container, Icon } from "@/src/components/ui";
+import { IMAGES, specialtyIcon } from "@/src/constants";
 import { usesNativeTabs } from "@/src/navigation";
-import { CONTENT_MAX_WIDTH, fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export type Stats = {
   attempts: number; questions_answered: number; correct_answers: number; accuracy: number;
@@ -22,9 +23,9 @@ export type Stats = {
 export type HistoryItem = { id: string; course_id: string | null; mode?: string; course_title: string; score: number; total: number; percent: number; created_at: string };
 
 const CATEGORIES = [
-  { code: "SUAP", label: "SUAP", active: true },
-  { code: "INC", label: "INCENDIE", active: false },
-  { code: "SR", label: "SR", active: false },
+  { code: "SUAP", label: "SUAP", sub: "Secours d’urgence et d’assistance aux personnes · PSC 1, PSE 1, PSE 2", active: true, image: IMAGES.vsav },
+  { code: "INC", label: "INCENDIE", sub: "Lutte contre l’incendie", active: false, image: IMAGES.fpt },
+  { code: "SR", label: "SR", sub: "Secours routier", active: false, image: undefined },
 ];
 
 export default function Home() {
@@ -34,17 +35,6 @@ export default function Home() {
   const { colors } = useTheme();
   const styles = useStyles();
   const bottomChrome = usesNativeTabs ? insets.bottom : 0;
-  const [width, setWidth] = useState(0);
-  const [toast, setToast] = useState<string | null>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const scroll = useRef<ScrollView>(null);
-  const pathTop = useRef(0);
-  const scrolled = useRef(false);
-  const onCurrentY = useCallback((y: number) => {
-    if (scrolled.current) return;
-    scrolled.current = true;
-    setTimeout(() => scroll.current?.scrollTo({ y: Math.max(0, pathTop.current + y - 260), animated: true }), 300);
-  }, []);
   const stats = useQuery({ queryKey: ["me", "stats"], queryFn: () => api<Stats>("/me/stats") });
   const path = useQuery({ queryKey: ["me", "path"], queryFn: () => api<{ levels: PathLevel[]; pass_percent: number }>("/me/path") });
   const suap = stats.data?.per_specialty.find((p) => p.code === "SUAP");
@@ -55,13 +45,8 @@ export default function Home() {
   });
   const s = stats.data;
 
-  const onChapter = useCallback((id: string) => router.push(`/course/${id}`), [router]);
-  const onExam = useCallback((id: string) => router.push({ pathname: "/quiz/[courseId]", params: { courseId: "exam", theme: id } }), [router]);
-  const onLocked = useCallback((short: string) => {
-    setToast(`${short} est verrouillé : validez le niveau précédent avec l’examen de validation.`);
-    if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), 3500);
-  }, []);
+  const levels = path.data?.levels ?? [];
+  const validated = levels.filter((l) => l.validated).length;
 
   return (
     <View style={styles.root} testID="dashboard-screen">
@@ -75,37 +60,40 @@ export default function Home() {
             <Text style={[styles.pillText, { color: colors.warning }]}>{s?.streak_days ?? 0}</Text>
           </View>
         </Container>
-        <Container style={styles.cats}>
-          {CATEGORIES.map((c) => (
-            <Pressable
-              key={c.code}
-              testID={`category-${c.code}`}
-              disabled={!c.active}
-              onPress={() => router.push("/(tabs)/library")}
-              style={[styles.cat, c.active ? styles.catOn : styles.catOff]}
-            >
-              <Icon name={specialtyIcon(c.code)} size={18} color={c.active ? colors.onBrandPrimary : colors.muted} />
-              <View style={{ alignItems: "center" }}>
-                <Text style={[styles.catText, !c.active && { color: colors.muted }]} numberOfLines={1}>{c.label}</Text>
-                {!c.active ? <Text style={styles.soon}>bientôt</Text> : null}
-              </View>
-            </Pressable>
-          ))}
-        </Container>
       </View>
 
       <ScrollView
-        ref={scroll}
         contentContainerStyle={{ padding: spacing.lg, paddingBottom: bottomChrome + spacing.xl }}
         refreshControl={<RefreshControl refreshing={path.isRefetching} onRefresh={() => { stats.refetch(); path.refetch(); }} />}
       >
         <Container style={{ gap: spacing.lg }}>
-          <Text style={styles.kicker}>SUAP · Secours d’urgence et d’assistance aux personnes</Text>
-          <StateView loading={path.isLoading} error={path.error} onRetry={path.refetch} />
-          <View onLayout={(e) => { pathTop.current = e.nativeEvent.layout.y; setWidth(Math.min(e.nativeEvent.layout.width, CONTENT_MAX_WIDTH)); }}>
-            {path.data && width ? (
-              <LearningPath levels={path.data.levels} width={width} passPercent={path.data.pass_percent} onChapter={onChapter} onExam={onExam} onLocked={onLocked} onCurrentY={onCurrentY} />
-            ) : null}
+          <Text style={styles.section}>Choisis ta catégorie</Text>
+          <View style={{ gap: spacing.md }}>
+            {CATEGORIES.map((c, i) => (
+              <Animated.View key={c.code} entering={FadeInDown.delay(i * 70)}>
+                <Pressable
+                  testID={`category-${c.code}`}
+                  disabled={!c.active}
+                  onPress={() => router.push({ pathname: "/path/[category]", params: { category: c.code } })}
+                  style={({ pressed }) => [styles.catCard, !c.active && styles.catCardOff, pressed && { transform: [{ translateY: 3 }], borderBottomWidth: 2 }]}
+                >
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <Text style={[styles.catTitle, !c.active && { color: colors.muted }]}>{c.label}</Text>
+                    <Text style={styles.catSub} numberOfLines={3}>{c.sub}</Text>
+                    {c.active ? (
+                      <Text style={styles.catProgress} testID="category-SUAP-progress">
+                        {validated}/{levels.length} niveaux validés
+                      </Text>
+                    ) : (
+                      <View style={styles.soonPill}><Icon name="lock" size={12} color={colors.muted} /><Text style={styles.soon}>Bientôt</Text></View>
+                    )}
+                  </View>
+                  <View style={[styles.catArt, !c.active && { opacity: 0.35 }]}>
+                    {c.image ? <Image source={{ uri: c.image }} style={{ width: "100%", height: "100%" }} contentFit="contain" /> : <Icon name={specialtyIcon(c.code)} size={48} color={colors.muted} />}
+                  </View>
+                </Pressable>
+              </Animated.View>
+            ))}
           </View>
 
           {s ? (
@@ -135,11 +123,6 @@ export default function Home() {
           ))}
         </Container>
       </ScrollView>
-      {toast ? (
-        <Animated.View entering={FadeInDown} style={[styles.toastWrap, { bottom: bottomChrome + 80 }]} pointerEvents="none">
-          <Text style={styles.toast} testID="path-locked-toast">{toast}</Text>
-        </Animated.View>
-      ) : null}
       <AdBanner testID="dashboard-ad-banner" />
     </View>
   );
@@ -167,15 +150,14 @@ const useStyles = makeStyles((colors) => ({
   hello: { flex: 1, fontFamily: fonts.display, fontWeight: "600", fontSize: 20, color: colors.onSurface },
   pill: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: spacing.md, height: 36, borderRadius: radius.pill, backgroundColor: colors.brandTertiary },
   pillText: { fontFamily: fonts.display, fontWeight: "700", fontSize: 16, color: colors.brandPrimary },
-  cats: { flexDirection: "row", gap: spacing.sm },
-  cat: { flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, paddingHorizontal: spacing.sm, borderRadius: radius.md, borderBottomWidth: 3 },
-  catOn: { backgroundColor: colors.brandPrimary, borderBottomColor: colors.brandPrimaryDeep },
-  catOff: { backgroundColor: colors.surfaceSecondary, borderBottomColor: colors.border },
-  catText: { fontFamily: fonts.display, fontWeight: "700", fontSize: 13, color: colors.onBrandPrimary },
   soon: { fontFamily: fonts.text, fontWeight: "800", fontSize: 11, color: colors.muted, textTransform: "uppercase" },
-  kicker: { fontFamily: fonts.text, fontWeight: "800", fontSize: 12, letterSpacing: 0.5, color: colors.muted, textTransform: "uppercase" },
-  toastWrap: { position: "absolute", left: spacing.lg, right: spacing.lg, zIndex: 10 },
-  toast: { padding: spacing.md, overflow: "hidden", borderRadius: radius.md, backgroundColor: colors.warningSoft, fontFamily: fonts.text, fontWeight: "700", color: colors.onSurface },
+  catCard: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.lg, minHeight: 120, borderRadius: radius.lg, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.brandPrimary, backgroundColor: colors.brandTertiary },
+  catCardOff: { borderColor: colors.border, backgroundColor: colors.surfaceSecondary },
+  catTitle: { fontFamily: fonts.display, fontWeight: "700", fontSize: 22, color: colors.brandPrimary },
+  catSub: { fontFamily: fonts.text, fontWeight: "600", fontSize: 13, color: colors.onSurfaceSecondary },
+  catProgress: { fontFamily: fonts.text, fontWeight: "800", fontSize: 12, color: colors.brandSecondary },
+  soonPill: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: colors.surfaceTertiary },
+  catArt: { width: 130, height: 90, alignItems: "center", justifyContent: "center" },
   section: { fontFamily: fonts.display, fontWeight: "600", fontSize: 20, color: colors.onSurface, marginTop: spacing.sm },
   sub: { fontFamily: fonts.text, fontSize: 14, color: colors.muted, marginTop: -spacing.sm },
   modes: { flexDirection: "row", gap: spacing.sm },

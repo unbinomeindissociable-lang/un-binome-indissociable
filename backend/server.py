@@ -154,6 +154,7 @@ class ContentOut(BaseDocument):
     pages: Optional[List[int]] = None
     pages_dir: Optional[str] = None
     source_doc: Optional[str] = None
+    videos: Optional[List[dict]] = None
     order: int = 0
     published: bool = False
     specialty_id: Optional[str] = None
@@ -678,11 +679,12 @@ async def my_path(user: dict = Depends(current_user)):
         chs = []
         for c in chapters:
             sc = [str(x["_id"]) for x in await db.subchapters.find({"chapter_id": str(c["_id"]), "published": True}, {"_id": 1}).sort("order", 1).to_list(100)]
-            cs = await db.courses.find({"subchapter_id": {"$in": sc}, "published": True}, {"_id": 1, "subchapter_id": 1, "order": 1}).to_list(1000)
+            cs = await db.courses.find({"subchapter_id": {"$in": sc}, "published": True}, {"_id": 1, "subchapter_id": 1, "order": 1, "title": 1}).to_list(1000)
             cs.sort(key=lambda x: (sc.index(x["subchapter_id"]), x.get("order", 0)))
             cids = [str(x["_id"]) for x in cs]
             chs.append({"id": str(c["_id"]), "title": c.get("title"), "total": len(cids), "done": len(done & set(cids)),
-                        "next_course_id": next((x for x in cids if x not in done), cids[0] if cids else None)})
+                        "next_course_id": next((x for x in cids if x not in done), cids[0] if cids else None),
+                        "courses": [{"id": str(x["_id"]), "title": x.get("title"), "done": str(x["_id"]) in done} for x in cs]})
         best = await db.attempts.find({"user_id": uid, "mode": "exam", "theme_id": tid, "finished": True}).to_list(500)
         best_pct = max([round(100 * x["score"] / x["total"]) for x in best if x.get("total")] or [0])
         validated = unlocked and best_pct >= PASS_PERCENT
@@ -852,6 +854,17 @@ async def startup():
     await seed_psc()
     await seed_qcm_extra()
     await migrate_texts()
+    await seed_videos()
+
+
+async def seed_videos() -> None:
+    """Attach the official YouTube videos (PSE 1 / PSE 2 playlists) to their PSE course, by fiche code."""
+    path = ROOT_DIR / "seeds" / "videos.json"
+    if not path.exists():
+        return
+    import json
+    for code, vids in json.loads(path.read_text(encoding="utf-8")).items():
+        await db.courses.update_one({"source": "RTN-PSE", "code": code}, {"$set": {"videos": vids}})
 
 
 async def migrate_texts() -> None:

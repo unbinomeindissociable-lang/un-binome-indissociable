@@ -31,6 +31,7 @@ export function Button({
   loading,
   testID,
   style,
+  keepCase,
 }: {
   label: string;
   onPress?: () => void;
@@ -40,6 +41,8 @@ export function Button({
   loading?: boolean;
   testID?: string;
   style?: ViewStyle;
+  /** show the label exactly as written (no uppercase) */
+  keepCase?: boolean;
 }) {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -71,7 +74,7 @@ export function Button({
       ) : (
         <>
           {icon ? <Icon name={icon} size={20} color={c.fg} /> : null}
-          <Text style={[styles.btnText, { color: c.fg }]}>{label}</Text>
+          <Text style={[styles.btnText, { color: c.fg }, keepCase && { textTransform: "none", letterSpacing: 0 }]}>{label}</Text>
         </>
       )}
     </Pressable>

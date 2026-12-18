@@ -1,0 +1,466 @@
+{
+ "06FT01": [
+  {
+   "id": "LaaGvnaAQCg",
+   "title": "Positions d'attente et de transport",
+   "channel": "Protection Civile"
+  }
+ ],
+ "03PR01": [
+  {
+   "id": "RxkEiMewuds",
+   "title": "Accident d'Exposition à un risque Viral (AEV)",
+   "channel": "Protection Civile"
+  }
+ ],
+ "05FT01": [
+  {
+   "id": "9rJFUCQMrLo",
+   "title": "Administration d'oxygène en inhalation",
+   "channel": "Protection Civile"
+  }
+ ],
+ "10FT01": [
+  {
+   "id": "osZzT5vFSPw",
+   "title": "Aide à la marche et déplacement d'une victime non valide",
+   "channel": "Protection Civile"
+  }
+ ],
+ "10FT03": [
+  {
+   "id": "osZzT5vFSPw",
+   "title": "Aide à la marche et déplacement d'une victime non valide",
+   "channel": "Protection Civile"
+  }
+ ],
+ "07FT05": [
+  {
+   "id": "OYLdnBeZCT0",
+   "title": "Application de froid",
+   "channel": "Protection Civile"
+  }
+ ],
+ "05FT15": [
+  {
+   "id": "AriED-GxSXI",
+   "title": "Aspiration de mucosités",
+   "channel": "Protection Civile"
+  }
+ ],
+ "02FT01": [
+  {
+   "id": "R6LpKMlOgNA",
+   "title": "Dégagement d'urgence",
+   "channel": "Protection Civile"
+  }
+ ],
+ "03FT08": [
+  {
+   "id": "IvxQ0q9G0Zk",
+   "title": "Equipement de protection contre les agents infectieux Partie 1",
+   "channel": "Protection Civile"
+  },
+  {
+   "id": "05Umz22gxoY",
+   "title": "Equipement de protection contre les agents infectieux Partie 2",
+   "channel": "Protection Civile"
+  }
+ ],
+ "03FT04": [
+  {
+   "id": "P7s2zvGkBEQ",
+   "title": "Gants stériles et gants",
+   "channel": "Protection Civile"
+  }
+ ],
+ "05FT04": [
+  {
+   "id": "qmRJqtKXYDI",
+   "title": "External bleeding - Tourniquet and gauze soaked in hemostatic agent",
+   "channel": "Protection Civile"
+  }
+ ],
+ "05FT05": [
+  {
+   "id": "qmRJqtKXYDI",
+   "title": "External bleeding - Tourniquet and gauze soaked in hemostatic agent",
+   "channel": "Protection Civile"
+  }
+ ],
+ "05FT03": [
+  {
+   "id": "ASU-L7AwV_8",
+   "title": "L'hémorragie externe - Le pansement compressif d'urgence",
+   "channel": "Protection Civile"
+  }
+ ],
+ "05AC02": [
+  {
+   "id": "aIIECs2rTLs",
+   "title": "External Hemorrhages",
+   "channel": "Protection Civile"
+  }
+ ],
+ "05PR01": [
+  {
+   "id": "EtnwVQ3ixFg",
+   "title": "External hemorrhages - What to do",
+   "channel": "Protection Civile"
+  }
+ ],
+ "05PR04": [
+  {
+   "id": "zw80f8cpIXQ",
+   "title": "L'arrêt cardiaque - Victime adulte",
+   "channel": "Protection Civile"
+  },
+  {
+   "id": "M4HHa_fsJzo",
+   "title": "L'arrêt cardiaque Enfant et nourrisson",
+   "channel": "Protection Civile"
+  }
+ ],
+ "07FT08": [
+  {
+   "id": "IR3tYhqge-s",
+   "title": "L'attelle à dépression - Immobilisation de l'épaule",
+   "channel": "Protection Civile"
+  },
+  {
+   "id": "ZOX7XPQTzBI",
+   "title": "L'attelle à dépression - Immobilisation de membre",
+   "channel": "Protection Civile"
+  }
+ ],
+ "07FT10": [
+  {
+   "id": "w_9ew_l9zHM",
+   "title": "L'attelle à traction - Immobilisation de membre inférieur",
+   "channel": "Protection Civile"
+  }
+ ],
+ "07FT06": [
+  {
+   "id": "AG04heNJwdc",
+   "title": "L'écharpe - Immobilisation de membre supérieur",
+   "channel": "Protection Civile"
+  }
+ ],
+ "05FT14": [
+  {
+   "id": "toWeZH5VkHQ",
+   "title": "La canule oropharyngée",
+   "channel": "Protection Civile"
+  }
+ ],
+ "04FT15": [
+  {
+   "id": "azXoozi_3ss",
+   "title": "La Palpation",
+   "channel": "Protection Civile"
+  }
+ ],
+ "03FT02": [
+  {
+   "id": "iGGGPoaZu58",
+   "title": "Lavage et friction des mains",
+   "channel": "Protection Civile"
+  }
+ ],
+ "03FT03": [
+  {
+   "id": "iGGGPoaZu58",
+   "title": "Lavage et friction des mains",
+   "channel": "Protection Civile"
+  }
+ ],
+ "04FT02": [
+  {
+   "id": "WnA2pflJmqY",
+   "title": "Le retournement d'urgence",
+   "channel": "Protection Civile"
+  }
+ ],
+ "04FT13": [
+  {
+   "id": "Mv1Nvy8TAhg",
+   "title": "Mesure de la glycémie capillaire",
+   "channel": "Protection Civile"
+  }
+ ],
+ "04FT10": [
+  {
+   "id": "W9fhQs6ahKQ",
+   "title": "Mesure de la pression artérielle",
+   "channel": "Protection Civile"
+  }
+ ],
+ "04FT08": [
+  {
+   "id": "wsLlMRg8v7A",
+   "title": "Mesure de la saturation pulsée en oxygène",
+   "channel": "Protection Civile"
+  }
+ ],
+ "04FT14": [
+  {
+   "id": "33AMqYImrxo",
+   "title": "Mesure de la température",
+   "channel": "Protection Civile"
+  }
+ ],
+ "07FT12": [
+  {
+   "id": "HAci5f6rr34",
+   "title": "Pose d'un collier cervical",
+   "channel": "Protection Civile"
+  }
+ ],
+ "05FT17": [
+  {
+   "id": "EEEtUOic9p4",
+   "title": "Position latérale de sécurité à deux secouristes",
+   "channel": "Protection Civile"
+  }
+ ],
+ "10FT04": [
+  {
+   "id": "LllFGdnLqX8",
+   "title": "Préparation d'un dispositif de portage",
+   "channel": "Protection Civile"
+  }
+ ],
+ "04FT03": [
+  {
+   "id": "YnDjZYXtcM8",
+   "title": "Retrait d'un casque de protection",
+   "channel": "Protection Civile"
+  }
+ ],
+ "07PR03": [
+  {
+   "id": "zXmBO7lMrP0",
+   "title": "Section de membre",
+   "channel": "Protection Civile"
+  }
+ ],
+ "07FT04": [
+  {
+   "id": "zXmBO7lMrP0",
+   "title": "Section de membre",
+   "channel": "Protection Civile"
+  }
+ ],
+ "06PR03": [
+  {
+   "id": "21sgOTWQJxc",
+   "title": "Test FAST",
+   "channel": "Protection Civile"
+  }
+ ],
+ "07PR07": [
+  {
+   "id": "SLTHnAbPtC8",
+   "title": "Traumatisme des membres",
+   "channel": "Protection Civile"
+  }
+ ],
+ "10FT10": [
+  {
+   "id": "g7qYPfaMriM",
+   "title": "Arrimage d'une victime",
+   "channel": "Protection Civile"
+  }
+ ],
+ "05AC01": [
+  {
+   "id": "eI3IyNimGSY",
+   "title": "Utilisation d'une bouteille d'oxygène",
+   "channel": "Protection Civile"
+  }
+ ],
+ "05FT11": [
+  {
+   "id": "TYd2jGk7zF4",
+   "title": "Ventilation artificielle par un insufflateur manuel",
+   "channel": "Protection Civile"
+  }
+ ],
+ "04FT04": [
+  {
+   "id": "m7nJxL4qWFk",
+   "title": "Libération des voies aériennes",
+   "channel": "Protection Civile"
+  }
+ ],
+ "07AC01": [
+  {
+   "id": "aJsU-jz5ig0",
+   "title": "Les Brûlures Généralités et brûlures thermiques",
+   "channel": "Protection Civile"
+  }
+ ],
+ "07FT01": [
+  {
+   "id": "pDpXqmPEI9s",
+   "title": "Pansements",
+   "channel": "Protection Civile"
+  }
+ ],
+ "07PR01": [
+  {
+   "id": "rePHY4wh-vE",
+   "title": "Les Brûlures Autres types",
+   "channel": "Protection Civile"
+  }
+ ],
+ "07FT13": [
+  {
+   "id": "7xbjU5qUq48",
+   "title": "L'attelle cervico-thoracique",
+   "channel": "Protection Civile"
+  }
+ ],
+ "07FT15": [
+  {
+   "id": "iN3neq6eKY0",
+   "title": "Le matelas immobilisateur à dépression",
+   "channel": "Protection Civile"
+  }
+ ],
+ "10FT11": [
+  {
+   "id": "lSYdq63GRNE",
+   "title": "Brancardage à quatre sauveteurs",
+   "channel": "Protection Civile"
+  }
+ ],
+ "10FT12": [
+  {
+   "id": "L7MnP2-Ec9E",
+   "title": "Brancardage à trois sauveteurs",
+   "channel": "Protection Civile"
+  }
+ ],
+ "10FT06": [
+  {
+   "id": "jJgr4WGULKw",
+   "title": "Le brancard cuillère",
+   "channel": "Protection Civile"
+  }
+ ],
+ "07FT14": [
+  {
+   "id": "afDkgkSBlXg",
+   "title": "Plan dur debout",
+   "channel": "Protection Civile"
+  },
+  {
+   "id": "Uwv2KkS9AUg",
+   "title": "Plan dur sur le ventre",
+   "channel": "Protection Civile"
+  },
+  {
+   "id": "V57GMMXH1IU",
+   "title": "Plan dur sur le dos",
+   "channel": "Protection Civile"
+  },
+  {
+   "id": "7fvf0mqpAIw",
+   "title": "Immobilisation générale sur plan dur",
+   "channel": "Protection Civile"
+  }
+ ],
+ "10FT07": [
+  {
+   "id": "vTl-m7m6ZyI",
+   "title": "Relevage à quatre sauveteurs",
+   "channel": "Protection Civile"
+  }
+ ],
+ "10FT08": [
+  {
+   "id": "huDMVY0AKoA",
+   "title": "Relevage à trois sauveteurs",
+   "channel": "Protection Civile"
+  }
+ ],
+ "10FT09": [
+  {
+   "id": "Q58V3ktFtTM",
+   "title": "Relevage d'une victime en position particulière",
+   "channel": "Protection Civile"
+  }
+ ],
+ "04FT12": [
+  {
+   "id": "tRbt4MFR8GE",
+   "title": "Score de Glasgow",
+   "channel": "Protection Civile"
+  }
+ ],
+ "08PR04": [
+  {
+   "id": "b2R11_HBI5w",
+   "title": "Accouchement inopiné",
+   "channel": "Protection Civile"
+  }
+ ],
+ "08FT01": [
+  {
+   "id": "CMaxyrkBYKs",
+   "title": "Soin au cordon",
+   "channel": "Protection Civile"
+  }
+ ],
+ "06PR01": [
+  {
+   "id": "RPvcfXde58M",
+   "title": "Malaises particuliers",
+   "channel": "Protection Civile"
+  }
+ ],
+ "07FT16": [
+  {
+   "id": "CiII6gfyhuQ",
+   "title": "Mise en place d'une contention pelvienne",
+   "channel": "Protection Civile"
+  }
+ ],
+ "08PR05": [
+  {
+   "id": "yNVddkVHd8g",
+   "title": "Prise en charge du nouveau né à la naissance",
+   "channel": "Protection Civile"
+  }
+ ],
+ "04FT11": [
+  {
+   "id": "Yme2Z6-33CA",
+   "title": "Réalisation d'un électrocardiogramme",
+   "channel": "Protection Civile"
+  }
+ ],
+ "10FT05": [
+  {
+   "id": "NRjvM6LyWGE",
+   "title": "L'alèse portoir",
+   "channel": "Protection Civile"
+  }
+ ],
+ "05FT06": [
+  {
+   "id": "dGw7Bmv8O74",
+   "title": "Principes de réchauffement d'une victime",
+   "channel": "Protection Civile"
+  }
+ ],
+ "08PR13": [
+  {
+   "id": "C90XlxdYEVk",
+   "title": "Pendaison strangulation",
+   "channel": "Protection Civile"
+  }
+ ]
+}
