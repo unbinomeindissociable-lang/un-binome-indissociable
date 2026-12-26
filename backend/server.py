@@ -155,6 +155,7 @@ class ContentOut(BaseDocument):
     pages_dir: Optional[str] = None
     source_doc: Optional[str] = None
     videos: Optional[List[dict]] = None
+    schemas: Optional[List[dict]] = None
     order: int = 0
     published: bool = False
     specialty_id: Optional[str] = None
@@ -999,6 +1000,18 @@ async def startup():
     await seed_qcm_extra()
     await migrate_texts()
     await seed_videos()
+    await seed_schemas()
+
+
+async def seed_schemas() -> None:
+    """One step-by-step schema per manoeuvre (pictograms, equipment, roles, vigilance), keyed "<source>:<code>"."""
+    path = ROOT_DIR / "seeds" / "schemas_extra.json"
+    if not path.exists():
+        return
+    import json
+    for key, schemas in json.loads(path.read_text(encoding="utf-8")).items():
+        source, code = key.split(":", 1)
+        await db.courses.update_one({"source": source, "code": code}, {"$set": {"schemas": schemas}})
 
 
 async def seed_videos() -> None:

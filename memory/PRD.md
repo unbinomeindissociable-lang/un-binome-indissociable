@@ -74,3 +74,7 @@ Free training/revision app (French) for civil security actors (SPP, SPV, UIISC/R
 - 4 more GTO themes (latest versions only): Engagement en milieu vicié V2 (GTO-MV, 15 courses), Sauvetages et mises en sécurité V2 (GTO-SMS, 14), Ventilation opérationnelle 2019 (GTO-VEN, 21), Sauvegarde opérationnelle 2024 (GTO-SOP, 13). INC path order: ETE → ARI → SMS → VENT → SAUV.
 - Scanned PDFs (V2, sauvegarde) transcribed with seeds/ocr_pdf.py (Gemini vision); seeds/build_gto.py SPECS holds page ranges; seed_gto only seeds complete guides.
 - Older versions (Sauvetage V1.1 2020, Milieu vicié 2019) not imported (superseded).
+
+## Update (2026-12-27) — one schema per manoeuvre
+- seeds/generate_schemas.py → seeds/schemas_extra.json ("<source>:<code>" → list); seed_schemas() sets courses.schemas at startup (existing `schema` kept, only uncovered manoeuvres added; courses without schema get theirs).
+- Schema = titre, materiel[], roles[], etapes[{titre,detail,icone (MDI whitelist)}], vigilance[]; SchemaView renders pictograms, Matériel chips, Qui fait quoi, Points de vigilance. 417 new schemas on 145 courses (SUAP + INCENDIE).

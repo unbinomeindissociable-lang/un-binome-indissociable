@@ -1,0 +1,38 @@
+{
+  "summary": "Iteration 9: tested the per-manoeuvre step schemas ('schemas' list). Backend: 6/6 pass in test_course_schemas.py. The seed file has 304 keys and all match a DB course; 145 have content and 159 are empty lists, giving 417 schemas in total. Every item has the shape {titre, type:'etapes', etapes>=2 with titre/detail/icone, materiel[], roles[], vigilance[]}, and all 83 distinct pictogram names exist in the MaterialDesignIcons glyphmap. 145 courses in the DB have schemas: PSE 86, PSC 17, ETE 10, MV 7, SMS 10, VEN 8, SOP 7. The GTO-SMS course 6b30455c4cf67f7f341e0bb1 returns 5 schemas matching the seed. PSE 05FT11 returns 3 schemas and its videos. 'Obligations pour les formations' has no schemas. The legacy 'schema' field is kept on 144 of the 145 courses, and no extra schema has the same title as the legacy one. Frontend at 390x844: all checks pass. On the SMS course, course-schema and course-schema-0..4 render with the 'MANŒUVRE' kicker, step pictograms, 'Matériel' chips, the 'Qui fait quoi' list (when roles exist), the 'Points de vigilance' box and the source note in every card. The order is legacy schema, then extra schemas, then official pages. No horizontal overflow (scrollWidth 390) on 7 courses, including 6 with 6 schemas each across PSE, PSC, ETE, MV, VEN and SOP. Regression: course-videos/course-video-<id> render on 05FT11, official-pages and course-source are present, and 'Passer au QCM' goes to /quiz/<id>. The Obligations page renders with no schema and no crash. No JS page errors.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "startup seed_schemas()", "issue": "Runs on every startup and does an unconditional $set of 'schemas' from schemas_extra.json, so any admin edit of a course's schemas is reverted on the next backend restart (server.py:1006-1014)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "course/[id] SchemaView", "issues": [
+        "The source note (SourceNote compact) repeats in every schema card. Courses with 6 schemas show the same citation 7+ times, including course-source. Consider showing it once after the last schema (course/[id].tsx:90).",
+        "The vertical rail line between step nodes (styles.line, brandTertiary on surface) is barely visible in light mode, so the 'linked steps' look is lost. Use a stronger colour such as borderStrong or brandPrimary at low opacity.",
+        "The 'MANŒUVRE' kicker is 11px uppercase on the dark header. It is readable but small; 12px or more would be better."
+      ]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_course_schemas.py", "/app/test_reports/pytest/pytest_iter9.xml"],
+  "action_items": [
+    "(Optional) Show the schema source note once instead of in every SchemaView card.",
+    "(Optional) Increase the contrast of the step connector line in SchemaView.",
+    "(Optional) Make seed_schemas not overwrite admin edits, e.g. only $set when the schemas field is absent or when the seed version changes."
+  ],
+  "critical_code_review_comments": [
+    "schema-view.tsx: Animated.View with FadeInDown.delay(i*70) runs on every step of every schema. On courses with 6 schemas x 6+ steps that is many concurrent entering animations; acceptable, but consider skipping it for index>0.",
+    "Shared types/rendering are reused correctly (SchemaView handles both the legacy schema and the extras through the index prop), with no DRY issue."
+  ],
+  "updated_files": ["/app/backend/tests/test_course_schemas.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "Only TEST_ users registered by the pytest fixture (test_<hex>@example.com). No course data modified.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Course ids: GTO-SMS 'Les matériels de sauvetage' 6b30455c4cf67f7f341e0bb1 (5 schemas); PSE 05FT11 6b199e48ad35bd9b0597085c (3 schemas + video); 'Obligations pour les formations' 6b199e48ad35bd9b05970896 (no schemas); 'Intervenir auprès d'un enfant' 6b199e48ad35bd9b05970802 (legacy + 2 extras). The course API does not return the 'source' field, so match the seed by code. The legal modal (legal-accept-button) reappears after every page.goto; accept it each time.",
+  "rca_of_issue": ""
+}

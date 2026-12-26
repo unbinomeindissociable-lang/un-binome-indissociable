@@ -49,6 +49,15 @@ export type Kind = "specialties" | "themes" | "chapters" | "subchapters" | "cour
 
 export type Option = { text: string; correct: boolean };
 
+export type Schema = {
+  titre: string;
+  type?: string;
+  etapes: { titre: string; detail?: string; icone?: string }[];
+  materiel?: string[];
+  roles?: string[];
+  vigilance?: string[];
+};
+
 export type ContentItem = {
   id: string;
   title?: string | null;
@@ -59,7 +68,8 @@ export type ContentItem = {
   prompt?: string | null;
   options?: Option[] | null;
   explanation?: string | null;
-  schema?: { titre: string; type?: string; etapes: { titre: string; detail?: string }[] } | null;
+  schema?: Schema | null;
+  schemas?: Schema[] | null;
   pages?: number[] | null;
   pages_dir?: string | null;
   source_doc?: string | null;
