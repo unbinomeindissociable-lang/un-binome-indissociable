@@ -662,6 +662,14 @@ async def my_stats(user: dict = Depends(current_user)):
 GTO_GUIDES = [
     ("gto_ete", "GTO-ETE", "Établissements et techniques d'extinction",
      "Ressources en eau, établissements de tuyaux et techniques d'extinction des feux de structures (GTO 2018).", "ETE"),
+    ("gto_mv", "GTO-MV", "Engagement en milieu vicié",
+     "Appareils respiratoires, rôles du binôme et du contrôleur, techniques d'engagement et de recherche (GTO 2023).", "ARI"),
+    ("gto_sms", "GTO-SMS", "Sauvetages et mises en sécurité",
+     "Matériels de sauvetage, dégagements d'urgence, échelles à mains, LSPCC et moyens élévateurs aériens (GTO 2024).", "SMS"),
+    ("gto_ven", "GTO-VEN", "Ventilation opérationnelle",
+     "Ventiler pour protéger, désenfumer ou attaquer le feu, et les situations particulières (GTO 2019).", "VENT"),
+    ("gto_sop", "GTO-SOP", "Sauvegarde opérationnelle",
+     "Sécurité en opération, techniques d'auto-sauvetage et sauvetage du sauveteur (GTO 2024).", "SAUV"),
 ]
 
 PATH_LEVELS = {"SUAP": [("RTN-PSC", "PSC 1"), ("PSE1", "PSE 1"), ("PSE2", "PSE 2")],
@@ -948,10 +956,14 @@ SOURCES = {
     "RTN-PSE": "Référentiel technique national de premiers secours en équipe, édition juillet 2026, DGSCGC",
     "RTN-PSC": "Référentiel technique national de premiers secours citoyen, édition juillet 2026, DGSCGC",
     "GTO-ETE": "Guide de techniques opérationnelles « Établissements et techniques d'extinction », 29 août 2018, DGSCGC",
+    "GTO-MV": "Guide de techniques opérationnelles « Engagement en milieu vicié », 2e édition, septembre 2023, DGSCGC",
+    "GTO-SMS": "Guide de techniques opérationnelles « Sauvetages et mises en sécurité », version 2, 2024, DGSCGC",
+    "GTO-VEN": "Guide de techniques opérationnelles « Ventilation opérationnelle », avril 2019, DGSCGC",
+    "GTO-SOP": "Guide de techniques opérationnelles « Sauvegarde opérationnelle », 1re édition, février 2024, DGSCGC",
 }
 DEFAULT_SPECIALTIES = [
     ("SUAP", "SUAP", SUAP_DESC),
-    ("INCENDIE", "INC", "Lutte contre l'incendie : ressources en eau, établissements et techniques d'extinction."),
+    ("INCENDIE", "INC", "Lutte contre l'incendie : établissements et extinction, milieux viciés, sauvetages, ventilation et sauvegarde opérationnelle."),
     ("SECOURS ROUTIER", "SR", "Désincarcération, balisage et prise en charge des victimes d'accidents de la route."),
     ("FEUX DE FORÊT", "FDF", "Feux d'espaces naturels : stratégie, tactique, sécurité des personnels."),
 ]
@@ -1089,6 +1101,8 @@ async def seed_gto() -> None:
             continue
         data = json.loads((seeds / f"{name}.json").read_text(encoding="utf-8"))
         ai = json.loads((seeds / f"{name}_ai.json").read_text(encoding="utf-8"))
+        if any(f["code"] not in ai for ch in data["chapters"] for f in ch["fiches"]):
+            continue  # generation still running: seed only a complete guide
         base = {"published": True, "source": source, "specialty_id": sid, "created_at": now_iso()}
         tid = str((await db.themes.insert_one({**base, "order": order, "title": title, "description": desc})).inserted_id)
         for c_order, ch in enumerate(data["chapters"]):

@@ -38,7 +38,7 @@ def flat(level):
 
 class TestIncPath:
     def test_inc_one_level_structure(self, inc_level):
-        assert len(inc_level) == 1
+        assert len(inc_level) == 5  # iteration 8: 5 GTO guides
         lv = inc_level[0]
         assert lv["short"] == "ETE" and lv["unlocked"] is True and lv["validated"] is False
         got = [(c["title"], c["total"]) for c in lv["chapters"]]
@@ -54,7 +54,7 @@ class TestIncPath:
 
     def test_lowercase_category(self, tok):
         r = requests.get(f"{API}/me/path", params={"category": "inc"}, headers=h(tok))
-        assert r.status_code == 200 and len(r.json()["levels"]) == 1
+        assert r.status_code == 200 and len(r.json()["levels"]) == 5
 
     def test_suap_default_unchanged(self, tok):
         r = requests.get(f"{API}/me/path", headers=h(tok))

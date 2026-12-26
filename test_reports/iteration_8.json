@@ -1,0 +1,37 @@
+{
+  "summary": "Iteration 8: tested the 4 new INCENDIE GTO themes (ARI/MV, SMS, VENT, SAUV) and ran a light SUAP/ETE regression. Backend: 27/27 pass (new test_inc_gto_themes.py with 16 tests, plus test_inc_path.py updated for 5 levels with 11 tests), and test_path_hearts.py passes 14/14 for SUAP. GET /api/me/path?category=INC returns the levels ETE, ARI, SMS, VENT, SAUV in that order, with 19/15/14/21/13 courses. A new user has only ETE unlocked. The 1st course of each new level returns 403 in path mode, and the ARI path_exam returns 403. Every new course has '# ' sections, the correct pages_dir (gto-mv/gto-sms/gto-ven/gto-sop) and source_doc, at least 20 published questions and no leaked answers. Every listed page file exists and /api/static/<dir>/p-NNN.jpg returns 200. Schemas: ARI 13/15, SMS 14/14, VENT 19/21, SAUV 12/13. The DB chapters match the seed JSON. Frontend at 390x844, all pass: the home INCENDIE card says '5 guides de techniques opérationnelles (GTO)' and category-INC-progress shows '0/5 guides validés'. /path/INC shows the 5 level cards in order, with ARI to SAUV locked ('Verrouillé · valide le …'). Tapping the locked ARI card shows path-locked-toast and stays on /path/INC. ETE opens its level with 20 path nodes and the FPT truck. In the Cours tab, INCENDIE shows 5 numbered themes. ARI opens with 4 chapters and 15 course rows. One course per new theme renders course-schema, official-pages (all images load) and course-source with the correct guide and fiche code. The official page viewer opens and closes. SUAP path UI regression OK. No page errors. No deprecated packages (expo-av, expo-barcode-scanner, expo-background-fetch) found.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "seeds/gto_sop_ai.json (SOP-AUT-FIL)", "issue": "This course has 21 QCM instead of 22 (still ≥20, so acceptable)."},
+      {"endpoint": "seeds/gto_*_ai.json", "issue": "Duplicate question prompts within a course: SMS-ECH-COU (1, 'Quelle est la charge maximale autorisée lorsque les deux plans…'), and SOP-AUT-AIR (2: 'À quelle pression d'air se déclenche le sifflet…' and 'Comment peut-on réduire l'impact du sifflet…')."},
+      {"endpoint": "seeds/gto_*_ai.json", "issue": "Courses with no schema: MV-CON-MAT, MV-ANX-CTR, VEN-GEN-GEN, VEN-PAR-PAR7, SOP-CON-PRI. Questions with fewer than 4 options: MV-REC-TPS (1), SMS-CON-PRI (5), SMS-DEG-BAR (1), VEN-PAR-GEN (1), VEN-PAR-PAR6 (1)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/path/INC ([category].tsx:29,60)", "issues": ["French grammar: 'validez d’abord le ETE' and 'Verrouillé · valide le ETE' should use the elided article before a vowel ('l’ETE'). PSC/PSE are not affected."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_inc_gto_themes.py", "/app/backend/tests/test_inc_path.py", "/app/backend/tests/test_path_hearts.py", "/app/test_reports/pytest/pytest_iter8_inc.xml"],
+  "action_items": [
+    "Optional: remove the duplicate QCM prompts in SMS-ECH-COU and SOP-AUT-AIR, and add a 22nd question to SOP-AUT-FIL.",
+    "Optional: add schemas for MV-CON-MAT, MV-ANX-CTR, VEN-GEN-GEN, VEN-PAR-PAR7 and SOP-CON-PRI.",
+    "Optional: use the elided article before vowel-initial labels (ETE, ARI) in the locked toast and meta text.",
+    "Note: seed_gto still skips a guide once its theme exists. Content fixes to the *_ai.json files will not reach databases that are already seeded unless a re-sync step (for example on ai_v) is added."
+  ],
+  "critical_code_review_comments": [
+    "seed_gto (server.py:1100): this is insert-once per source with no update path, so later edits to the JSON content are not applied.",
+    "start_path_attempt computes path_state for every category on every start. INC now has 5 levels, so there are 8 level states per request. Acceptable, but consider computing only the requested category.",
+    "Iteration 7 issues are now fixed: the INC progress shows real data (0/5), the path truck is the FPT on INC, and the specialty description lists all 5 guides."
+  ],
+  "updated_files": ["/app/backend/tests/test_inc_path.py (expects 5 INC levels)", "/app/backend/tests/test_inc_gto_themes.py (new)"],
+  "success_rate": {"backend": "100% (27/27 INC + 14/14 SUAP regression)", "frontend": "100% of the requested flows"},
+  "seed_data_creation": "Created throwaway TEST_ users (test_*@example.com / Passw0rd!, pseudos TEST_gto8, TEST_inc, TEST_incp, TEST_ui8; UI user test_ui8_7fffdd@example.com), plus a few path attempts on ETE course 1. No seed or user data was modified.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "INC theme ids: ETE 6b303fec6d8d0d7e0771f2a0, ARI 6b30455c4cf67f7f341e0a35, SMS 6b30455c4cf67f7f341e0b97, VENT 6b30455c4cf67f7f341e0ce4, SAUV 6b30455c4cf67f7f341e0ed6. INC specialty id 6b19992f13cdc9152fd3052f (Cours tab: specialty-card-<id> -> theme-row-<id> -> course-row-<id>). To log in in the UI, tap legal-accept-button first."
+}

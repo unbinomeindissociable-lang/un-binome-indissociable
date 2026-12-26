@@ -26,7 +26,7 @@ export type HistoryItem = { id: string; course_id: string | null; mode?: string;
 
 const CATEGORIES = [
   { code: "SUAP", label: "SUAP", sub: "Secours d’urgence et d’assistance aux personnes · PSC 1, PSE 1, PSE 2", active: true, image: IMAGES.vsav },
-  { code: "INC", label: "INCENDIE", sub: "Lutte contre l’incendie · Établissements et techniques d’extinction (GTO)", active: true, image: IMAGES.fpt },
+  { code: "INC", label: "INCENDIE", sub: "Lutte contre l’incendie · 5 guides de techniques opérationnelles (GTO)", active: true, image: IMAGES.fpt },
   { code: "SR", label: "SR", sub: "Secours routier", active: false, image: undefined },
 ];
 
@@ -87,7 +87,7 @@ export default function Home() {
                     <Text style={styles.catSub} numberOfLines={3}>{c.sub}</Text>
                     {c.active ? (
                       <Text style={styles.catProgress} testID={`category-${c.code}-progress`}>
-                        {c.code === "SUAP" ? `${validated}/${levels.length} niveaux validés` : !incLevels.length ? "Guides de techniques opérationnelles" : `${incLevels.filter((l) => l.validated).length}/${incLevels.length} guide${incLevels.length > 1 ? "s" : ""} validé${incLevels.length > 1 ? "s" : ""} · d’autres à venir`}
+                        {c.code === "SUAP" ? `${validated}/${levels.length} niveaux validés` : !incLevels.length ? "Guides de techniques opérationnelles" : `${incLevels.filter((l) => l.validated).length}/${incLevels.length} guide${incLevels.length > 1 ? "s" : ""} validé${incLevels.length > 1 ? "s" : ""}`}
                       </Text>
                     ) : (
                       <View style={styles.soonPill}><Icon name="lock" size={12} color={colors.muted} /><Text style={styles.soon}>Bientôt</Text></View>

@@ -69,3 +69,8 @@ Free training/revision app (French) for civil security actors (SPP, SPV, UIISC/R
 - Files: seeds/gto_ete.json (fiches+pages+text), seeds/generate_gto_ai.py (resumable, --fix-format), seeds/gto_ete_ai.json; server.py GTO_GUIDES + seed_gto(); add next guides by appending to GTO_GUIDES.
 - Path per category: PATH_LEVELS {SUAP, INC}; GET /api/me/path?category=INC; INC active on home; one level per GTO.
 - Pending: 4 other uploaded GTOs (Sauvetage et mise en sécurité, Milieux vicié 2019 + V2, Sauvegarde opérationnelle) awaiting user validation of the model; 2 more GTOs to come from user.
+
+## Update (2026-12-26 b) — INCENDIE: all GTOs
+- 4 more GTO themes (latest versions only): Engagement en milieu vicié V2 (GTO-MV, 15 courses), Sauvetages et mises en sécurité V2 (GTO-SMS, 14), Ventilation opérationnelle 2019 (GTO-VEN, 21), Sauvegarde opérationnelle 2024 (GTO-SOP, 13). INC path order: ETE → ARI → SMS → VENT → SAUV.
+- Scanned PDFs (V2, sauvegarde) transcribed with seeds/ocr_pdf.py (Gemini vision); seeds/build_gto.py SPECS holds page ranges; seed_gto only seeds complete guides.
+- Older versions (Sauvetage V1.1 2020, Milieu vicié 2019) not imported (superseded).

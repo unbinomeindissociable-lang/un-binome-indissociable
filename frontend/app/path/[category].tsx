@@ -26,7 +26,7 @@ export default function CategoryLevels() {
   const levels = path.data?.levels ?? [];
 
   const locked = (l: PathLevel, i: number) => {
-    setToast(`${l.short} est verrouillé : validez d’abord le ${levels[i - 1]?.short} (examen ≥ ${path.data?.pass_percent ?? 80} %).`);
+    setToast(`${l.short} est verrouillé : validez d’abord le niveau ${levels[i - 1]?.short} (examen ≥ ${path.data?.pass_percent ?? 80} %).`);
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setToast(null), 3500);
   };
@@ -57,7 +57,7 @@ export default function CategoryLevels() {
                     <Text style={styles.title} numberOfLines={2}>{l.title}</Text>
                     <View style={styles.bar}><View style={[styles.fill, { width: `${pct}%` }]} /></View>
                     <Text style={styles.meta}>
-                      {l.validated ? "Niveau validé" : l.unlocked ? `${done}/${total} cours · meilleur examen ${l.best_exam} %` : `Verrouillé · valide le ${levels[i - 1]?.short}`}
+                      {l.validated ? "Niveau validé" : l.unlocked ? `${done}/${total} cours · meilleur examen ${l.best_exam} %` : `Verrouillé · valide le niveau ${levels[i - 1]?.short}`}
                     </Text>
                   </View>
                   <Icon name="chevron-right" size={24} color={colors.muted} />
