@@ -9,13 +9,18 @@ import { PathLevel } from "@/src/components/learning-path";
 import { Container, Icon, StateView } from "@/src/components/ui";
 import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
+const SUBTITLES: Record<string, string> = {
+  SUAP: "Secours d’urgence et d’assistance aux personnes",
+  INC: "Incendie · un niveau par guide de techniques opérationnelles (GTO)",
+};
+
 /** Level 2: the chapters (PSC 1, PSE 1, PSE 2) of a category, each locked until the previous one is validated. */
 export default function CategoryLevels() {
   const { category } = useLocalSearchParams<{ category: string }>();
   const router = useRouter();
   const styles = useStyles();
   const { colors } = useTheme();
-  const path = useQuery({ queryKey: ["me", "path"], queryFn: () => api<{ levels: PathLevel[]; pass_percent: number }>("/me/path") });
+  const path = useQuery({ queryKey: ["me", "path", category], queryFn: () => api<{ levels: PathLevel[]; pass_percent: number }>(`/me/path?category=${category}`) });
   const [toast, setToast] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const levels = path.data?.levels ?? [];
@@ -28,10 +33,10 @@ export default function CategoryLevels() {
 
   return (
     <View style={styles.root} testID="category-levels-screen">
-      <Stack.Screen options={{ headerShown: true, title: category === "SUAP" ? "SUAP" : String(category) }} />
+      <Stack.Screen options={{ headerShown: true, title: category === "INC" ? "INCENDIE" : String(category) }} />
       <Animated.ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl }}>
         <Container style={{ gap: spacing.md }}>
-          <Text style={styles.sub}>Secours d’urgence et d’assistance aux personnes</Text>
+          <Text style={styles.sub}>{SUBTITLES[String(category)] ?? ""}</Text>
           <StateView loading={path.isLoading} error={path.error} onRetry={path.refetch} />
           {levels.map((l, i) => {
             const total = l.chapters.reduce((a, c) => a + c.total, 0);
@@ -41,7 +46,7 @@ export default function CategoryLevels() {
               <Animated.View key={l.theme_id} entering={FadeInDown.delay(i * 80)}>
                 <Pressable
                   testID={`level-card-${l.short.replace(" ", "")}`}
-                  onPress={() => (l.unlocked ? router.push({ pathname: "/path/level/[themeId]", params: { themeId: l.theme_id } }) : locked(l, i))}
+                  onPress={() => (l.unlocked ? router.push({ pathname: "/path/level/[themeId]", params: { themeId: l.theme_id, category } }) : locked(l, i))}
                   style={({ pressed }) => [styles.card, l.validated ? styles.cardDone : l.unlocked ? styles.cardOn : styles.cardOff, pressed && { transform: [{ translateY: 3 }], borderBottomWidth: 2 }]}
                 >
                   <View style={[styles.badge, l.validated ? { backgroundColor: colors.success } : l.unlocked ? { backgroundColor: colors.brandSecondary } : { backgroundColor: colors.surfaceTertiary }]}>

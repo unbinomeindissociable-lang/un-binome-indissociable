@@ -1,0 +1,39 @@
+{
+  "summary": "Iteration 7: tested the INCENDIE GTO « Établissements et techniques d'extinction » theme and the INC path level, plus a light SUAP regression. Backend: all 11 new tests in test_inc_path.py pass, and the 14 tests in test_path_hearts.py (SUAP hearts/path) still pass. GET /api/me/path?category=INC returns 1 level, ETE, with 3 chapters: Ressources en eau (3 courses), Les établissements (7), Les techniques d'extinction (9). Only the first course is unlocked and the exam is locked. Starting the 2nd course in path mode returns 403, and starting the exam returns 403. Starting the 1st course returns 200 and takes 1 heart. Passing it at 100 % gives the heart back, unlocks the 2nd course and leaves SUAP progress at 0. All 19 courses have '# ' sections, pages_dir 'gto-ete', the correct source_doc, at least 20 published questions, and answers stay hidden for non-admins. /api/static/gto-ete/p-055.jpg returns 200 and every page listed in the seed file exists on disk. Frontend at 390x844: the category-INC card is active and shows category-INC-progress; it opens /path/INC with level-card-ETE, then /path/level/<id>?category=INC with 3 chapter headers and 20 nodes (19 courses + exam). Tapping a locked node shows the toast. The current node opens /course/<id>?path=1, and 'Passer au QCM' opens /quiz/path?course=<id> with 1 heart taken. In the Cours tab, INCENDIE shows the theme (3 chapitres), the Généralités / Fiches techniques subchapters, and the LDT course with its schema, official page images (load OK) and source. SUAP path UI regression OK. Only minor issues found. No deprecated packages (expo-av, expo-barcode-scanner, expo-background-fetch) were found in package.json.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GTO seed / GET /api/content/courses/<id>", "issue": "Only 16 of 19 INC courses have a schema, not 17 as stated in the review request. No schema in gto_ete_ai.json for ETE-RES-DECI, ETE-RES-ASP or ETE-EXT-GEN."},
+      {"endpoint": "seed (server.py:954)", "issue": "The INC specialty description says 'établissements, ventilation, sécurité en intervention', but only the ETE guide exists for now. The description promises content that is not available."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home (app/(tabs)/index.tsx:88)", "issues": ["category-INC-progress is hard-coded to '1 guide disponible · d’autres à venir' and does not show real progress, unlike SUAP ('x/y niveaux validés'). Consider showing 'x/1 niveaux validés' or 'x/19 cours' from /me/path?category=INC."]},
+      {"screen": "Level path (src/components/learning-path.tsx:125)", "issues": ["The path truck always uses IMAGES.vsav (an ambulance), including on the INCENDIE path. The FPT fire engine would fit better there (IMAGES.fpt is already used on the home card)."]},
+      {"screen": "Theme INC (Cours tab)", "issues": ["The 'Ressources en eau' chapter has only a 'Fiches techniques' subchapter (no -GEN fiche), so its layout differs slightly from the other chapters. Acceptable, noted for consistency."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_inc_path.py", "/app/test_reports/pytest/pytest_iter7_inc.xml", "/app/backend/tests/test_path_hearts.py"],
+  "action_items": [
+    "Optional: show real INC progress in category-INC-progress (index.tsx:88) instead of the hard-coded text.",
+    "Optional: pass a category-specific truck image to LearningPath (FPT for INC) instead of the hard-coded IMAGES.vsav (learning-path.tsx:125).",
+    "Optional: add schemas for ETE-RES-DECI, ETE-RES-ASP and ETE-EXT-GEN, or correct the expected count (16/19).",
+    "Optional: align the INC specialty description (server.py:954) with the content that is actually available."
+  ],
+  "critical_code_review_comments": [
+    "seed_gto skips a guide as soon as a theme with that source exists. Later edits to gto_ete_ai.json (questions, schema) will not reach databases that are already seeded unless a re-sync step is added, for example one keyed on ai_v the way the PSE content is.",
+    "start_path_attempt runs path_state for every category in PATH_LEVELS (SUAP and INC) on each start, which means many DB queries per request. Acceptable for now, but it will grow with each new GTO guide.",
+    "ETE-EXT-IND and ETE-EXT-ATT contain questions with only 3 options (all others have 4). This is a content-quality note, not a functional issue.",
+    "The level-path locked toast hard-codes '≥ 80 %' instead of using pass_percent ([themeId].tsx:27)."
+  ],
+  "updated_files": ["/app/backend/tests/test_inc_path.py"],
+  "success_rate": {"backend": "100% (11/11 INC tests + 14/14 SUAP path/hearts regression)", "frontend": "100% of the requested flows"},
+  "seed_data_creation": "Created throwaway TEST_ users (test_*@example.com / Passw0rd!, pseudos TEST_inc, TEST_incp, TEST_incui, TEST_incui2, TEST_suapui), with 2 path attempts on the 1st INC course. No seed or user data was modified.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "INC uses the path rules shared with SUAP (PATH_LEVELS['INC'] built from GTO_GUIDES). test_inc_path.py covers the INC structure, locks, heart staking, content, static pages, the Cours hierarchy, and passing the 1st course with the 2nd unlocking. To log in in the UI, tap legal-accept-button first (the Mentions légales modal appears on /login). INC theme id 6b303fec6d8d0d7e0771f2a0, 1st course 6b303fec6d8d0d7e0771f2a3 (ETE-RES-DECI)."
+}

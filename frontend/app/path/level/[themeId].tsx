@@ -6,15 +6,16 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { api } from "@/src/api";
 import { LearningPath, PathLevel } from "@/src/components/learning-path";
+import { IMAGES } from "@/src/constants";
 import { Container, StateView } from "@/src/components/ui";
 import { CONTENT_MAX_WIDTH, fonts, makeStyles, radius, spacing } from "@/src/theme";
 
 /** Level 3: winding path of every course of a level, in order. */
 export default function LevelPath() {
-  const { themeId } = useLocalSearchParams<{ themeId: string }>();
+  const { themeId, category = "SUAP" } = useLocalSearchParams<{ themeId: string; category?: string }>();
   const router = useRouter();
   const styles = useStyles();
-  const path = useQuery({ queryKey: ["me", "path"], queryFn: () => api<{ levels: PathLevel[]; pass_percent: number }>("/me/path") });
+  const path = useQuery({ queryKey: ["me", "path", category], queryFn: () => api<{ levels: PathLevel[]; pass_percent: number }>(`/me/path?category=${category}`) });
   const level = path.data?.levels.find((l) => l.theme_id === themeId);
   const [width, setWidth] = useState(0);
   const scroll = useRef<ScrollView>(null);
@@ -24,10 +25,10 @@ export default function LevelPath() {
   const [toast, setToast] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onLocked = useCallback(() => {
-    setToast("Épreuve verrouillée : validez d’abord l’épreuve précédente (QCM ≥ 80 %).");
+    setToast(`Épreuve verrouillée : validez d’abord l’épreuve précédente (QCM ≥ ${path.data?.pass_percent ?? 80} %).`);
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setToast(null), 3500);
-  }, []);
+  }, [path.data?.pass_percent]);
   const onCourse = useCallback((id: string) => router.push({ pathname: "/course/[id]", params: { id, path: "1" } }), [router]);
   const onExam = useCallback(() => router.push({ pathname: "/quiz/[courseId]", params: { courseId: "path_exam", theme: themeId } }), [router, themeId]);
   const onCurrentY = useCallback((y: number) => {
@@ -46,7 +47,7 @@ export default function LevelPath() {
           {level ? <Text style={styles.title}>{level.title}</Text> : null}
           {level ? <Text style={styles.sub}>Chaque étape se valide avec ≥ {path.data?.pass_percent} % au QCM (chaque essai engage 1 cœur, rendu si réussi), dans l’ordre. Le dernier point valide le niveau.</Text> : null}
           <View onLayout={(e) => { top.current = e.nativeEvent.layout.y; setWidth(Math.min(e.nativeEvent.layout.width, CONTENT_MAX_WIDTH)); }}>
-            {level?.unlocked && width ? <LearningPath level={level} width={width} onCourse={onCourse} onExam={onExam} onLocked={onLocked} onCurrentY={onCurrentY} /> : null}
+            {level?.unlocked && width ? <LearningPath level={level} width={width} onCourse={onCourse} onExam={onExam} onLocked={onLocked} onCurrentY={onCurrentY} vehicle={category === "INC" ? IMAGES.fpt : IMAGES.vsav} /> : null}
           </View>
         </Container>
       </ScrollView>

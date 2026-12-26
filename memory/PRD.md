@@ -63,3 +63,9 @@ Free training/revision app (French) for civil security actors (SPP, SPV, UIISC/R
 - Frontend: HeartsPill (header, tap = countdown), NoHearts screen in quiz, green road segments animate for newly validated steps, ambulance = user VSAV image; images compressed to WebP in assets/images/vehicles (same names).
 - "Spécialité(s)" renamed "Cours". LegalGate popup at every launch + DisclaimerBanner on home; videos disclaimer; video owner per video.
 - PSC playlist (env PSC_PLAYLIST_ID) → seeds/videos_psc.json (9 videos, 8 courses, channel MAIF).
+
+## Update (2026-12-26) — INCENDIE: first GTO
+- GTO « Établissements et techniques d'extinction » (2018) → INC theme (source GTO-ETE): 3 chapters (Ressources en eau, Établissements, Techniques d'extinction), subchapters Généralités/Fiches techniques, 19 courses, 22 QCM each (418), 17 schemas, official pages static/gto-ete.
+- Files: seeds/gto_ete.json (fiches+pages+text), seeds/generate_gto_ai.py (resumable, --fix-format), seeds/gto_ete_ai.json; server.py GTO_GUIDES + seed_gto(); add next guides by appending to GTO_GUIDES.
+- Path per category: PATH_LEVELS {SUAP, INC}; GET /api/me/path?category=INC; INC active on home; one level per GTO.
+- Pending: 4 other uploaded GTOs (Sauvetage et mise en sécurité, Milieux vicié 2019 + V2, Sauvegarde opérationnelle) awaiting user validation of the model; 2 more GTOs to come from user.

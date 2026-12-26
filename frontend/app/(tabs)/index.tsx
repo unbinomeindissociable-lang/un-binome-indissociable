@@ -26,7 +26,7 @@ export type HistoryItem = { id: string; course_id: string | null; mode?: string;
 
 const CATEGORIES = [
   { code: "SUAP", label: "SUAP", sub: "Secours d’urgence et d’assistance aux personnes · PSC 1, PSE 1, PSE 2", active: true, image: IMAGES.vsav },
-  { code: "INC", label: "INCENDIE", sub: "Lutte contre l’incendie", active: false, image: IMAGES.fpt },
+  { code: "INC", label: "INCENDIE", sub: "Lutte contre l’incendie · Établissements et techniques d’extinction (GTO)", active: true, image: IMAGES.fpt },
   { code: "SR", label: "SR", sub: "Secours routier", active: false, image: undefined },
 ];
 
@@ -38,7 +38,7 @@ export default function Home() {
   const styles = useStyles();
   const bottomChrome = usesNativeTabs ? insets.bottom : 0;
   const stats = useQuery({ queryKey: ["me", "stats"], queryFn: () => api<Stats>("/me/stats") });
-  const path = useQuery({ queryKey: ["me", "path"], queryFn: () => api<{ levels: PathLevel[]; pass_percent: number }>("/me/path") });
+  const path = useQuery({ queryKey: ["me", "path", "SUAP"], queryFn: () => api<{ levels: PathLevel[]; pass_percent: number }>("/me/path?category=SUAP") });
   const suap = stats.data?.per_specialty.find((p) => p.code === "SUAP");
   const themes = useQuery({
     queryKey: ["content", "themes", suap?.id],
@@ -47,7 +47,9 @@ export default function Home() {
   });
   const s = stats.data;
 
+  const inc = useQuery({ queryKey: ["me", "path", "INC"], queryFn: () => api<{ levels: PathLevel[] }>("/me/path?category=INC") });
   const levels = path.data?.levels ?? [];
+  const incLevels = inc.data?.levels ?? [];
   const validated = levels.filter((l) => l.validated).length;
 
   return (
@@ -84,8 +86,8 @@ export default function Home() {
                     <Text style={[styles.catTitle, !c.active && { color: colors.muted }]}>{c.label}</Text>
                     <Text style={styles.catSub} numberOfLines={3}>{c.sub}</Text>
                     {c.active ? (
-                      <Text style={styles.catProgress} testID="category-SUAP-progress">
-                        {validated}/{levels.length} niveaux validés
+                      <Text style={styles.catProgress} testID={`category-${c.code}-progress`}>
+                        {c.code === "SUAP" ? `${validated}/${levels.length} niveaux validés` : !incLevels.length ? "Guides de techniques opérationnelles" : `${incLevels.filter((l) => l.validated).length}/${incLevels.length} guide${incLevels.length > 1 ? "s" : ""} validé${incLevels.length > 1 ? "s" : ""} · d’autres à venir`}
                       </Text>
                     ) : (
                       <View style={styles.soonPill}><Icon name="lock" size={12} color={colors.muted} /><Text style={styles.soon}>Bientôt</Text></View>

@@ -25,7 +25,8 @@ const OFFSETS = [0, 0.55, 0.8, 0.55, 0, -0.55, -0.8, -0.55];
 
 /** Duolingo-like winding path inside one level: one dot per course in order, then the validation exam.
  *  A VSAV drives from dot to dot and stops on the current course. */
-export function LearningPath({ level, width, onCourse, onExam, onLocked, onCurrentY }: {
+export function LearningPath({ level, width, onCourse, onExam, onLocked, onCurrentY, vehicle = IMAGES.vsav }: {
+  vehicle?: number;
   level: PathLevel; width: number; onCourse: (courseId: string) => void; onExam: () => void; onLocked: () => void; onCurrentY?: (y: number) => void;
 }) {
   const styles = useStyles();
@@ -122,7 +123,7 @@ export function LearningPath({ level, width, onCourse, onExam, onLocked, onCurre
 
       {nodes.length ? (
         <Animated.View style={[styles.truck, truck]} pointerEvents="none" testID="path-truck">
-          <Image source={IMAGES.vsav} style={styles.truckImg} contentFit="contain" />
+          <Image source={vehicle} style={styles.truckImg} contentFit="contain" />
         </Animated.View>
       ) : null}
     </View>

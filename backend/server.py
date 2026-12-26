@@ -658,7 +658,14 @@ async def my_stats(user: dict = Depends(current_user)):
             "streak_days": streak, "per_specialty": per_spec}
 
 
-PATH_LEVELS = [("RTN-PSC", "PSC 1"), ("PSE1", "PSE 1"), ("PSE2", "PSE 2")]
+# INCENDIE guides (GTO): seed file name, source key, theme title, description, short label for the path
+GTO_GUIDES = [
+    ("gto_ete", "GTO-ETE", "Établissements et techniques d'extinction",
+     "Ressources en eau, établissements de tuyaux et techniques d'extinction des feux de structures (GTO 2018).", "ETE"),
+]
+
+PATH_LEVELS = {"SUAP": [("RTN-PSC", "PSC 1"), ("PSE1", "PSE 1"), ("PSE2", "PSE 2")],
+               "INC": [(g[1], g[4]) for g in GTO_GUIDES]}
 
 
 # ---- parcours (path): own storage (path_progress / path_levels), never fed by the free "Cours" QCMs
@@ -688,21 +695,21 @@ async def my_hearts(user: dict = Depends(current_user)):
     return await hearts_state(user)
 
 
-async def path_state(uid: str) -> list[dict]:
-    suap = await db.specialties.find_one({"code": "SUAP"})
-    if not suap:
+async def path_state(uid: str, category: str = "SUAP") -> list[dict]:
+    spec = await db.specialties.find_one({"code": category})
+    if not spec or category not in PATH_LEVELS:
         return []
-    themes = await db.themes.find({"specialty_id": str(suap["_id"]), "published": True}).to_list(100)
+    themes = await db.themes.find({"specialty_id": str(spec["_id"]), "published": True}).to_list(100)
 
     def find(key):
-        if key.startswith("RTN-"):
+        if not key.startswith("PSE"):
             return next((t for t in themes if t.get("source") == key), None)
         return next((t for t in themes if t.get("source") == "RTN-PSE" and t.get("title", "").replace(" ", "").startswith(key)), None)
 
     done = set(await db.path_progress.distinct("course_id", {"user_id": uid, "validated": True}))
     lv_docs = {d["theme_id"]: d for d in await db.path_levels.find({"user_id": uid}).to_list(20)}
     levels, unlocked = [], True
-    for key, short in PATH_LEVELS:
+    for key, short in PATH_LEVELS[category]:
         t = find(key)
         if not t:
             continue
@@ -733,16 +740,16 @@ async def path_state(uid: str) -> list[dict]:
 
 
 @api.get("/me/path")
-async def my_path(user: dict = Depends(current_user)):
+async def my_path(category: str = "SUAP", user: dict = Depends(current_user)):
     """SUAP path PSC 1 -> PSE 1 -> PSE 2. Each course is validated by a path QCM >= PASS_PERCENT, in order;
     the level is validated by its validation exam >= PASS_PERCENT; the next level unlocks only then."""
-    return {"levels": await path_state(str(user["_id"])), "pass_percent": PASS_PERCENT,
+    return {"levels": await path_state(str(user["_id"]), category.upper()), "pass_percent": PASS_PERCENT,
             "hearts": await hearts_state(user)}
 
 
 async def start_path_attempt(body: StartAttemptIn, user: dict) -> dict:
     uid = str(user["_id"])
-    levels = await path_state(uid)
+    levels = [lv for cat in PATH_LEVELS for lv in await path_state(uid, cat)]
     if body.mode == "path":
         level = next((lv for lv in levels for c in lv["chapters"] for x in c["courses"] if x["id"] == body.course_id), None)
         item = next((x for c in (level or {}).get("chapters", []) for x in c["courses"] if x["id"] == body.course_id), None)
@@ -940,10 +947,11 @@ SUAP_DESC = ("Secours d'urgence et d'assistance aux personnes : bilans, gestes d
 SOURCES = {
     "RTN-PSE": "Référentiel technique national de premiers secours en équipe, édition juillet 2026, DGSCGC",
     "RTN-PSC": "Référentiel technique national de premiers secours citoyen, édition juillet 2026, DGSCGC",
+    "GTO-ETE": "Guide de techniques opérationnelles « Établissements et techniques d'extinction », 29 août 2018, DGSCGC",
 }
 DEFAULT_SPECIALTIES = [
     ("SUAP", "SUAP", SUAP_DESC),
-    ("INCENDIE", "INC", "Lutte contre l'incendie : établissements, ventilation, sécurité en intervention."),
+    ("INCENDIE", "INC", "Lutte contre l'incendie : ressources en eau, établissements et techniques d'extinction."),
     ("SECOURS ROUTIER", "SR", "Désincarcération, balisage et prise en charge des victimes d'accidents de la route."),
     ("FEUX DE FORÊT", "FDF", "Feux d'espaces naturels : stratégie, tactique, sécurité des personnels."),
 ]
@@ -975,6 +983,7 @@ async def startup():
     await seed_pse_ai()
     await seed_pse_pages()
     await seed_psc()
+    await seed_gto()
     await seed_qcm_extra()
     await migrate_texts()
     await seed_videos()
@@ -998,6 +1007,7 @@ async def seed_videos() -> None:
 async def migrate_texts() -> None:
     """SUAP full name + a citable source on every imported course."""
     await db.specialties.update_one({"code": "SUAP"}, {"$set": {"description": SUAP_DESC}})
+    await db.specialties.update_one({"code": "INC"}, {"$set": {"description": DEFAULT_SPECIALTIES[1][2]}})
     for src, label in SOURCES.items():
         await db.courses.update_many({"source": src, "source_doc": {"$exists": False}}, {"$set": {"source_doc": label}})
 
@@ -1064,6 +1074,46 @@ async def seed_psc() -> None:
                 if qs:
                     await db.questions.insert_many(qs)
     logger.info("Seeded PSC theme")
+
+
+async def seed_gto() -> None:
+    """Import each INCENDIE GTO guide once as a theme: chapters -> subchapters -> courses with schema, QCM, pages."""
+    import json
+    inc = await db.specialties.find_one({"code": "INC"})
+    if not inc:
+        return
+    sid = str(inc["_id"])
+    for order, (name, source, title, desc, _short) in enumerate(GTO_GUIDES):
+        seeds = ROOT_DIR / "seeds"
+        if await db.themes.find_one({"source": source}) or not (seeds / f"{name}_ai.json").exists():
+            continue
+        data = json.loads((seeds / f"{name}.json").read_text(encoding="utf-8"))
+        ai = json.loads((seeds / f"{name}_ai.json").read_text(encoding="utf-8"))
+        base = {"published": True, "source": source, "specialty_id": sid, "created_at": now_iso()}
+        tid = str((await db.themes.insert_one({**base, "order": order, "title": title, "description": desc})).inserted_id)
+        for c_order, ch in enumerate(data["chapters"]):
+            cid = str((await db.chapters.insert_one({**base, "title": ch["title"], "description": "", "order": c_order,
+                                                     "theme_id": tid})).inserted_id)
+            # same layout as SUAP: a "Généralités" subchapter for the overview fiche, then the technical fiches
+            groups = [("Généralités", [f for f in ch["fiches"] if f["code"].endswith("-GEN")]),
+                      ("Fiches techniques", [f for f in ch["fiches"] if not f["code"].endswith("-GEN")])]
+            for s_order, (st, fiches) in enumerate([g for g in groups if g[1]]):
+                scid = str((await db.subchapters.insert_one({**base, "title": st, "description": "", "order": s_order,
+                                                             "chapter_id": cid})).inserted_id)
+                for i, f in enumerate(fiches):
+                    item = ai.get(f["code"])
+                    if not item:
+                        continue
+                    course_id = str((await db.courses.insert_one({
+                        **base, "title": f["title"], "order": i, "subchapter_id": scid, "code": f["code"],
+                        "description": f"GTO « {title} » · pages {f['pages'][0]} à {f['pages'][-1]}",
+                        "content": item["essentiel"], "schema": item.get("schema"), "pages": f["pages"],
+                        "pages_dir": source.lower(), "source_doc": SOURCES[source], "ai_v": PSE_AI_VERSION})).inserted_id)
+                    await db.questions.insert_many([
+                        {"prompt": q["prompt"], "options": q["options"], "explanation": q["explanation"], "order": k,
+                         "published": True, "course_id": course_id, "specialty_id": sid, "source": source,
+                         "created_at": now_iso()} for k, q in enumerate(item["questions"])])
+        logger.info("Seeded GTO theme %s", source)
 
 
 async def seed_pse_pages() -> None:
