@@ -105,7 +105,7 @@ export default function Home() {
             <>
               <Text style={styles.section}>S’entraîner</Text>
               <View style={styles.modes}>
-                <ModeCard icon="timer-outline" title="Examen blanc" text="30 questions · 30 min" onPress={() => router.push("/exam")} testID="mode-exam" />
+                <ModeCard icon="timer-outline" title="Examen blanc" text="SUAP ou INCENDIE · 30 min" onPress={() => router.push("/exam")} testID="mode-exam" />
                 <ModeCard icon="restore" title="Mes erreurs" text={s.to_review ? `${s.to_review} à revoir` : "Rien à revoir"} badge={s.to_review} onPress={() => router.push("/quiz/review")} disabled={!s.to_review} testID="mode-review" />
                 <ModeCard icon="sword-cross" title="Défi Binôme" text="Rejoindre / voir" onPress={() => router.push("/challenge")} testID="mode-challenge" />
               </View>

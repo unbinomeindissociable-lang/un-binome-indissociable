@@ -172,6 +172,7 @@ class StartAttemptIn(BaseModel):
     mode: Literal["course", "exam", "review", "challenge", "path", "path_exam"] = "course"
     course_id: Optional[str] = None
     theme_id: Optional[str] = None
+    specialty_id: Optional[str] = None  # exam over every theme of a specialty (e.g. all INCENDIE guides)
     challenge_code: Optional[str] = None
 
 
@@ -419,17 +420,26 @@ async def start_attempt(body: StartAttemptIn, user: dict = Depends(current_user)
     if body.mode in ("path", "path_exam"):
         return await start_path_attempt(body, user)
     if body.mode == "exam":
-        theme = await db.themes.find_one({"_id": oid(body.theme_id or ""), "published": True})
-        if not theme:
-            raise HTTPException(404, "Thème introuvable")
-        cids = await theme_course_ids(str(theme["_id"]))
+        if body.specialty_id:
+            spec = await db.specialties.find_one({"_id": oid(body.specialty_id), "published": True})
+            if not spec:
+                raise HTTPException(404, "Spécialité introuvable")
+            themes = await db.themes.find({"specialty_id": body.specialty_id, "published": True}).to_list(50)
+            cids = [c for t in themes for c in await theme_course_ids(str(t["_id"]))]
+            theme_id, title = None, f"Examen blanc · {spec.get('title', '')} complet"
+        else:
+            theme = await db.themes.find_one({"_id": oid(body.theme_id or ""), "published": True})
+            if not theme:
+                raise HTTPException(404, "Thème introuvable")
+            cids = await theme_course_ids(str(theme["_id"]))
+            theme_id, title = str(theme["_id"]), f"Examen blanc · {theme.get('title', '').split(' — ')[0]}"
+            spec = {"_id": theme.get("specialty_id")}
         qs = await db.questions.aggregate([{"$match": {"course_id": {"$in": cids}, "published": True}},
                                            {"$sample": {"size": EXAM_SIZE}}]).to_list(EXAM_SIZE)
         if len(qs) < 5:
             raise HTTPException(400, "Pas encore assez de questions pour un examen blanc")
-        title = f"Examen blanc · {theme.get('title', '').split(' — ')[0]}"
-        doc = new_attempt(user, qs, mode="exam", theme_id=str(theme["_id"]), course_title=title,
-                          specialty_id=theme.get("specialty_id"), time_limit=EXAM_SECONDS)
+        doc = new_attempt(user, qs, mode="exam", theme_id=theme_id, course_title=title,
+                          specialty_id=str(spec["_id"]) if spec.get("_id") else None, time_limit=EXAM_SECONDS)
     elif body.mode == "review":
         ids = await db.mistakes.aggregate([
             {"$match": {"user_id": uid, "resolved": {"$ne": True}}}, {"$sort": {"created_at": -1}},

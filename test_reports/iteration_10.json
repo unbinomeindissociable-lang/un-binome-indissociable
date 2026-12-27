@@ -1,0 +1,38 @@
+{
+  "summary": "Iteration 10: tested the INCENDIE mock exam and the guided manoeuvre mode. Backend: test_exam_specialty.py passed 8/8, and was stable over 3 runs. POST /api/attempts {mode:'exam', specialty_id:INC} returns 30 unique questions, time_limit 1800 and course_title 'Examen blanc · INCENDIE complet'. A Mongo join of question -> course -> subchapter -> chapter -> theme showed that the questions came from all 5 INC guides in each of 3 runs. Answer, finish and GET results work. INC theme exams and the 3 SUAP theme exams are unchanged. An invalid or unknown specialty_id returns 404, and a request without a token returns 401/403. Frontend at 390x844, all checks pass. The mode-exam card reads 'SUAP ou INCENDIE · 30 min'. The /exam screen shows the SUAP section (exam-start-1..3) and the INCENDIE section (exam-start-inc-all plus exam-start-inc-1..5), with no horizontal overflow. Tapping exam-start-inc-all opens /quiz/exam?spec=6b19992f13cdc9152fd3052f; the timer counts down 29:59 -> 29:57 and there are 30 questions. After answering all 30, the results screen shows 8/30 (27%), 30 detail items and the 'Examen blanc · INCENDIE complet' title. Course screens: schema-practice and schema-practice-0..1 are present on PSC Garrot; schema-practice and schema-practice-0..4 are present on GTO-SMS; all are 48px high. Manoeuvre screen: the prep view, the start button, the timer counting up (00:00 -> 00:02), the step view (pictogram, title, detail, 'Ensuite' hint), Prev (disabled on step 1) and Next all work. 'Terminer' leads to manoeuvre-done with the total time, 'Nouveau meilleur temps !' and the vigilance checklist (GTO-SMS i=2). The timer stops at the end. Restart and back work (back returns to /course/<id>). The best time is saved in storage and manoeuvre-best appears on the next visit. ?i=99 and ?i=abc show 'Manœuvre introuvable.' An unknown course id shows 'Élément introuvable' after react-query retries (~7s). The footer never overlaps content: content bottom 554/661 vs footer top 767. No JS page errors. No deprecated Expo packages detected.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "manoeuvre/[courseId] (i=main)", "issues": [
+        "All 293 legacy 'schema' objects (the i=main manoeuvres) have no 'icone' on their steps and no materiel/roles/vigilance. In manoeuvre mode every step of a main schema therefore shows the same generic check-circle pictogram, the prep screen is just one paragraph, and the done screen has no checklist. Example: PSC Garrot 'Poser un garrot improvisé'. Consider adding icons to the legacy steps or showing a step-number badge instead of the check icon.",
+        "In the 1:1.4 footer, the 'Étape suivante' label wraps onto 2 lines, and so does 'Retour au cours' on the done screen. Use a shorter label ('Suivante', 'Retour') or a smaller font."
+      ]},
+      {"screen": "exam", "issues": [
+        "The 'INCENDIE complet' card (cardFire = colors.error) sits right above the first GTO card (alt = brandSecondary, also red). The two adjacent red cards look almost the same, so the 'full exam' card does not stand out. Consider giving it a different colour or an icon/outline."
+      ]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_exam_specialty.py", "/app/test_reports/pytest/pytest_iter10.xml"],
+  "action_items": [
+    "(Optional) Main-schema manoeuvres: add step 'icone' values or use a numbered pictogram fallback, so manoeuvre mode is not one check icon repeated.",
+    "(Optional) Shorten the manoeuvre footer labels to avoid 2-line wrapping at 390px.",
+    "(Optional) Visually distinguish the exam-start-inc-all card from the adjacent red GTO card.",
+    "(Optional) Set retry:false for 404s on the manoeuvre course query so the 'introuvable' state shows immediately instead of after about 7s."
+  ],
+  "critical_code_review_comments": [
+    "manoeuvre/[courseId].tsx:129 shows 'Nouveau meilleur temps !' when total <= best, so a run that ties the stored best (equal ms) is also labelled as a new record. This is cosmetic.",
+    "manoeuvre: there is no type check for schema.type === 'arbre'. The course page hides the practice button for decision trees (55 legacy schemas), but a direct URL would still render a tree as a linear step flow.",
+    "server.py:428 calls theme_course_ids sequentially for each theme (3 queries per theme). This is fine for 5 guides; asyncio.gather would be an option if the number of specialties grows.",
+    "Exam sampling uses a plain $sample over every INC question and is not stratified per guide. In practice all 5 guides appeared, but a guide with few questions may be under-represented."
+  ],
+  "updated_files": ["/app/backend/tests/test_exam_specialty.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "TEST_ users only: test_<hex>@example.com from the pytest fixture, and test_man_a72eb5@example.com / Passw0rd! for the UI run. Exam attempts were created for these users only; no content was modified.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "INC specialty id 6b19992f13cdc9152fd3052f (5 themes). Question payloads do not include course_id, so join via Mongo to verify guide coverage. Option 'correct' is masked to False in attempt payloads. Manoeuvre test courses: PSC Garrot 6b19b2988745d9bfcc7cb2c5 (main + 2 extras); GTO-SMS 6b30455c4cf67f7f341e0bb1 (main + 5 extras; i=2 has 7 steps with materiel, roles and vigilance). The best time is stored under localStorage key man_best_<courseId>_<i>. The legal modal appears on every page.goto.",
+  "rca_of_issue": ""
+}

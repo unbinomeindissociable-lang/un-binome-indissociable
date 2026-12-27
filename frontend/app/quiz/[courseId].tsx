@@ -17,7 +17,7 @@ const CHEERS = ["Bonne réponse !", "Excellent !", "Parfait !", "Bien vu !", "Br
 type Feedback = { correct: boolean; correct_indices: number[]; explanation: string };
 
 export default function Quiz() {
-  const { courseId, theme, code, course } = useLocalSearchParams<{ courseId: string; theme?: string; code?: string; course?: string }>();
+  const { courseId, theme, code, course, spec } = useLocalSearchParams<{ courseId: string; theme?: string; code?: string; course?: string; spec?: string }>();
   const router = useRouter();
   const qc = useQueryClient();
   const insets = useSafeAreaInsets();
@@ -41,7 +41,7 @@ export default function Quiz() {
     const body =
       courseId === "path" ? { mode: "path", course_id: course }
       : courseId === "path_exam" ? { mode: "path_exam", theme_id: theme }
-      : courseId === "exam" ? { mode: "exam", theme_id: theme }
+      : courseId === "exam" ? (spec ? { mode: "exam", specialty_id: spec } : { mode: "exam", theme_id: theme })
       : courseId === "review" ? { mode: "review" }
       : courseId === "challenge" ? { mode: "challenge", challenge_code: code }
       : { mode: "course", course_id: courseId };
@@ -58,7 +58,7 @@ export default function Quiz() {
       })
       .catch(setLoadErr);
   };
-  useEffect(start, [courseId, theme, code, course]);
+  useEffect(start, [courseId, theme, code, course, spec]);
 
   const finishAttempt = async (attemptId: string) => {
     setBusy(true);

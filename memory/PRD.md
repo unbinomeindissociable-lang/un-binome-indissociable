@@ -78,3 +78,7 @@ Free training/revision app (French) for civil security actors (SPP, SPV, UIISC/R
 ## Update (2026-12-27) — one schema per manoeuvre
 - seeds/generate_schemas.py → seeds/schemas_extra.json ("<source>:<code>" → list); seed_schemas() sets courses.schemas at startup (existing `schema` kept, only uncovered manoeuvres added; courses without schema get theirs).
 - Schema = titre, materiel[], roles[], etapes[{titre,detail,icone (MDI whitelist)}], vigilance[]; SchemaView renders pictograms, Matériel chips, Qui fait quoi, Points de vigilance. 417 new schemas on 145 courses (SUAP + INCENDIE).
+
+## Update (2026-12-27 b) — guided manoeuvre mode + INCENDIE mock exam
+- /manoeuvre/[courseId]?i=main|<n>: prep (matériel, rôles, best time) → one step per screen (big pictogram, detail, next hint, progress bar, stopwatch) → finish (time, best time stored locally `man_best_<course>_<i>`, vigilance checklist, Recommencer). Entry: "Mode manœuvre guidée" button on every step schema.
+- Exam: POST /attempts {mode:"exam", specialty_id} = 30 questions from all themes of a specialty; exam screen has SUAP section + INCENDIE section (INCENDIE complet + one card per GTO). Quiz param ?spec=.

@@ -86,8 +86,8 @@ export default function CourseScreen() {
             <>
               {c.videos?.length ? <CourseVideos videos={c.videos} /> : null}
               {c.description ? <View style={styles.intro}><Text style={styles.introText}>{c.description}</Text></View> : null}
-              {c.schema?.etapes?.length ? <SchemaView schema={c.schema} source={c.schemas?.length ? null : c.source_doc} /> : null}
-              {c.schemas?.map((sc, i, all) => <SchemaView key={i} index={i} schema={sc} source={i === all.length - 1 ? c.source_doc : null} />)}
+              {c.schema?.etapes?.length ? <SchemaView schema={c.schema} source={c.schemas?.length ? null : c.source_doc} onPractice={() => router.push(`/manoeuvre/${id}?i=main`)} /> : null}
+              {c.schemas?.map((sc, i, all) => <SchemaView key={i} index={i} schema={sc} source={i === all.length - 1 ? c.source_doc : null} onPractice={() => router.push(`/manoeuvre/${id}?i=${i}`)} />)}
               {c.pages?.length ? <OfficialPages pages={c.pages} code={c.code} dir={c.pages_dir} source={c.source_doc} /> : null}
               {c.content ? <CourseBody text={c.content} /> : <StateView empty emptyText="Le contenu de ce cours n’a pas encore été rédigé." />}
               {c.source_doc ? <SourceNote text={c.source_doc} code={c.code} testID="course-source" /> : null}

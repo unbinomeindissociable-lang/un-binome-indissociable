@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { Schema } from "@/src/api";
@@ -7,7 +7,7 @@ import { Icon, IconName } from "@/src/components/ui";
 import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 /** Native step diagram: numbered nodes (with pictograms) linked by a vertical connector, plus equipment, roles and vigilance. */
-export function SchemaView({ schema, source, index }: { schema: Schema; source?: string | null; index?: number }) {
+export function SchemaView({ schema, source, index, onPractice }: { schema: Schema; source?: string | null; index?: number; onPractice?: () => void }) {
   const styles = useStyles();
   const { colors } = useTheme();
   const steps = schema.etapes ?? [];
@@ -44,6 +44,12 @@ export function SchemaView({ schema, source, index }: { schema: Schema; source?:
             {schema.vigilance.map((v, i) => <Text key={i} style={styles.warnText}>• {v}</Text>)}
           </View>
         ) : null}
+        {onPractice && schema.type !== "arbre" && steps.length >= 2 ? (
+          <Pressable onPress={onPractice} style={({ pressed }) => [styles.practice, pressed && { opacity: 0.8 }]} testID={index == null ? "schema-practice" : `schema-practice-${index}`}>
+            <Icon name="play-circle-outline" size={22} color={colors.onBrandSecondary} />
+            <Text style={styles.practiceText}>Mode manœuvre guidée</Text>
+          </Pressable>
+        ) : null}
         {source ? <SourceNote text={source} compact /> : null}
       </View>
     </View>
@@ -65,6 +71,8 @@ function Chips({ icon, label, items, list }: { icon: IconName; label: string; it
 
 const useStyles = makeStyles((colors) => ({
   kicker: { fontFamily: fonts.text, fontWeight: "800", fontSize: 11, color: colors.onBrandPrimary, opacity: 0.8, textTransform: "uppercase" },
+  practice: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm, minHeight: 48, borderRadius: radius.md, backgroundColor: colors.brandSecondary, marginBottom: spacing.md },
+  practiceText: { fontFamily: fonts.text, fontWeight: "800", fontSize: 15, color: colors.onBrandSecondary },
   stepHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   chipLabel: { fontFamily: fonts.text, fontWeight: "800", fontSize: 13, color: colors.brandPrimary },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },

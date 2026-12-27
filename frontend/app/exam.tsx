@@ -19,10 +19,16 @@ export default function ExamScreen() {
   const styles = useStyles();
   const specs = useQuery({ queryKey: ["content", "specialties"], queryFn: () => api<ContentItem[]>("/content/specialties") });
   const suap = specs.data?.find((s) => s.code === "SUAP");
+  const inc = specs.data?.find((s) => s.code === "INC");
   const themes = useQuery({
     queryKey: ["content", "themes", suap?.id],
     enabled: !!suap,
     queryFn: () => api<ContentItem[]>(`/content/themes?parent_id=${suap!.id}`),
+  });
+  const incThemes = useQuery({
+    queryKey: ["content", "themes", inc?.id],
+    enabled: !!inc,
+    queryFn: () => api<ContentItem[]>(`/content/themes?parent_id=${inc!.id}`),
   });
 
   const [locked, setLocked] = useState<string | null>(null);
@@ -30,16 +36,17 @@ export default function ExamScreen() {
   const [watching, setWatching] = useState(false);
 
   // 1 free exam per day; extra exams are unlocked by a rewarded video (only where ads exist).
-  const startExam = async (themeId: string) => {
+  // target = "theme=<id>" (one level / guide) or "spec=<id>" (every guide of a specialty)
+  const startExam = async (target: string) => {
     setAdMsg(null);
-    if (!adsReady()) return router.push(`/quiz/exam?theme=${themeId}`);
+    if (!adsReady()) return router.push(`/quiz/exam?${target}`);
     const today = new Date().toISOString().slice(0, 10);
     const used = await storage.getItem("exam_free_day", "");
     if (used !== today) {
       await storage.setItem("exam_free_day", today);
-      return router.push(`/quiz/exam?theme=${themeId}`);
+      return router.push(`/quiz/exam?${target}`);
     }
-    setLocked(themeId);
+    setLocked(target);
   };
 
   const watchAndStart = async () => {
@@ -51,18 +58,18 @@ export default function ExamScreen() {
     if (earned) {
       const id = locked;
       setLocked(null);
-      router.push(`/quiz/exam?theme=${id}`);
+      router.push(`/quiz/exam?${id}`);
     } else setAdMsg("Regardez la vidéo jusqu’au bout pour débloquer l’examen.");
   };
 
   return (
     <View style={styles.root} testID="exam-screen">
-      <ScreenHeader title="Examen blanc" subtitle="SUAP · PSE" onBack={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)"))} />
+      <ScreenHeader title="Examen blanc" subtitle="SUAP · INCENDIE" onBack={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)"))} />
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xl }}>
         <Container style={{ gap: spacing.lg }}>
           <View style={styles.rules}>
             {[
-              ["help-circle-outline", "Jusqu’à 30 questions tirées au hasard dans tout le niveau"],
+              ["help-circle-outline", "Jusqu’à 30 questions tirées au hasard dans tout le niveau ou le guide"],
               ["timer-outline", "30 minutes chrono, l’examen se termine automatiquement"],
               ["eye-off-outline", "Correction détaillée uniquement à la fin"],
             ].map(([icon, text]) => (
@@ -72,7 +79,7 @@ export default function ExamScreen() {
               </View>
             ))}
           </View>
-          <StateView loading={specs.isLoading || themes.isLoading} error={specs.error || themes.error} empty={!!themes.data && themes.data.length === 0} emptyText="Aucun niveau PSE disponible." />
+          <StateView loading={specs.isLoading || themes.isLoading} error={specs.error || themes.error || incThemes.error} empty={!!themes.data && themes.data.length === 0} emptyText="Aucun niveau disponible." />
           {locked ? (
             <Animated.View entering={FadeInDown.springify()} style={styles.unlock} testID="exam-unlock-card">
               <Icon name="play-circle-outline" size={32} color={colors.brandPrimary} />
@@ -82,25 +89,48 @@ export default function ExamScreen() {
               <Button label="Plus tard" variant="outline" onPress={() => setLocked(null)} testID="exam-unlock-cancel" />
             </Animated.View>
           ) : null}
+          <Text style={styles.section}>SUAP</Text>
           {(themes.data ?? []).map((t, i) => (
-            <Animated.View key={t.id} entering={FadeInDown.delay(i * 90).springify()}>
-              <Pressable testID={`exam-start-${i + 1}`} onPress={() => startExam(t.id)} style={({ pressed }) => [styles.card, i === 1 && styles.card2, pressed && { transform: [{ translateY: 3 }] }]}>
-                <View style={styles.badge}><Text style={styles.badgeText}>{(t.title ?? "").split(" — ")[0]}</Text></View>
-                <Text style={styles.title}>{(t.title ?? "").split(" — ")[1] ?? t.title}</Text>
-                <View style={styles.go}>
-                  <Text style={styles.goText}>Commencer l’examen</Text>
-                  <Icon name="arrow-right" size={20} color={colors.onBrandPrimary} />
-                </View>
-              </Pressable>
-            </Animated.View>
+            <ExamCard key={t.id} i={i} alt={i % 2 === 1} badge={(t.title ?? "").split(" — ")[0]} title={(t.title ?? "").split(" — ")[1] ?? t.title ?? ""}
+              onPress={() => startExam(`theme=${t.id}`)} testID={`exam-start-${i + 1}`} />
           ))}
+          {inc && (incThemes.data ?? []).length ? (
+            <>
+              <Text style={styles.section}>INCENDIE</Text>
+              <ExamCard i={0} fire badge="5 GTO" title="INCENDIE complet · questions tirées de tous les guides"
+                onPress={() => startExam(`spec=${inc.id}`)} testID="exam-start-inc-all" />
+              {(incThemes.data ?? []).map((t, i) => (
+                <ExamCard key={t.id} i={i + 1} alt={i % 2 === 0} badge="GTO" title={t.title ?? ""}
+                  onPress={() => startExam(`theme=${t.id}`)} testID={`exam-start-inc-${i + 1}`} />
+              ))}
+            </>
+          ) : null}
         </Container>
       </ScrollView>
     </View>
   );
 }
 
+function ExamCard({ i, badge, title, onPress, testID, alt, fire }: { i: number; badge: string; title: string; onPress: () => void; testID: string; alt?: boolean; fire?: boolean }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  return (
+    <Animated.View entering={FadeInDown.delay(i * 90).springify()}>
+      <Pressable testID={testID} onPress={onPress} style={({ pressed }) => [styles.card, alt && styles.card2, fire && styles.cardFire, pressed && { transform: [{ translateY: 3 }] }]}>
+        <View style={styles.badge}><Text style={styles.badgeText}>{badge}</Text></View>
+        <Text style={styles.title}>{title}</Text>
+        <View style={styles.go}>
+          <Text style={styles.goText}>Commencer l’examen</Text>
+          <Icon name="arrow-right" size={20} color={colors.onBrandPrimary} />
+        </View>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
 const useStyles = makeStyles((colors) => ({
+  section: { fontFamily: fonts.display, fontWeight: "700", fontSize: 18, color: colors.onSurface, marginTop: spacing.sm },
+  cardFire: { backgroundColor: colors.brandPrimaryDeep, borderBottomColor: colors.error },
   root: { flex: 1, backgroundColor: colors.surface },
   unlock: { padding: spacing.lg, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.brandPrimary, backgroundColor: colors.brandTertiary, gap: spacing.md, alignItems: "stretch" },
   unlockText: { fontFamily: fonts.text, fontWeight: "700", fontSize: 15, lineHeight: 22, color: colors.onBrandTertiary },
