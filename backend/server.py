@@ -364,8 +364,8 @@ async def get_content(kind: Kind, item_id: str, user: Optional[dict] = Depends(o
     if kind == "courses" and doc.get("link_of"):
         target = await db.courses.find_one({"_id": oid(doc["link_of"])})
         if target:
-            item = {**content_out(kind, target, with_answers=is_admin), "id": str(doc["_id"]),
-                    "subchapter_id": doc.get("subchapter_id"), "link_of": str(target["_id"])}
+            item = {**content_out(kind, target, with_answers=is_admin), "id": str(doc["_id"]), "title": doc.get("title") or target.get("title"),
+                    "linked_title": target.get("title"), "subchapter_id": doc.get("subchapter_id"), "link_of": str(target["_id"])}
         else:
             item = content_out(kind, doc, with_answers=is_admin)
     else:
@@ -677,6 +677,11 @@ async def written_counts() -> dict:
     rows = await db.courses.aggregate([{"$match": {"published": True}}, {"$project": {
         "specialty_id": 1, "link_of": 1, "len": {"$strLenCP": {"$ifNull": ["$content", ""]}}}}]).to_list(10000)
     ok = {str(r["_id"]) for r in rows if r["len"] > 300}
+    spec_of = {str(r["_id"]): r["specialty_id"] for r in rows}
+    rows = [r for r in rows if not (r.get("link_of") and spec_of.get(r["link_of"]) == r["specialty_id"])]
+    WRITTEN_CACHE["_total"] = {}
+    for r in rows:
+        WRITTEN_CACHE["_total"][r["specialty_id"]] = WRITTEN_CACHE["_total"].get(r["specialty_id"], 0) + 1
     for r in rows:
         w = (r["link_of"] in ok) if r.get("link_of") else str(r["_id"]) in ok
         WRITTEN_CACHE[r["specialty_id"]] = WRITTEN_CACHE.get(r["specialty_id"], 0) + int(w)
@@ -697,7 +702,7 @@ async def my_stats(user: dict = Depends(current_user)):
         ids = [str(c["_id"]) for c in await db.courses.find({"specialty_id": sid, "published": True}, {"_id": 1}).to_list(5000)]
         sa = [a for a in attempts if a.get("specialty_id") == sid]
         per_spec.append({"id": sid, "title": s.get("title"), "code": s.get("code"),
-                         "total_courses": len(ids), "completed_courses": len(done_courses & set(ids)),
+                         "total_courses": (await written_counts())["_total"].get(sid, len(ids)), "completed_courses": len(done_courses & set(ids)),
                          "written_courses": (await written_counts()).get(sid, 0),
                          "attempts": len(sa),
                          "accuracy": round(100 * sum(a["score"] for a in sa) / max(1, sum(a["total"] for a in sa)))})

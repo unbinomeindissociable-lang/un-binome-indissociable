@@ -130,7 +130,7 @@ export default function CourseScreen() {
               ) : null}
               {c.link_of ? (
                 <View style={styles.linked} testID="course-linked"><Icon name="link-variant" size={18} color={colors.brandSecondary} />
-                  <Text style={styles.linkedText}>Cours partagé avec une autre catégorie : le valider une fois le valide partout.</Text></View>
+                  <Text style={styles.linkedText}>{`Cours partagé${c.linked_title ? ` : contenu du cours « ${c.linked_title} »` : ""}. Le valider une fois le valide partout où il apparaît.`}</Text></View>
               ) : null}
               {c.level ? <Text style={styles.levelTag}>Niveau · {c.level}</Text> : null}
               {c.description ? <View style={styles.intro}><Text style={styles.introText}>{c.description}</Text></View> : null}

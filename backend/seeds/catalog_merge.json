@@ -964,5 +964,295 @@
     "reason": "Sécurité et réglementation du tronçonnage : EPI et procédures spécifiques à la scie à chaîne, complément aux EPI généraux"
    }
   ]
+ },
+ "FDF": {
+  "merges": [
+   {
+    "keep": "GDO-FDF:FDF-MAT-ENGI",
+    "absorb": [
+     "CAT-FDF-NIV:FDF1-ROLE-VEH"
+    ],
+    "reason": "GDO-FDF:FDF-MAT-ENGI décrit déjà les engins de lutte FDF. CAT-FDF-NIV:FDF1-ROLE-VEH traite des véhicules de lutte contre les feux de forêts : même contenu exact. — renvoi : le parcours FDF reste complet et renvoie au cours GTO déjà rédigé.",
+    "visible": true
+   },
+   {
+    "keep": "GDO-FDF:FDF-SEC-SIND",
+    "absorb": [
+     "CAT-FDF-NIV:FDF1-ROLE-SECIND"
+    ],
+    "reason": "GDO-FDF:FDF-SEC-SIND couvre déjà la sécurité individuelle en feux de forêts. CAT-FDF-NIV:FDF1-ROLE-SECIND traite exactement du même sujet. — renvoi : le parcours FDF reste complet et renvoie au cours GTO déjà rédigé.",
+    "visible": true
+   },
+   {
+    "keep": "GDO-FDF:FDF-MAT-MLUT",
+    "absorb": [
+     "CAT-FDF-NIV:FDF1-ROLE-MATFOR"
+    ],
+    "reason": "GDO-FDF:FDF-MAT-MLUT décrit les matériels de lutte FDF, incluant le forestage. CAT-FDF-NIV:FDF1-ROLE-MATFOR couvre le matériel de forestage : même thème exact. — renvoi : le parcours FDF reste complet et renvoie au cours GTO déjà rédigé.",
+    "visible": true
+   },
+   {
+    "keep": "GDO-FDF:FDF-ETA-ECCF",
+    "absorb": [
+     "CAT-FDF-NIV:FDF2-ETAB-MANCCF"
+    ],
+    "reason": "GDO-FDF:FDF-ETA-ECCF traite déjà des établissements du CCFM. CAT-FDF-NIV:FDF2-ETAB-MANCCF couvre les manœuvres du CCF isolé : inclus dans le périmètre existant. — renvoi : le parcours FDF reste complet et renvoie au cours GTO déjà rédigé.",
+    "visible": true
+   }
+  ],
+  "kept_apart": [
+   {
+    "courses": [
+     "CAT-FDF-NIV:BASE-CADRE-EMPLOIS",
+     "GDO-FDF:FDF-ANN-ABRE"
+    ],
+    "reason": "CAT-FDF-NIV:BASE-CADRE-EMPLOIS détaille spécifiquement les 5 emplois FDF (équipier à chef de site) : compétences hiérarchisées par niveau, non couvertes dans le guide existant qui reste généraliste."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF1-ROLE-ORG",
+     "GDO-FDF:FDF-MAT-UORG"
+    ],
+    "reason": "GDO-FDF:FDF-MAT-UORG couvre les unités organiques (matériel). CAT-FDF-NIV:FDF1-ROLE-ORG traite de l'organisation fonctionnelle et des acteurs : dimension organisationnelle, pas uniquement matérielle."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF1-ROLE-SECCOL",
+     "GDO-FDF:FDF-SEC-SIND"
+    ],
+    "reason": "Niveaux distincts : sécurité individuelle (GDO existant) vs sécurité collective FDF1 (nouveau) : compétences et responsabilités différentes."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF1-ROLE-TRANS",
+     "CAT-FDF-NIV:FDF2-TACT-TRANS2"
+    ],
+    "reason": "Niveaux FDF1 vs FDF2 : transmissions basiques (FDF1) vs transmissions tactiques chef d'agrès (FDF2) : compétences et responsabilités différentes."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF1-TECH-MILIEU",
+     "GDO-FDF:FDF-SPEC-AGRI"
+    ],
+    "reason": "CAT-FDF-NIV:FDF1-TECH-MILIEU est généraliste (milieu forestier FDF1). GDO-FDF:FDF-SPEC-AGRI couvre les feux en espaces agricoles : environnements différents."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF1-TECH-TYPES",
+     "GDO-FDF:FDF-MAN-MOFF1"
+    ],
+    "reason": "CAT-FDF-NIV:FDF1-TECH-TYPES enseigne la typologie des feux. GDO-FDF:FDF-MAN-MOFF1 couvre les manœuvres offensives : connaissance vs action tactique."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF1-TECH-PROC",
+     "GDO-FDF:FDF-MAN-MALM"
+    ],
+    "reason": "CAT-FDF-NIV:FDF1-TECH-PROC décrit les procédés d'extinction (théorie FDF1). GDO-FDF:FDF-MAN-MALM couvre les manœuvres d'alimentation : aspects opérationnels distincts."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF1-TECH-MAN",
+     "GDO-FDF:FDF-MAN-MOFF1"
+    ],
+    "reason": "CAT-FDF-NIV:FDF1-TECH-MAN introduit les manœuvres FDF niveau équipier. GDO-FDF:FDF-MAN-MOFF1 détaille les manœuvres offensives générales : niveaux de compétence différents."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF1-TECH-HELI",
+     "CAT-FDF-AER:OBS-BASE-TOPO"
+    ],
+    "reason": "FDF1 enseigne la sécurité au sol lors de l'emploi d'hélicoptère. AER1 forme à l'observation aérienne et topographie aérienne : emplois et compétences totalement différents."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF2-ETAB-PRISE",
+     "CAT-FDF-NIV:FDF3-CMDGRP-MOY"
+    ],
+    "reason": "FDF2 : prise en compte du personnel et CCF par un chef d'agrès. FDF3 : moyens du groupe par un chef de groupe. Niveaux hiérarchiques et responsabilités distincts."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF2-ETAB-SEC",
+     "CAT-FDF-NIV:FDF3-CMDGRP-SECCOL3"
+    ],
+    "reason": "FDF2 : règles de sécurité pour un chef d'agrès. FDF3 : sécurité collective pour un chef de groupe. Niveaux de commandement et portée différents."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF2-ETAB-TOPO",
+     "CAT-FDF-NIV:FDF3-CMDGRP-TOPO3"
+    ],
+    "reason": "Topographie FDF2 (chef d'agrès) vs FDF3 (chef de groupe) : complexité et échelle de commandement différentes."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF2-ETAB-ZI",
+     "CAT-FDF-NIV:FDF3-CMDOP-ZI3"
+    ],
+    "reason": "Zone d'intervention FDF2 (chef d'agrès) vs FDF3 (chef de colonne) : niveaux de responsabilité tactique différents."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF2-GRPE-MANGRP",
+     "CAT-FDF-NIV:FDF3-CMDGRP-MANGRP3"
+    ],
+    "reason": "FDF2 : manœuvres de l'agrès au sein du groupe. FDF3 : manœuvres du groupe entier. Échelles de commandement distinctes."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF3-CMDOP-MOYAER",
+     "CAT-FDF-NIV:FDF3-CMDOP-EMPTAC"
+    ],
+    "reason": "CAT-FDF-NIV:FDF3-CMDOP-MOYAER présente les moyens aériens (connaissance). CAT-FDF-NIV:FDF3-CMDOP-EMPTAC enseigne leur emploi tactique : théorie vs pratique opérationnelle."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF3-CMDOP-EMPTAC",
+     "CAT-FDF-NIV:FDF4-CMDOPFDF-EMPTACAER"
+    ],
+    "reason": "FDF3 : emploi tactique des moyens aériens niveau chef de colonne. FDF4 : emploi tactique niveau chef de site. Responsabilités et échelles différentes."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF3-PC-FONCPC",
+     "CAT-FDF-NIV:FDF4-PCSITE-PCSITE4"
+    ],
+    "reason": "FDF3 : fonctions du PC FDF niveau colonne. FDF4 : PC de site niveau chef de site. Niveaux de commandement distincts."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF4-CMDOPFDF-DOCT",
+     "GDO-FDF:FDF-ANN-ABRE"
+    ],
+    "reason": "FDF4 approfondit la doctrine pour chefs de site. Le guide existant donne des abréviations/références générales : niveaux de profondeur différents."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF4-CMDOPFDF-CINE",
+     "CAT-FDF-NIV:FDF1-TECH-TYPES"
+    ],
+    "reason": "FDF4 : cinématique du feu (analyse avancée chef de site). FDF1 : types de feux (connaissance de base). Niveaux de compétence très différents."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF4-CMDOPFDF-TOPOAER",
+     "CAT-FDF-AER:OBS-BASE-TOPO"
+    ],
+    "reason": "FDF4 : topographie aérienne pour chef de site (sol). AER1 : topographie aérienne pour observateur aérien (embarqué). Emplois distincts."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF4-CMDSECT-PASSCONS",
+     "CAT-FDF-NIV:FDF4-CMDSECT-PASSAPP"
+    ],
+    "reason": "PASSCONS enseigne le principe du passage de consignes. PASSAPP est l'application pratique : théorie vs mise en situation."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF5-MISSCS-PRISECOMP",
+     "CAT-FDF-NIV:FDF3-CMDGRP-MISS"
+    ],
+    "reason": "FDF5 : prise en compte mission par chef de site (niveau stratégique). FDF3 : prise en compte mission par chef de groupe. Niveaux hiérarchiques distincts."
+   },
+   {
+    "courses": [
+     "CAT-FDF-NIV:FDF5-CMDOPSITE-PCSITE5",
+     "CAT-FDF-NIV:FDF4-PCSITE-PCSITE4"
+    ],
+    "reason": "PC de site FDF5 (chef de site confirmé) vs FDF4 (chef de site initial) : niveaux de maîtrise différents."
+   },
+   {
+    "courses": [
+     "CAT-FDF-AER:OBS-BASE-PREP",
+     "CAT-FDF-AER:OBS-BASE-COND"
+    ],
+    "reason": "PREP couvre la préparation de mission d'observation. COND couvre la conduite en vol : phases opérationnelles distinctes."
+   },
+   {
+    "courses": [
+     "CAT-FDF-AER:OBS-GUID-GUIDSOL",
+     "CAT-FDF-AER:HBE-TECH-MANV"
+    ],
+    "reason": "AER1 : guidage généraliste (observateur). AER2 : manœuvre de guidage HBE spécifique (cadre HBE). Spécialisations différentes."
+   },
+   {
+    "courses": [
+     "CAT-FDF-AER:HBE-TECH-CARAC",
+     "CAT-FDF-AER:HBE-EMPL-TACT"
+    ],
+    "reason": "CARAC enseigne les caractéristiques techniques des HBE. TACT couvre leur emploi tactique : connaissance matériel vs emploi opérationnel."
+   },
+   {
+    "courses": [
+     "CAT-FDF-AER:CAER-MULT-CAERHEL",
+     "CAT-FDF-AER:CAER-MULT-CAERAV"
+    ],
+    "reason": "Cadre aéro sur hélicoptère vs cadre aéro sur avion : vecteurs et techniques différents."
+   },
+   {
+    "courses": [
+     "CAT-FDF-AER:INV-REG-COMPEQ",
+     "CAT-FDF-AER:INV-MISS-ACT"
+    ],
+    "reason": "COMPEQ : comportement membre d'équipage (règles générales AER4). ACT : activités de l'investigateur aérien (rôle spécifique). Portée différente."
+   },
+   {
+    "courses": [
+     "CAT-FDF-DIH:ROLE-ORG-ORG_FONC",
+     "CAT-FDF-NIV:FDF1-ROLE-ORG"
+    ],
+    "reason": "Organisation fonctionnelle DIH (terrain accidenté, hélicoptère) vs organisation FDF1 générale : contextes et doctrines spécifiques."
+   },
+   {
+    "courses": [
+     "CAT-FDF-DIH:ROLE-ORG-CADRE_REF",
+     "CAT-FDF-NIV:BASE-CADRE-INTRO"
+    ],
+    "reason": "CADRE_REF DIH couvre le cadre doctrinal spécifique DIH. BASE-CADRE-INTRO couvre la doctrine FDF générale : périmètres différents (spécialisé vs généraliste)."
+   },
+   {
+    "courses": [
+     "CAT-FDF-DIH:ROLE-SEC-SEC_IND_COL",
+     "CAT-FDF-NIV:FDF1-ROLE-SECIND"
+    ],
+    "reason": "Sécurité DIH (terrain accidenté, héliporté) vs sécurité FDF1 classique : environnements et risques spécifiques différents."
+   },
+   {
+    "courses": [
+     "CAT-FDF-DIH:ROLE-SEC-SEC_HELI",
+     "CAT-FDF-NIV:FDF1-TECH-HELI"
+    ],
+    "reason": "DIH : sécurité hélicoptère dans le cadre héliporté opérationnel. FDF1 : sécurité lors de l'emploi d'un hélicoptère (généraliste sol). Niveaux d'exposition différents."
+   },
+   {
+    "courses": [
+     "CAT-FDF-DIH:TECH-MAN-MAN_TERR",
+     "GDO-FDF:FDF-MAN-TACC"
+    ],
+    "reason": "DIH : manœuvres terrain accidenté héliporté. GDO-FDF : règles d'évolution terrain accidenté générales. Contextes opérationnels différents."
+   },
+   {
+    "courses": [
+     "CAT-FDF-RDV:CONTEXTE-INTRO-MILIEU",
+     "CAT-FDF-NIV:FDF1-TECH-MILIEU"
+    ],
+    "reason": "RDV : milieu forestier dans le contexte des points de rencontre (secours). FDF1 : milieu forestier pour la lutte incendie. Finalités différentes."
+   },
+   {
+    "courses": [
+     "CAT-FDF-RDV:PRSF-CONCEPT-DEF",
+     "CAT-FDF-RDV:PRSF-CONCEPT-SIGNAL"
+    ],
+    "reason": "DEF définit le concept PRSF. SIGNAL couvre la signalétique : théorie vs application sur le terrain."
+   },
+   {
+    "courses": [
+     "CAT-FDF-RDV:PRSF-OUTILS-FICHE",
+     "CAT-FDF-RDV:PRSF-OUTILS-APPLI"
+    ],
+    "reason": "FICHE : outil papier chantier forestier. APPLI : outil numérique mobile. Supports différents, usages complémentaires."
+   }
+  ]
  }
 }

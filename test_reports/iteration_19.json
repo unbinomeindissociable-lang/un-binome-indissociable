@@ -1,0 +1,40 @@
+{
+  "summary": "Targeted tests of lot 6 (Feux de forêt in SPE) plus a quick non-regression check. Backend: 12/12 pass in tests/test_lot6_fdf.py. SPE path for a new user: SR(26, unlocked), VE(12, locked), then the 'Feux de forêt' group: FDF (GDO-FDF, 23, unlocked), 'FDF 1-5' (a single level of 65 courses, CAT-FDF-NIV), AER(21), DIH(10), RDV(7). The FDF levels stay locked until the previous one is validated, and a path attempt on a locked FDF 1-5 course returns 403. Written CAT-FDF courses: 96 have status ok, all 4 sections, empty description, source_doc with no 'Source :' prefix, references with url and type, and at least 20 published questions each (2737 in the DB, the report says 2739). The course quiz draws 10. The 7 renvois are published with keep_visible, return the GDO-FDF content and questions with link_of, and have 0 own questions. Validating the target GDO-FDF course through the path marks the renvoi done in FDF 1-5. All 8 a_verifier courses show '(à vérifier)' after each figure. GDO-FDF still has 23 published courses. Both exports return 200. Non-regression: SUAP starts with GQS, INC starts with ETE, JSP has 3 levels. UI at 320x640 (shot_exam): the SPE path shows both group headers and all 7 cards, with no ellipsis or horizontal overflow, and the locked toast works. The long-title course header wraps. Its markdown tables scroll horizontally inside their own container. The quiz shows 1/10 and the options wrap. The renvoi shows the 'Cours partagé' banner. Issues: Home shows 166/804, not about 159. One renvoi is mapped to an unrelated subject and 2 more are doubtful. The renvoi banner wording is wrong for same-category links.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/me/stats (written_counts)", "issue": "SPE written = 166/804, not the expected ~159. written_counts() counts the 7 CAT-FDF renvois as written because their GDO-FDF targets are written. But the targets are in the same category (SPE), so the same subject is counted twice. 159 = 63 + 96 own. Decide whether same-category renvois should count."},
+      {"endpoint": "seed catalog_merge.json (FDF renvois)", "issue": "BASE-CADRE-INTRO 'Introduction : champ d'application et doctrine française' points to GDO-FDF FDF-ANN-ABRE 'Abréviations et références bibliographiques', which is an unrelated subject. These are doubtful too: FDF2-ETAB-MGO 'Marche générale des opérations' -> 'Les manœuvres défensives', and FDF2-TACT-ATT 'Choix du type d'attaque' -> 'Le contre-feu'."},
+      {"endpoint": "GET /api/me/path vs GET /api/content/courses/{id}", "issue": "A renvoi item in the path uses the renvoi's own title (e.g. 'Introduction : champ d'application…'). Opening it shows the target's title ('Abréviations et références bibliographiques'), so the user sees a different title from the one they tapped."},
+      {"endpoint": "rapport_lot_fdf.md", "issue": "The report says 2739 questions, but the DB has 2737 published CAT-FDF questions. The seed's duplicate-prompt dedup dropped 2. This is cosmetic."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Course renvoi banner", "issue": "The text reads 'Cours partagé avec une autre catégorie : le valider une fois le valide partout.' The FDF renvois point to GDO-FDF in the SAME category (SPE), so 'autre catégorie' is inaccurate. The sentence is also awkward: suggest 'Cours partagé : le valider une fois suffit, il est validé partout.'", "testID": "course-linked", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Course screen 320px", "issues": ["The breadcrumb in the header (uppercase, 4-6 lines for FDF courses) takes about 80px above the title. It wraps correctly but is heavy at 320px."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_lot6_fdf.py", "/app/test_reports/pytest/pytest_iter19.xml"],
+  "action_items": [
+    "Fix the BASE-CADRE-INTRO renvoi mapping (it points to the abbreviations annex FDF-ANN-ABRE). Re-check the FDF2-ETAB-MGO -> FDF-MAN-MDEF and FDF2-TACT-ATT -> FDF-TACT-CFEU renvois.",
+    "Decide on the SPE written counter: 166 includes 7 same-category renvois. If 159 is wanted, exclude renvois whose target has the same specialty_id in written_counts().",
+    "Path item title for renvois: show the target's title, or keep the renvoi's title on the course screen, so the titles are consistent.",
+    "Reword the course-linked banner for same-category renvois."
+  ],
+  "critical_code_review_comments": [
+    "The a_verifier field stores normalised figures ('10000 litres', '1.852 km/h') while the content shows '10 000 litres' and '1,852 km/h'. Every marker is present in the content, but a literal search on a_verifier values fails.",
+    "path/[category].tsx locked(): uses levels[i-1].short. This is correct today because the first level of each group is always unlocked, but it would name the wrong level if a group's first level were ever locked."
+  ],
+  "updated_files": ["/app/backend/tests/test_lot6_fdf.py"],
+  "success_rate": {"backend": "100% (12/12)", "frontend": "100% of tested flows (minor wording and mapping issues)"},
+  "seed_data_creation": "TEST users test_*@example.com (pseudo TEST_lot6) created and deleted at teardown, along with their attempts, path_progress and path_levels. No seed data changed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && pytest -n 0 tests/test_lot6_fdf.py. The FDF NIV theme is ONE path level with short 'FDF 1-5' (testID level-card-FDF1-5), not 5 levels. SPE order: SR, VE | FDF, FDF 1-5, AER, DIH, RDV. Long-title course: 6b351893a94d60a3f75ed7c5. Renvoi: 6b351893a94d60a3f75ed7a8. a_verifier course: 6b351893a94d60a3f75ed7d4. The legal modal appears after each goto (legal-accept-button).",
+  "rca_of_issue": "Counter 166 vs 159: written_counts() treats a link as written when its target is written, with no check on category. The 7 FDF renvois are in SPE and target GDO-FDF, which is also in SPE."
+}
