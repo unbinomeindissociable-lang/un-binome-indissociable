@@ -178,7 +178,7 @@ class TestIter13Fixes:
 
     def test_tree_linked_completed(self):
         t2 = register()
-        jsp = requests.get(f"{API}/me/path", params={"category": "JSP"}, headers=h(t2)).json()["levels"][0]
+        jsp = requests.get(f"{API}/me/path", params={"category": "JSP"}, headers=h(t2)).json()["levels"][-1]  # iter15: JSEC (PSC links) is now the last JSP level
         lid = flat(jsp)[0]["id"]
         att = requests.post(f"{API}/attempts", json={"mode": "course", "course_id": lid}, headers=h(t2)).json()
         pass_attempt(t2, att)

@@ -57,7 +57,9 @@ def source_text(co):
 
 
 MERGE_SYS = """Tu repères les cours qui traitent EXACTEMENT du même sujet d'apprentissage dans une catégorie d'une application de
-révision sapeurs-pompiers (nouveaux cours planifiés + cours existants). Ne regroupe PAS des cours de niveaux ou d'emplois
+révision sapeurs-pompiers (nouveaux cours planifiés + cours existants de TOUTES les catégories). Si un nouveau cours traite
+exactement d'un sujet déjà couvert par un cours existant (même d'une autre catégorie, ex. PSC), garde le cours existant
+("keep") : le nouveau deviendra un renvoi vers lui. Ne regroupe PAS des cours de niveaux ou d'emplois
 différents dont les compétences diffèrent. Réponds UNIQUEMENT en JSON valide :
 {"merges": [{"keep": "<clé du cours gardé (un cours existant si l'un d'eux existe déjà)>", "absorb": ["<clés absorbées>"], "reason": "..."}],
  "kept_apart": [{"courses": ["<clé>", "<clé>"], "reason": "même thème mais niveaux / compétences différents"}]}"""
@@ -76,6 +78,7 @@ Réponds UNIQUEMENT en JSON valide :
  "schemas": [{{"titre": "nom de la manœuvre ou procédure", "materiel": [], "roles": [], "etapes": [{{"titre": "max 6 mots", "detail": "1 phrase", "icone": "pictogramme"}}], "vigilance": []}}],
  "questions": [{{"prompt": "...", "options": [{{"text": "...", "correct": true}}, {{"text": "...", "correct": false}}], "explanation": "correction expliquée, d'après le document"}}],
  "contradictions": ["document A vs document B : ... (liste vide si aucune)"]}}
+Les chiffres sensibles (seuils, distances, températures, durées, pressions, âges, effectifs) sont repris tels qu'écrits dans les extraits.
 Contraintes : "schemas" = 0 à 3 (seulement pour de vraies procédures / manœuvres), icône choisie dans : {' '.join(ICONS)} ;
 "questions" = AU MOINS 20 questions distinctes, sans doublon, 3 ou 4 options, 1 ou 2 bonnes réponses, uniquement sur le contenu du cours ;
 les mauvaises réponses sont plausibles et de MÊME longueur que la bonne (la bonne réponse ne doit jamais se repérer à sa longueur)."""
@@ -88,8 +91,7 @@ async def llm(sys_msg, msg, sid):
 
 async def merge(cat):
     items = list(courses_of(cat))
-    existing = (ROOT.parent.parent / "tmp").exists()  # placeholder to keep the signature simple
-    ex = [line for line in Path("/tmp/inv/existing.txt").read_text(encoding="utf-8").split("\n") if f"|{cat}|" in line]
+    ex = [line for line in Path("/tmp/inv/existing.txt").read_text(encoding="utf-8").split("\n") if line.strip()]
     msg = ("NOUVEAUX COURS (clé | thème | titre | niveau | documents) :\n"
            + "\n".join(f"{k} | {t[3]} | {co['title']} | {co.get('level', '')} | {','.join(co.get('docs', []))}" for k, t, ch, sc, co in items)
            + "\n\nCOURS EXISTANTS (clé | catégorie | thème | titre) :\n" + "\n".join(sorted(set(ex))))
@@ -98,7 +100,6 @@ async def merge(cat):
     allm[cat] = res
     MERGE.write_text(json.dumps(allm, ensure_ascii=False, indent=1), encoding="utf-8")
     print("merges", len(res["merges"]), "absorbed", sum(len(m["absorb"]) for m in res["merges"]), "kept apart", len(res.get("kept_apart", [])))
-    del existing
 
 
 async def write(cat):
@@ -132,4 +133,29 @@ async def write(cat):
     print("DONE", sum(1 for k in items if k in done), "/", len(items) - len(absorbed))
 
 
-asyncio.run(merge(sys.argv[2]) if sys.argv[1] == "merge" else write(sys.argv[2]))
+UNIT = r"(?:°\s?C|km/h|km|mm|cm|m²|m³|m|bars?|%|minutes?|min|secondes?|s|heures?|h|ans|kg|litres?|L|kV|V|ppm|personnes|JSP)"
+NUM = re.compile(rf"(\d+(?:[.,]\d+)?)\s?{UNIT}\b")
+
+
+def verify(cat):
+    """Sensitive figures (number + unit) of each written course must be found in its source extracts; the others are listed."""
+    done = json.loads(OUT.read_text(encoding="utf-8"))
+    plan = {k: co for k, t, ch, sc, co in courses_of(cat)}
+    for k, r in done.items():
+        if not k.startswith(f"CAT-{cat}-"):
+            continue
+        src = re.sub(r"\s+", " ", source_text({**plan.get(k, {}), "docs": r["docs"]})).replace(",", ".")
+        text = " ".join([r.get("connaissances", ""), r.get("procedure", ""), r.get("fiche_technique", ""), *r.get("vigilance", []), *r.get("a_retenir", [])])
+        miss = sorted({m.group(0) for m in NUM.finditer(text) if m.group(1).replace(",", ".") not in src})
+        r["chiffres_non_verifies"] = miss
+        scanned = [d for d in r["docs"] if DOCS[d]["status"] == "scan"]
+        r["chiffres_scan"] = sorted({m.group(0) for m in NUM.finditer(text)}) if scanned else []
+    OUT.write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
+    ks = [k for k in done if k.startswith(f"CAT-{cat}-")]
+    print("verified", len(ks), "with unverified figures", sum(1 for k in ks if done[k]["chiffres_non_verifies"]))
+
+
+if sys.argv[1] == "verify":
+    verify(sys.argv[2])
+else:
+    asyncio.run(merge(sys.argv[2]) if sys.argv[1] == "merge" else write(sys.argv[2]))

@@ -19,7 +19,7 @@ export default function ExamScreen() {
   const styles = useStyles();
   const specs = useQuery({ queryKey: ["content", "specialties"], queryFn: () => api<ContentItem[]>("/content/specialties") });
   const suap = specs.data?.find((s) => s.code === "SUAP");
-  const others = (specs.data ?? []).filter((s) => ["INC", "SR", "FDF"].includes(s.code ?? ""));
+  const others = (specs.data ?? []).filter((s) => s.code && s.code !== "SUAP");
   const themes = useQuery({
     queryKey: ["content", "themes", suap?.id],
     enabled: !!suap,
@@ -65,7 +65,7 @@ export default function ExamScreen() {
 
   return (
     <View style={styles.root} testID="exam-screen">
-      <ScreenHeader title="Examen blanc" subtitle="SUAP · INCENDIE · SR · FDF" onBack={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)"))} />
+      <ScreenHeader title="Examen blanc" subtitle="Toutes les catégories" onBack={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)"))} />
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xl }}>
         <Container style={{ gap: spacing.lg }}>
           <View style={styles.rules}>

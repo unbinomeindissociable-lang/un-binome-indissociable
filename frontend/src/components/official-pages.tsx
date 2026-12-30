@@ -42,7 +42,7 @@ export function OfficialPages({ pages, code, dir, source, title, testID = "offic
         <View style={[styles.viewer, { paddingTop: insets.top }]} testID="official-pages-viewer">
           <View style={styles.vHead}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.vTitle}>Fiche {code}</Text>
+              <Text style={styles.vTitle}>{title ?? `Fiche ${code ?? ""}`}</Text>
               {source ? <Text style={styles.vSource} numberOfLines={2}>Source : {source}</Text> : null}
             </View>
             <Pressable testID="official-pages-close" onPress={() => setOpen(null)} style={styles.close} hitSlop={8}>

@@ -1,0 +1,32 @@
+{
+  "summary": "Iteration 15: retest of the 4 post-iter-14 fixes plus lot 3 JSP/JMP, backend + UI at 390x844. Backend: new tests/test_lot3_jsp.py 20/20 PASS; test_lot2_inc.py 19/19 PASS after a drift fix (JSP level 0 is now a real JSP course, the link test now uses the last JSP level). A1 PASS: every ai_written CAT-INC/CAT-JSP course has an empty description, no GDO/PIO box in the UI. A2 PASS: source_doc = 'DGSCGC, <title>', UI shows a single 'Source :'. A3 PASS: INC single-answer questions with correct option strictly longest = 11.2% (1635 q); JSP/ANIM = 7.7% (881 q). A4 PASS: backend restarted twice, reference/extra_pages snapshot of 76 courses (02PR03, 9 GDO-STR PIO, RTN-PSE logigrammes) identical md5, 02PR03 has exactly 1 Logigramme ref, no duplicate docs, question/course counts unchanged (11718/1610). Minor fixes PASS: 'Logigramme officiel' block testID logigramme-pages (+ official-pages for RTN p.26-28), images load (naturalWidth 900/827); INC level testIDs level-card-ELEC / level-card-BATI without accents, locked toast OK. Lot 3 PASS: /me/path?category=JSP = JSP(20), ANIM(14), PSC/JSEC(25 links, no copied content/QCM), locked in order; 34 courses status ok, 4 sections, refs with url+type, description empty, >=20 published q each (902 total); path QCM draws 10; 70% does not validate, 80% validates; validating the SUAP PSC course marks the JSEC link done in JSP path. Themes questions_count JSP 543, ANIM 359, PSC 554 and exam API on JSP theme returns 30 q. Exports rapport_lot_jsp.md / rapport_lot_inc.md 200. UI JSP: level cards JSP/ANIM/PSC, ANIM locked toast, course screen sections, course-source, course-ref-0 (326x116, opens new tab), course-partner (48px), 'Passer au QCM' -> 'QUESTION 1/10'; after passing, card shows 1/20 and node 0 check. FAIL: exam screen does NOT list JSP themes (exam.tsx filters only INC/SR/FDF). Regression OK: SUAP [25,117,80,15], INC 12 levels, hearts, SUAP level cards. Deprecated packages detected: none checked new in this iteration.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Exam screen", "issue": "JSP/JMP themes are not shown on the exam screen: exam.tsx:22 filters others to ['INC','SR','FDF'] only, so no exam-start-jsp-* cards although JSP themes have 543/359/554 questions and POST /api/attempts mode exam on a JSP theme works (30 q).", "testID": "exam-start-jsp-*", "priority": "HIGH"},
+      {"component": "OfficialPages viewer (logigramme)", "issue": "Opening the logigramme thumbnail shows viewer title 'Fiche ' with empty code (vTitle uses `Fiche {code}` and the logigramme block passes no code). Use the title prop ('Logigramme officiel') in the viewer header. Reference: src/components/official-pages.tsx:45", "testID": "official-pages-viewer", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Course (PSC 02PR03)", "issues": ["Logigramme source line reads 'Source : Complément : Logigrammes PSC (DGSCGC)' (double label); consider 'Source : DGSCGC, Logigrammes PSC'."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_lot3_jsp.py", "/app/backend/tests/test_lot2_inc.py", "/app/test_reports/pytest/pytest_iter15.xml"],
+  "action_items": [
+    "Add 'JSP' to the exam screen category list (app/exam.tsx:22) so JSP/ANIM/PSC themes appear (exam-start-jsp-N).",
+    "OfficialPages viewer header: show the block title instead of 'Fiche {code}' when no code (logigramme).",
+    "Optional: rephrase logigramme source note to avoid 'Source : Complément :'."
+  ],
+  "critical_code_review_comments": [
+    "seed_catalog_content skips courses already ai_written, so future changes to description/source_doc logic will not reach already-written courses without a migration (current DB values are correct).",
+    "exam.tsx hardcodes category codes; derive from the specialties that have themes with questions to avoid this drift each lot."
+  ],
+  "updated_files": ["/app/backend/tests/test_lot3_jsp.py (new)", "/app/backend/tests/test_lot2_inc.py (test_tree_linked_completed now uses last JSP level)"],
+  "success_rate": {"backend": "100% (39/39)", "frontend": "~90% (exam screen JSP missing)"},
+  "seed_data_creation": "TEST_ users registered via /api/auth/register (pseudo TEST_lot3 / TEST_ui15, e.g. test_ui15_b0e638@example.com / Passw0rd!) with some path progress; no seed data modified.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: pytest -n 0 tests/test_lot3_jsp.py tests/test_lot2_inc.py. Path validation needs mode 'path' attempts (mode 'course' does not record path_progress). JSP path levels: JSP (theme 6b351893a94d60a3f75ed73f), ANIM, PSC (JSEC links). JSP first course 6b351893a94d60a3f75ed742. Use tests/pass_latest_path_attempt.py <email> <pwd> to finish a UI-started path quiz. Accept legal-accept-button on every goto.",
+  "rca_of_issue": "Exam JSP missing: app/exam.tsx line 22 `others = specs.filter(s => ['INC','SR','FDF'].includes(s.code))` – JSP never added when lot 3 was published."
+}

@@ -40,6 +40,19 @@ L += ["", "## Gardés séparés (niveaux ou compétences différents)",
       "## Contradictions relevées entre documents"]
 contra = [(k, c) for k in written for c in ai[k].get("contradictions", []) if c]
 L += [f"- {titles[k]} : {c}" for k, c in contra] or ["- Aucune contradiction relevée."]
+renv = [m for m in merges.get("merges", []) if m["keep"] not in titles]
+link_themes = [t for t in THEMES if t[0] == cat and len(t) > 6 and t[6]]
+L += ["", "## Cours reliés par renvoi (sans recopie de texte ni de QCM)",
+      *[f"- Thème « {t[3]} » : renvoi vers les cours {', '.join(t[6])} déjà présents dans l'application" for t in link_themes],
+      *[f"- {', '.join(titles.get(a, a) for a in m['absorb'])} → cours existant {m['keep']}" for m in renv]]
+if not link_themes and not renv:
+    L.append("- Aucun.")
+miss = [(k, ai[k].get("chiffres_non_verifies", [])) for k in written if ai[k].get("chiffres_non_verifies")]
+L += ["", "## Chiffres sensibles non retrouvés à l'identique dans les extraits (à vérifier)",
+      *[f"- {titles[k]} : {', '.join(v)}" for k, v in miss]] if miss else ["", "## Chiffres sensibles", "- Tous retrouvés à l'identique dans les documents."]
+scan = [(k, ai[k].get("chiffres_scan", [])) for k in written if ai[k].get("chiffres_scan")]
+L += ["", "## Chiffres issus de documents scannés (lecture automatique)",
+      *([f"- {titles[k]} : {', '.join(v)}" for k, v in scan] or ["- Aucun document scanné dans ce lot."])]
 L += ["", "## Reste à faire"] + ([f"- {theme_of[k]} › {titles[k]} (aucun extrait lisible)" for k in todo] or ["- Rien pour ce lot."])
 out = "\n".join(L)
 (ROOT.parent / "static" / "exports" / f"rapport_lot_{cat.lower()}.md").write_text(out, encoding="utf-8")

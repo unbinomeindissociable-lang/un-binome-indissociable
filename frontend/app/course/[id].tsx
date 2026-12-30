@@ -139,7 +139,7 @@ export default function CourseScreen() {
               {c.pages?.length ? <OfficialPages pages={c.pages} code={c.code} dir={c.pages_dir} source={c.source_doc} /> : null}
               {c.extra_pages?.length ? (
                 <OfficialPages pages={[...new Set(c.extra_pages.map((p) => p.page))]} dir={c.extra_pages[0].dir} title="Logigramme officiel" testID="logigramme-pages"
-                  source={`Complément : ${c.extra_pages[0].title} (DGSCGC)`} />
+                  source={`DGSCGC, ${c.extra_pages[0].title}`} />
               ) : null}
               {c.content ? <CourseBody text={c.content} /> : c.status === "a_completer" ? null : <StateView empty emptyText="Le contenu de ce cours n’a pas encore été rédigé." />}
               {c.source_doc ? <SourceNote text={c.source_doc} code={c.code} testID="course-source" /> : null}

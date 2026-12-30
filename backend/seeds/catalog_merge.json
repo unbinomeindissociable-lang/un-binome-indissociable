@@ -464,5 +464,49 @@
     "reason": "Le GNL général et le GNL spécifique aux navires sont deux contextes distincts même s'ils concernent le même produit"
    }
   ]
+ },
+ "JSP": {
+  "merges": [],
+  "kept_apart": [
+   {
+    "courses": [
+     "CAT-JSP-JSP:CADRE-ORG-GEN",
+     "CAT-JSP-JSP:CADRE-ORG-PEDAG",
+     "CAT-JSP-JSP:CADRE-ORG-ENC",
+     "CAT-JSP-JSP:CADRE-ORG-TENUE",
+     "CAT-JSP-JSP:CADRE-ORG-APS",
+     "CAT-JSP-JSP:CADRE-EVAL-PRINC",
+     "CAT-JSP-JSP:CADRE-EVAL-SUIVI",
+     "CAT-JSP-JSP:CADRE-EVAL-BREVET",
+     "CAT-JSP-JSP:CADRE-EVAL-RECON",
+     "CAT-JSP-JSP:JSP1-CONT-PROG",
+     "CAT-JSP-JSP:JSP1-CONT-EVAL1",
+     "CAT-JSP-JSP:JSP2-CONT-PROG",
+     "CAT-JSP-JSP:JSP2-CONT-EVAL2",
+     "CAT-JSP-JSP:JSP3-CONT-PROG",
+     "CAT-JSP-JSP:JSP3-CONT-EVAL3",
+     "CAT-JSP-JSP:JSP4-CONT-PROG",
+     "CAT-JSP-JSP:JSP4-CONT-EVAL4",
+     "CAT-JSP-JSP:ANNEXES-DOC-MEDIC",
+     "CAT-JSP-JSP:ANNEXES-DOC-ATTEST",
+     "CAT-JSP-JSP:ANNEXES-DOC-SYNOP",
+     "CAT-JSP-ANIM:CADRE-INTRO-CONT",
+     "CAT-JSP-ANIM:CADRE-INTRO-DOCREFS",
+     "CAT-JSP-ANIM:CADRE-ACCES-COND",
+     "CAT-JSP-ANIM:CADRE-ACCES-ORGA",
+     "CAT-JSP-ANIM:COMP-TRANS-CTRANS",
+     "CAT-JSP-ANIM:COMP-BLOCS-CADREACT",
+     "CAT-JSP-ANIM:COMP-BLOCS-FICHEBLOC",
+     "CAT-JSP-ANIM:EVAL-PRINCIPES-PROCESS",
+     "CAT-JSP-ANIM:EVAL-PRINCIPES-MESURE",
+     "CAT-JSP-ANIM:EVAL-PRINCIPES-TRACE",
+     "CAT-JSP-ANIM:EVAL-TYPES-TYPO",
+     "CAT-JSP-ANIM:EVAL-TYPES-POND",
+     "CAT-JSP-ANIM:EVAL-CERTIF-COMMISS",
+     "CAT-JSP-ANIM:EVAL-CERTIF-DOCSOFF"
+    ],
+    "reason": "Nouveaux cours spécifiques à la formation JSP/JMP et aux animateurs JSP/JMP. Aucun cours existant ne traite de ces sujets : l'application couvre actuellement FDF, SR, SSUAP, INC (STR, ETE, MV, SMS, SOP, VEN), PSC et PSE, mais pas la formation des jeunes sapeurs-pompiers ni celle de leurs encadrants."
+   }
+  ]
  }
 }
