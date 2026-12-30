@@ -1135,10 +1135,7 @@
 | d098 | Référentiel technique | Références techniques nationales SSA | lisible | SPE | Sauvetage aquatique | Sauvetage d'une personne immergée | à rédiger |
 | d098 | Référentiel technique | Références techniques nationales SSA | lisible | SPE | Sauvetage aquatique | Unités de valeur de formation SAV | à rédiger |
 | d099 | GDO | GDO Secours et soins d'urgence aux personnes (SSUAP) | scanné (lecture automatique) |  |  | aucun cours rattaché |  |
-| d100 | Arrêté | Arrêté du 24 août 2007 brevet d'infirmier d'encadrement SPP (SSSM, partiel) | lisible | PREPA | Cadre de la formation | VAE pour les professionnels de santé SSSM | rédigé |
-| d100 | Arrêté | Arrêté du 24 août 2007 brevet d'infirmier d'encadrement SPP (SSSM, partiel) | lisible | PREPA | Cadre de la formation | Conditions d'accès à la formation infirmier d'encadrement | rédigé |
-| d100 | Arrêté | Arrêté du 24 août 2007 brevet d'infirmier d'encadrement SPP (SSSM, partiel) | lisible | PREPA | Cadre de la formation | Organisation et contenu de la formation infirmier d'encadrement | rédigé |
-| d100 | Arrêté | Arrêté du 24 août 2007 brevet d'infirmier d'encadrement SPP (SSSM, partiel) | lisible | PREPA | Cadre de la formation | Délivrance du brevet d'infirmier d'encadrement | rédigé |
+| d100 | Arrêté | Arrêté du 24 août 2007 brevet d'infirmier d'encadrement SPP (SSSM, partiel) | lisible |  |  | aucun cours rattaché |  |
 | d101 | GDO | GDO Préparation et soutien de l'intervenant en opération | scanné (lecture automatique) | DOC | Préparation et soutien de l'intervenant | Préparation et soutien de l'intervenant : définitions et enjeux | à rédiger |
 | d101 | GDO | GDO Préparation et soutien de l'intervenant en opération | scanné (lecture automatique) | DOC | Préparation et soutien de l'intervenant | Le SIS, acteur de la santé sécurité et qualité de vie en service | à rédiger |
 | d101 | GDO | GDO Préparation et soutien de l'intervenant en opération | scanné (lecture automatique) | DOC | Préparation et soutien de l'intervenant | Le sapeur-pompier et la santé : état de santé, forme et psychisme | à rédiger |
@@ -1461,17 +1458,9 @@
 | d132 | Vadémécum | Vadémécum - Le croquis opérationnel à l'usage des services d'incendie et de secours | scanné (lecture automatique) | DOC | Architecture du corpus doctrinal | Interventions à caractère particulier | à rédiger |
 | d133 | Corpus doctrinal | Architecture du corpus doctrinal | lisible | DOC | Architecture du corpus doctrinal | Types de documents : GDO, GTO, PIO | à rédiger |
 | d133 | Corpus doctrinal | Architecture du corpus doctrinal | lisible | DOC | Architecture du corpus doctrinal | Architecture et cartographie du corpus doctrinal | à rédiger |
-| d134 | Calendrier | Calendrier des commissions nationales SSSM 2024 | scanné (lecture automatique) | PREPA | Cadre de la formation | VAE pour les professionnels de santé SSSM | rédigé |
-| d134 | Calendrier | Calendrier des commissions nationales SSSM 2024 | scanné (lecture automatique) | PREPA | Cadre de la formation | Calendrier et modalités de dépôt des dossiers VAE SSSM | rédigé |
-| d135 | Note technique | Note Sécurité des sapeurs-pompiers lors des séances de formation relatives aux phénomènes thermiques | lisible | PREPA | Cadre de la formation | Sécurité lors des formations aux phénomènes thermiques | rédigé |
-| d135 | Note technique | Note Sécurité des sapeurs-pompiers lors des séances de formation relatives aux phénomènes thermiques | lisible | PREPA | Cadre de la formation | Encadrement des exercices avec feux réels | rédigé |
-| d135 | Note technique | Note Sécurité des sapeurs-pompiers lors des séances de formation relatives aux phénomènes thermiques | lisible | PREPA | Cadre de la formation | Préparation et protection des stagiaires | rédigé |
-| d135 | Note technique | Note Sécurité des sapeurs-pompiers lors des séances de formation relatives aux phénomènes thermiques | lisible | PREPA | Cadre de la formation | Gestion des combustibles et mise à feu | rédigé |
-| d136 | Circulaire | Circulaire Exercices avec feux réels | scanné (lecture automatique) | PREPA | Cadre de la formation | Cadre réglementaire des exercices avec feux réels | rédigé |
-| d136 | Circulaire | Circulaire Exercices avec feux réels | scanné (lecture automatique) | PREPA | Cadre de la formation | Sécurisation du site et de l'environnement | rédigé |
-| d136 | Circulaire | Circulaire Exercices avec feux réels | scanné (lecture automatique) | PREPA | Cadre de la formation | Encadrement des exercices avec feux réels | rédigé |
-| d136 | Circulaire | Circulaire Exercices avec feux réels | scanné (lecture automatique) | PREPA | Cadre de la formation | Préparation et protection des stagiaires | rédigé |
-| d136 | Circulaire | Circulaire Exercices avec feux réels | scanné (lecture automatique) | PREPA | Cadre de la formation | Gestion des combustibles et mise à feu | rédigé |
-| d137 | Texte Légifrance | Décret n° 2021-1569 du 3 décembre 2021 (formation et brevet national JSP/JMP) | lisible | PREPA | Cadre de la formation | Textes réglementaires 2021 | rédigé |
-| d138 | Texte Légifrance | Arrêté du 3 décembre 2021 (formation et brevet national JSP/JMP) | lisible | PREPA | Cadre de la formation | Textes réglementaires 2021 | rédigé |
-| d139 | Texte Légifrance | Arrêté du 20 octobre 2025 (formation des animateurs JSP/JMP) | lisible | PREPA | Cadre de la formation | Textes réglementaires 2022 | rédigé |
+| d134 | Calendrier | Calendrier des commissions nationales SSSM 2024 | scanné (lecture automatique) |  |  | aucun cours rattaché |  |
+| d135 | Note technique | Note Sécurité des sapeurs-pompiers lors des séances de formation relatives aux phénomènes thermiques | lisible |  |  | aucun cours rattaché |  |
+| d136 | Circulaire | Circulaire Exercices avec feux réels | scanné (lecture automatique) |  |  | aucun cours rattaché |  |
+| d137 | Texte Légifrance | Décret n° 2021-1569 du 3 décembre 2021 (formation et brevet national JSP/JMP) | lisible |  |  | aucun cours rattaché |  |
+| d138 | Texte Légifrance | Arrêté du 3 décembre 2021 (formation et brevet national JSP/JMP) | lisible |  |  | aucun cours rattaché |  |
+| d139 | Texte Légifrance | Arrêté du 20 octobre 2025 (formation des animateurs JSP/JMP) | lisible |  |  | aucun cours rattaché |  |

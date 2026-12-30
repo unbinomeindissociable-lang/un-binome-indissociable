@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { Redirect, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -15,12 +15,11 @@ const SUBTITLES: Record<string, string> = {
   SR: "Secours routier · guide de doctrine opérationnelle (GDO 2025)",
   FDF: "Feux de forêts et d’espaces naturels · GTO, GNR et niveaux FDF / AER / DIH",
   JSP: "Jeunes sapeurs-pompiers et jeunes marins-pompiers",
-  PREPA: "Préparer les concours et examens professionnels",
   SPE: "Formations spécialisées · un niveau par spécialité",
   EMP: "Emplois opérationnels et d’encadrement",
   DOC: "Doctrine et références du corpus DGSCGC",
 };
-const TITLES: Record<string, string> = { INC: "INCENDIE", SR: "SECOURS ROUTIER", FDF: "FEUX DE FORÊT", JSP: "JSP / JMP", PREPA: "PRÉPA CONCOURS PRO", SPE: "SPÉCIALITÉS", EMP: "EMPLOIS ET ENCADREMENT", DOC: "DOCTRINE ET RÉFÉRENCES" };
+const TITLES: Record<string, string> = { INC: "INCENDIE", SR: "SECOURS ROUTIER", FDF: "FEUX DE FORÊT", JSP: "JSP / JMP", SPE: "SPÉCIALITÉS", EMP: "EMPLOIS ET ENCADREMENT", DOC: "DOCTRINE ET RÉFÉRENCES" };
 
 /** Level 2: the chapters (PSC 1, PSE 1, PSE 2) of a category, each locked until the previous one is validated. */
 export default function CategoryLevels() {
@@ -39,6 +38,7 @@ export default function CategoryLevels() {
     timer.current = setTimeout(() => setToast(null), 3500);
   };
 
+  if (!SUBTITLES[category ?? ""]) return <Redirect href="/(tabs)" />; // removed or unknown category
   return (
     <View style={styles.root} testID="category-levels-screen">
       <Stack.Screen options={{ headerShown: true, title: TITLES[String(category)] ?? String(category) }} />

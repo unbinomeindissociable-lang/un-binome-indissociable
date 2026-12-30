@@ -509,39 +509,6 @@
    }
   ]
  },
- "PREPA": {
-  "merges": [],
-  "kept_apart": [
-   {
-    "courses": [
-     "CAT-PREPA-CADRE:SECU-PRINC-CADRE",
-     "CAT-PREPA-CADRE:SECU-PRINC-PHENOTHERM",
-     "CAT-PREPA-CADRE:SECU-ORGA-SITE",
-     "CAT-PREPA-CADRE:SECU-ORGA-ENCADRE",
-     "CAT-PREPA-CADRE:SECU-ORGA-STAGIAIRES",
-     "CAT-PREPA-CADRE:SECU-ORGA-COMBUSTIBLE"
-    ],
-    "reason": "Chacun traite d'un aspect distinct de la sécurité lors des formations avec feux réels (cadre réglementaire, phénomènes thermiques, site, encadrement, stagiaires, combustibles)"
-   },
-   {
-    "courses": [
-     "CAT-PREPA-CADRE:VAE-PROC-VAESSSM",
-     "CAT-PREPA-CADRE:VAE-PROC-CALENDRIER",
-     "CAT-PREPA-CADRE:VAE-BREVET-ACCES",
-     "CAT-PREPA-CADRE:VAE-BREVET-FORMATION",
-     "CAT-PREPA-CADRE:VAE-BREVET-DELIVRANCE"
-    ],
-    "reason": "Chacun couvre une étape ou un aspect différent du processus VAE SSSM et de la formation infirmier d'encadrement (procédure, calendrier, accès, formation, délivrance)"
-   },
-   {
-    "courses": [
-     "CAT-PREPA-CADRE:TEXTES-REGL-TEXTES2021",
-     "CAT-PREPA-CADRE:TEXTES-REGL-TEXTES2022"
-    ],
-    "reason": "Textes réglementaires de deux années différentes (2021 et 2022), contenus distincts par définition"
-   }
-  ]
- },
  "SUAP": {
   "merges": [
    {
