@@ -162,6 +162,7 @@ class ContentOut(BaseDocument):
     level: Optional[str] = None
     questions_count: Optional[int] = None
     references: Optional[List[dict]] = None
+    extra_pages: Optional[List[dict]] = None  # complementary official pages (e.g. logigrammes) shown with the course
     link_of: Optional[str] = None  # course reused from another category (same content, same progress)
     videos: Optional[List[dict]] = None
     schemas: Optional[List[dict]] = None
@@ -1062,6 +1063,8 @@ async def startup():
     await seed_psc()
     await seed_gto()
     await seed_catalog()
+    await seed_catalog_content()
+    await seed_refs_extra()
     await seed_qcm_extra()
     await migrate_texts()
     await seed_videos()
@@ -1264,6 +1267,90 @@ async def seed_catalog() -> None:
                                                  "status": "a_completer", "references": refs, "note": co.get("note") or "",
                                                  "content": "", "description": " · ".join(r["type"] for r in refs) or "Document à fournir"})
         logger.info("Seeded catalogue theme %s", source)
+
+
+async def seed_refs_extra() -> None:
+    """Complementary references on EXISTING courses (logigrammes PSC/PSE, PIO on incendies de structures): added, never replacing."""
+    import json
+    path = ROOT_DIR / "seeds" / "refs_extra.json"
+    if not path.exists():
+        return
+    for key, e in json.loads(path.read_text(encoding="utf-8")).items():
+        source, code = key.split(":", 1)
+        for c in await db.courses.find({"source": source, "code": code}, {"references": 1}).to_list(10):
+            refs = [r for r in c.get("references") or [] if r["doc"] not in {x["doc"] for x in e["references"]}]
+            await db.courses.update_one({"_id": c["_id"]}, {"$set": {"references": refs + e["references"], "extra_pages": e["extra_pages"]}})
+
+
+def catalog_markdown(r: dict) -> str:
+    """10-part model: objectives, knowledge, procedures, technical sheet, vigilance, key points (references,
+    partnership and QCM are rendered by the course screen)."""
+    out = ["# Objectifs d'apprentissage", *[f"- {x}" for x in r.get("objectifs", [])],
+           "# Apports de connaissances", r.get("connaissances", "").strip()]
+    if r.get("procedure", "").strip():
+        out += ["# Procédures et conduites à tenir", r["procedure"].strip()]
+    if r.get("fiche_technique", "").strip():
+        out += ["# Fiche technique : gestes et matériels", r["fiche_technique"].strip()]
+    out += ["# Erreurs fréquentes et points de vigilance", *[f"- {x}" for x in r.get("vigilance", [])],
+            "# À retenir", *[f"- {x}" for x in r.get("a_retenir", [])]]
+    return "\n".join(out)
+
+
+async def seed_catalog_content() -> None:
+    """Content lots: merge duplicate subjects (absorbed course -> link to the kept one, references united) and write
+    the kept courses (seeds/catalog_ai.json): content, schemas, >= 20 QCM; status leaves "a_completer"."""
+    import json
+    seeds = ROOT_DIR / "seeds"
+    merges = json.loads((seeds / "catalog_merge.json").read_text(encoding="utf-8")) if (seeds / "catalog_merge.json").exists() else {}
+    try:  # the generator may be writing the file right now: retried at the next start
+        ai = json.loads((seeds / "catalog_ai.json").read_text(encoding="utf-8")) if (seeds / "catalog_ai.json").exists() else {}
+    except ValueError:
+        ai = {}
+
+    async def find(key):
+        source, code = key.split(":", 1)
+        return await db.courses.find_one({"source": source, "code": code, "link_of": {"$exists": False}}) or \
+            await db.courses.find_one({"source": source, "code": code})
+    for cat in merges.values():
+        for m in cat.get("merges", []):
+            keep = await find(m["keep"])
+            if not keep or keep.get("link_of"):
+                continue
+            for a in m["absorb"]:
+                ab = await find(a)
+                if not ab or ab.get("link_of") or ab["_id"] == keep["_id"]:
+                    continue
+                refs = keep.get("references") or []
+                refs += [r for r in ab.get("references") or [] if r["doc"] not in {x["doc"] for x in refs}]
+                await db.courses.update_one({"_id": keep["_id"]}, {"$set": {"references": refs}})
+                keep["references"] = refs
+                await db.courses.update_one({"_id": ab["_id"]}, {"$set": {"link_of": str(keep["_id"]), "merged_into": m["keep"]}})
+    # one subject = one course: an absorbed course disappears from its own category (its references now live on the
+    # kept course) and only stays as a cross-category link when the kept course belongs to another category
+    for ab in await db.courses.find({"merged_into": {"$exists": True}, "published": True}).to_list(5000):
+        keep = await db.courses.find_one({"_id": oid(ab["link_of"])})
+        if keep and keep.get("specialty_id") == ab.get("specialty_id"):
+            await db.courses.update_one({"_id": ab["_id"]}, {"$set": {"published": False}})
+    for key, r in ai.items():
+        c = await find(key)
+        if not c or c.get("ai_written"):
+            continue
+        await db.courses.update_one({"_id": c["_id"]}, {"$set": {
+            "content": catalog_markdown(r), "schemas": [{**x, "type": "etapes"} for x in r.get("schemas", []) if len(x.get("etapes", [])) >= 2],
+            "status": "ok", "contradictions": r.get("contradictions", []), "ai_written": True,
+            "description": "", "source_doc": " ; ".join(f"DGSCGC, {x['title']}" for x in (c.get("references") or [])) or None}})
+        seen, qs = set(), []
+        for q in r.get("questions", []):
+            k = q["prompt"].strip().lower()
+            if k in seen or not any(o.get("correct") for o in q.get("options", [])):
+                continue
+            seen.add(k)
+            qs.append({"prompt": q["prompt"], "options": q["options"], "explanation": q.get("explanation", ""), "order": len(qs),
+                       "published": True, "course_id": str(c["_id"]), "specialty_id": c.get("specialty_id"),
+                       "source": c.get("source"), "created_at": now_iso()})
+        if qs:
+            await db.questions.insert_many(qs)
+        logger.info("Catalogue course written %s", key)
 
 
 async def seed_pse_pages() -> None:

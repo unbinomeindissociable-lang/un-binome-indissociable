@@ -11,7 +11,7 @@ const RATIO = 900 / 1273; // A4 page rendered at 900px wide
 export const pageUrl = (p: number, dir = "rtn") => `${process.env.EXPO_PUBLIC_BACKEND_URL}/api/static/${dir}/p-${String(p).padStart(3, "0")}.jpg`;
 
 /** Thumbnails of the official fiche pages (tables, illustrations); tap opens a zoomable reader. */
-export function OfficialPages({ pages, code, dir, source }: { pages: number[]; code?: string | null; dir?: string | null; source?: string | null }) {
+export function OfficialPages({ pages, code, dir, source, title, testID = "official-pages" }: { pages: number[]; code?: string | null; dir?: string | null; source?: string | null; title?: string; testID?: string }) {
   const styles = useStyles();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -20,11 +20,11 @@ export function OfficialPages({ pages, code, dir, source }: { pages: number[]; c
   const pageW = Math.min(width, 900);
 
   return (
-    <View style={styles.card} testID="official-pages">
+    <View style={styles.card} testID={testID}>
       <View style={styles.head}>
         <Icon name="file-document-outline" size={22} color={colors.brandPrimary} />
         <View style={{ flex: 1 }}>
-          <Text style={styles.title}>Fiche officielle {code ?? ""}</Text>
+          <Text style={styles.title}>{title ?? `Fiche officielle ${code ?? ""}`}</Text>
           <Text style={styles.sub}>Tableaux, schémas et illustrations · {pages.length} page{pages.length > 1 ? "s" : ""}</Text>
         </View>
       </View>

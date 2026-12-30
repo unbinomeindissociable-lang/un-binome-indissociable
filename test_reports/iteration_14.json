@@ -1,0 +1,46 @@
+{
+  "summary": "Iteration 14 tested lot 2 Incendie, the logigrammes/PIO references, the exports and a retest of the 3 iteration-13 fixes, on the backend and at 390x844. Backend: new tests/test_lot2_inc.py passes 19/19. The old test_catalog_lot1.py passes 27/28; its only failure is the INC path count, which grew as expected (6 -> 12 levels). Confirmed working: (a) /me/path?category=INC returns 12 levels [19,15,14,21,13,29,19,25,8,11,9,9], and the new ones are locked in order. (b) The 81 new CAT-INC-* courses have status ok, the 4 required sections, references with a url, and at least 20 published questions each. A course QCM draws 10 questions. (c) The 83 absorbed courses (merged_into) are all published False. (d) RTN-PSC 02PR03 'Arrêt cardiaque' has a Logigramme reference and extra_pages logi-psc p.6. Its original content and RTN pages are intact, and every extra_pages image exists and returns 200. RTN-PSE courses also have Logigramme references, and 9 GDO-STR courses have PIO references with their content kept. (e) correspondance.csv lists 140 distinct documents, with État values lisible, scanné (OCR) and inaccessible. It has 1357 rows, one per document x course. rapport_lot_inc.md returns 200. Iteration-13 retest: all 3 fixes pass. (1) The JSP tree marks the linked course completed after its SUAP target is validated, and returns status and link_of; the UI shows a check-circle on the JSP theme screen. (2) The exam screen shows 19 cards: SUAP 4, INC 12 + 'complet', SR 1 and FDF 1. SUAP GQS, SR 2-3 and FDF 2-5 are hidden, and the 6 new INC themes are shown. The GAZ exam starts with 30 questions and a timer. (3) The PREPA path is empty in the API and the UI shows its empty-state text. UI on a new INC course (Le biométhane): sections, schema, references, course-ref-0 (80px, opens a new tab) and course-partner (48px) all render. 'Passer au QCM' opens a quiz with 'Question 1/10'. The INC path shows 12 level cards, and tapping a locked level shows the locked toast. Regression OK: SUAP path counts, hearts and exam start. Deprecated packages detected: none.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "seed (catalog_ai -> course.description)", "issue": "description of the 81 CAT-INC courses holds only doc-type tags: 'GDO' (61), 'PIO' (12), 'GDO · PIO', 'GDO · GDO' (2). The course screen shows it as the intro box at the top, which means nothing to a learner (it reads just 'GDO'); 'GDO · GDO' is duplicated."},
+      {"endpoint": "seed (course.source_doc)", "issue": "source_doc is stored as 'Source : DGSCGC, ...' and SourceNote already prints the 'Source :' label, so the course screen shows 'Source : Source : DGSCGC, GDO ...'. Strip the prefix in seed_catalog_content (server.py ~line 1350)."},
+      {"endpoint": "QCM content CAT-INC", "issue": "In 66% of the 1635 single-answer questions, the correct option is the longest one (random would be 25%), so the answers can be guessed. Seen in the biométhane and gaz exam screenshots."},
+      {"endpoint": "seed_refs_extra (server.py:1279)", "issue": "Uses $set references, which REPLACES the existing references instead of appending (the docstring says 'added, never replacing'). There is no conflict today, because no refs_extra key is a merge 'keep', but a future merge keep or a lot-1 reference on the same course would be silently erased. Use a union, like the merge code does."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SourceNote on CAT courses", "issue": "The source is shown twice ('Source : Source : DGSCGC...').", "testID": "course-source", "priority": "low"},
+      {"component": "Course intro box on CAT-INC courses", "issue": "Shows only 'GDO' / 'PIO' / 'GDO · GDO' as the description.", "testID": "course-screen", "priority": "medium"}
+    ],
+    "integration_issues": [
+      {"flow": "Downloadable correspondence table", "issue": "The CSV and the report exist at /api/static/exports/*, but no screen in app/ or src/ links to them (grep 'correspondance|exports' finds nothing). Users cannot download them from the app; add a download link, e.g. in the admin or profile screen, if that is what the user expects.", "affected_testIDs": []}
+    ],
+    "design_issues": [
+      {"screen": "course/[id] (PSC with logigramme)", "issues": ["The complementary logigramme block has the same title 'Fiche officielle / Tableaux, schémas et illustrations' as the RTN pages block; only the small source line says 'Complément : Logigrammes PSC'. A 'Logigramme' title would be clearer.", "There are two OfficialPages blocks with the same testID 'official-pages' and the same official-page-0 ids (duplicate testIDs).", "The thumbnails looked blank (white) in the screenshot at load time, but the full-screen viewer shows the logigramme correctly."]},
+      {"screen": "path/INC", "issues": ["Level testIDs contain accented characters (level-card-ÉLEC, level-card-BÂTI). They work, but they are fragile; prefer ASCII slugs."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_lot2_inc.py", "/app/backend/tests/pass_course_mode.py", "/app/test_reports/pytest/iter14_lot2.xml"],
+  "action_items": [
+    "Replace the CAT-INC course description ('GDO', 'GDO · GDO') with a real one-line summary, or hide the intro box when the description is only doc tags.",
+    "Remove the duplicated 'Source :' prefix from source_doc on CAT courses (seed_catalog_content).",
+    "Rebalance QCM option lengths: the correct answer is the longest in 66% of CAT-INC single-answer questions.",
+    "Make seed_refs_extra append (union by doc) instead of $set, so existing references are never replaced.",
+    "Optional: add an in-app download link for correspondance.csv and rapport_lot_inc.md; give the logigramme block its own title and testID.",
+    "Update the outdated assertion in tests/test_catalog_lot1.py OLD_PATHS['INC'] (it now has 12 levels)."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 1453 lines (over 700); split the seeds, path and attempts code into modules.",
+    "specialty_tree marks a course completed on any finished attempt (no score threshold), while the path requires 80%. This is consistent with earlier iterations, but worth confirming."
+  ],
+  "updated_files": ["/app/backend/tests/test_lot2_inc.py", "/app/backend/tests/pass_course_mode.py"],
+  "success_rate": {"backend": "100% (19/19 new tests; old lot1 suite 27/28, the only failure being the expected INC count growth)", "frontend": "100% of the tested flows"},
+  "seed_data_creation": "TEST_ users created via register (test_ui14_a@example.com / Passw0rd! plus random test_*@example.com); course and exam attempts on them. No seed data modified.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: pytest -n 0 tests/test_lot2_inc.py. New INC course with a schema: 6b351893a94d60a3f75ed675 (biométhane). PSC course with a logigramme: 6b19b2988745d9bfcc7cb2a6 (02PR03). GDO-STR course with PIO: 6b30605df141570b330270e6. JSP PSC theme: 6b351893a94d60a3f75edced; link 6b351893a94d60a3f75edcf0 -> target 6b19b2988745d9bfcc7cb28c. To pass a course-mode QCM: python3 tests/pass_course_mode.py <email> <pwd> <course_id>. Accept legal-accept-button on every goto.",
+  "rca_of_issue": "'Source : Source :' comes from seed_catalog_content, which builds source_doc with the 'Source : ' prefix while SourceNote adds its own label. The 'GDO' intro comes from the description field of the generated catalogue holding the doc types of the references."
+}

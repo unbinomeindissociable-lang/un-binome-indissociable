@@ -93,3 +93,9 @@ Free training/revision app (French) for civil security actors (SPP, SPV, UIISC/R
 - link_of: course reused in another category; content, questions and progress are the target's (path, course QCM, tree completion).
 - Path: courses still "a_completer" (own or target) are hidden; levels without courses hidden. Themes expose questions_count; exam screen hides themes with < 5 questions.
 - Correspondence table: /app/memory/correspondance.md. Next lots: write content (essentiel, procedures, schemas, 10+ QCM) per theme: INC → JSP → PREPA → SR → FDF → SPE → EMP → DOC.
+
+## Update (2026-12-30 b) — lot 2 Incendie + user decisions
+- Logigrammes PSC (d096) / PSE (d097) and PIO incendie → existing courses via seeds/map_refs.py → seeds/refs_extra.json (references + extra_pages images static/logi-psc|logi-pse), seed_refs_extra(); content untouched.
+- Exports: /api/static/exports/correspondance.csv|.md, rapport_lot_inc.md (seeds/lot_report.py <CAT>).
+- seeds/generate_catalog.py merge|write <CAT>: merge duplicate subjects (catalog_merge.json: keep ← absorb; absorbed course = link_of kept, unpublished when same category), write kept courses in 10-part model (catalog_ai.json: objectifs, connaissances, procedure, fiche_technique, vigilance, a_retenir, schemas, ≥20 questions, contradictions). seed_catalog_content() applies; course screen shows references + "Partenariat" placeholder for CAT- courses.
+- Lot 2 INC: 164 planned, 83 absorbed in 53 merges, 81 written (~2 000 questions). Next lots: JSP → PREPA → SR → FDF → SPE → EMP → DOC.

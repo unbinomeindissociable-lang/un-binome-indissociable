@@ -137,9 +137,18 @@ export default function CourseScreen() {
               {c.schema?.etapes?.length ? <SchemaView schema={c.schema} source={c.schemas?.length ? null : c.source_doc} onPractice={() => router.push(`/manoeuvre/${id}?i=main`)} /> : null}
               {c.schemas?.map((sc, i, all) => <SchemaView key={i} index={i} schema={sc} source={i === all.length - 1 ? c.source_doc : null} onPractice={() => router.push(`/manoeuvre/${id}?i=${i}`)} />)}
               {c.pages?.length ? <OfficialPages pages={c.pages} code={c.code} dir={c.pages_dir} source={c.source_doc} /> : null}
+              {c.extra_pages?.length ? (
+                <OfficialPages pages={[...new Set(c.extra_pages.map((p) => p.page))]} dir={c.extra_pages[0].dir} title="Logigramme officiel" testID="logigramme-pages"
+                  source={`Complément : ${c.extra_pages[0].title} (DGSCGC)`} />
+              ) : null}
               {c.content ? <CourseBody text={c.content} /> : c.status === "a_completer" ? null : <StateView empty emptyText="Le contenu de ce cours n’a pas encore été rédigé." />}
               {c.source_doc ? <SourceNote text={c.source_doc} code={c.code} testID="course-source" /> : null}
               {c.references?.length ? <References refs={c.references} /> : null}
+              {c.source?.startsWith("CAT-") ? (
+                <View style={styles.partner} testID="course-partner">
+                  <Text style={styles.partnerLabel}>Partenariat</Text>
+                </View>
+              ) : null}
             </>
           ) : null}
         </Container>
@@ -169,6 +178,8 @@ const useStyles = makeStyles((colors) => ({
   linked: { flexDirection: "row", gap: spacing.sm, alignItems: "center", padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.brandTertiary },
   linkedText: { flex: 1, fontFamily: fonts.text, fontSize: 13, fontWeight: "700", color: colors.onSurface },
   levelTag: { alignSelf: "flex-start", fontFamily: fonts.text, fontWeight: "800", fontSize: 12, color: colors.onBrandSecondary, backgroundColor: colors.brandSecondary, paddingHorizontal: spacing.md, paddingVertical: 4, borderRadius: radius.pill, overflow: "hidden" },
+  partner: { minHeight: 48, justifyContent: "center", paddingHorizontal: spacing.lg, borderRadius: radius.md, borderWidth: 1, borderStyle: "dashed", borderColor: colors.border },
+  partnerLabel: { fontFamily: fonts.text, fontWeight: "800", fontSize: 12, color: colors.muted, textTransform: "uppercase", letterSpacing: 1 },
   refs: { gap: spacing.sm, padding: spacing.lg, borderRadius: radius.md, backgroundColor: colors.surfaceSecondary },
   refsTitle: { fontFamily: fonts.display, fontWeight: "700", fontSize: 17, color: colors.onSurface },
   refRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 48, paddingVertical: spacing.xs },

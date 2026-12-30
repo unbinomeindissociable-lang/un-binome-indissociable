@@ -55,7 +55,7 @@ export default function CategoryLevels() {
             return (
               <Animated.View key={l.theme_id} entering={FadeInDown.delay(i * 80)}>
                 <Pressable
-                  testID={`level-card-${l.short.replace(" ", "")}`}
+                  testID={`level-card-${l.short.replace(" ", "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")}`}
                   onPress={() => (l.unlocked ? router.push({ pathname: "/path/level/[themeId]", params: { themeId: l.theme_id, category } }) : locked(l, i))}
                   style={({ pressed }) => [styles.card, l.validated ? styles.cardDone : l.unlocked ? styles.cardOn : styles.cardOff, pressed && { transform: [{ translateY: 3 }], borderBottomWidth: 2 }]}
                 >

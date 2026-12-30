@@ -1,0 +1,187 @@
+# Rapport de lot — INC
+
+- Cours planifiés : 164 · rédigés : 81 · absorbés par fusion : 83 · restant à compléter : 0
+- Questions rédigées : 2077 · schémas étape par étape : 91
+
+## Cours rédigés
+- Toxicité des fumées › Toxicité générale des fumées d'incendie (25 questions)
+- Toxicité des fumées › Cas particulier des feux de forêts et d'espaces naturels (25 questions)
+- Toxicité des fumées › Transport et diffusion de la pollution (25 questions)
+- Toxicité des fumées › Voies de pénétration dans l'organisme (25 questions)
+- Toxicité des fumées › Appréciation des risques (31 questions)
+- Toxicité des fumées › Évolution nécessaire de la culture de prévention (25 questions)
+- Toxicité des fumées › Circuit sale-propre (25 questions)
+- Toxicité des fumées › Évolutions des EPI pour la protection respiratoire (25 questions)
+- Toxicité des fumées › Cagoule de protection filtrante (25 questions)
+- Toxicité des fumées › Prise en compte des formateurs réguliers avec feux réels (24 questions)
+- Toxicité des fumées › Préparation avant l'intervention (25 questions)
+- Toxicité des fumées › Mesures à l'arrivée sur les lieux (25 questions)
+- Toxicité des fumées › Mesures sur les lieux de l'intervention (25 questions)
+- Toxicité des fumées › Zone de soutien sanitaire et de réhabilitation (24 questions)
+- Toxicité des fumées › Phases de pollution et de désorption (25 questions)
+- Toxicité des fumées › Nettoyage des tenues de feu sur les lieux (24 questions)
+- Toxicité des fumées › Prise en charge massive des EPI et matériels souillés (25 questions)
+- Toxicité des fumées › Mesures avant de regagner le centre (25 questions)
+- Toxicité des fumées › Mesures concernant les personnels (25 questions)
+- Interventions en présence de gaz › L'environnement gazier (24 questions)
+- Interventions en présence de gaz › Le gaz naturel (25 questions)
+- Interventions en présence de gaz › Le gaz de pétrole liquéfié (GPL) (25 questions)
+- Interventions en présence de gaz › Le biométhane (25 questions)
+- Interventions en présence de gaz › L'hydrogène et la pile à hydrogène (25 questions)
+- Interventions en présence de gaz › L'acétylène (23 questions)
+- Interventions en présence de gaz › L'oxygène (23 questions)
+- Interventions en présence de gaz › Le monoxyde de carbone (30 questions)
+- Interventions en présence de gaz › L'hydrogène sulfuré (24 questions)
+- Interventions en présence de gaz › L'atmosphère explosive et les zones ATEX (25 questions)
+- Interventions en présence de gaz › Le gaz naturel liquéfié (GNL) (24 questions)
+- Interventions en présence de gaz › Les bouteilles de gaz : types, codes couleurs et marquage (30 questions)
+- Interventions en présence de gaz › Les citernes de gaz (25 questions)
+- Interventions en présence de gaz › Les bouteilles d'acétylène (24 questions)
+- Interventions en présence de gaz › Le transport de gaz naturel (30 questions)
+- Interventions en présence de gaz › La distribution de gaz naturel : canalisations et organes de coupure (30 questions)
+- Interventions en présence de gaz › Méthodes de détection des gaz (23 questions)
+- Interventions en présence de gaz › Approche opérationnelle générale (25 questions)
+- Interventions en présence de gaz › Fuite en phase gazeuse (24 questions)
+- Interventions en présence de gaz › Feu de type torchère (24 questions)
+- Interventions en présence de gaz › Utilisation de l'eau : rideaux et jets diffusés (30 questions)
+- Interventions en présence de gaz › Contexte et enjeux du GNL carburant maritime (25 questions)
+- Interventions en présence de gaz › Situations accidentelles sur navires GNL (30 questions)
+- Interventions en présence de gaz › Interventions sur réseaux de distribution (26 questions)
+- Interventions en présence de gaz › Distributeurs et gestionnaires de réseaux (GRDF, GRTgaz, etc.) (25 questions)
+- Opérations en présence d'électricité › Environnement électrique (24 questions)
+- Opérations en présence d'électricité › Installations photovoltaïques (25 questions)
+- Opérations en présence d'électricité › Systèmes de stockage électrochimique et batteries (25 questions)
+- Opérations en présence d'électricité › Emploi de l'électricité dans les transports (30 questions)
+- Opérations en présence d'électricité › Effets de l'électricité sur le corps humain (25 questions)
+- Opérations en présence d'électricité › Méthodologie d'intervention en présence d'électricité (25 questions)
+- Opérations en présence d'électricité › Incendie sur installation photovoltaïque (24 questions)
+- Opérations en présence d'électricité › EPI et matériels de sécurité électrique (25 questions)
+- Milieu agricole et silos › Définition et contexte de l'agriculture française (23 questions)
+- Milieu agricole et silos › Les différentes familles de stockage (horizontaux et verticaux) (25 questions)
+- Milieu agricole et silos › Caractéristiques d'un site silo : présentation générale et stockage (25 questions)
+- Milieu agricole et silos › Description et types de constructions agricoles (24 questions)
+- Milieu agricole et silos › Le risque bâtimentaire spécifique aux silos (25 questions)
+- Milieu agricole et silos › Les engrais : types, stockage et risques (25 questions)
+- Milieu agricole et silos › Les installations de méthanisation (25 questions)
+- Milieu agricole et silos › L'explosion de poussières (25 questions)
+- Milieu agricole et silos › L'ensevelissement dans les silos (25 questions)
+- Milieu agricole et silos › Les acteurs du milieu agricole et des silos (23 questions)
+- Milieu agricole et silos › Principes de sécurité lors des interventions (25 questions)
+- Patrimoine culturel et églises › Définition et types de biens culturels (30 questions)
+- Patrimoine culturel et églises › Vulnérabilité du patrimoine : risques incendie, naturels, collections et travaux (30 questions)
+- Patrimoine culturel et églises › Planification spécifique : ORSEC, plans de sauvegarde, PER (31 questions)
+- Patrimoine culturel et églises › Aspect bâtimentaire des églises : organisation spatiale et constructive (24 questions)
+- Patrimoine culturel et églises › Recensement et analyse des risques sur le territoire (25 questions)
+- Patrimoine culturel et églises › Principes opérationnels de sauvegarde du patrimoine culturel (26 questions)
+- Patrimoine culturel et églises › Tactique de lutte contre l'incendie dans les églises (30 questions)
+- Patrimoine culturel et églises › Zones opérationnelles : exclusion, PRO, traitement (30 questions)
+- Patrimoine culturel et églises › Réflexivité opérationnelle multi-acteurs (25 questions)
+- Bâtiments et stockages : cas particuliers › Contexte et enjeux de l'ITE (25 questions)
+- Bâtiments et stockages : cas particuliers › Caractéristiques de la ouate de cellulose (25 questions)
+- Bâtiments et stockages : cas particuliers › Typologie et matériaux des murs porteurs (31 questions)
+- Bâtiments et stockages : cas particuliers › Description et vocabulaire des planchers bois (30 questions)
+- Bâtiments et stockages : cas particuliers › Contexte et usages des cantilevers (22 questions)
+- Bâtiments et stockages : cas particuliers › Contexte et facteurs défavorables des copeaux de bois (23 questions)
+- Bâtiments et stockages : cas particuliers › Contexte et développement du self-stockage (25 questions)
+- Bâtiments et stockages : cas particuliers › L'amiante : contexte, nature et localisation (25 questions)
+- Bâtiments et stockages : cas particuliers › Principe et avantages du système diphasique (25 questions)
+
+## Cours fusionnés (gardé ← absorbés)
+- **Toxicité générale des fumées d'incendie** ← Produits de combustion lors des incendies de structures — Les deux cours traitent de la toxicité générale des fumées d'incendie et des produits de combustion, ce sont deux aspects du même sujet d'apprentissage sur les caractéristiques toxiques des fumées en structures
+- **Transport et diffusion de la pollution** ← Absorption et adsorption des polluants, Désorption des polluants — Ces trois cours traitent du cycle complet d'exposition aux polluants : transport/diffusion, absorption/adsorption et désorption forment un continuum sur le comportement physico-chimique des polluants
+- **Évolution nécessaire de la culture de prévention** ← Prévention dans les centres d'incendie et de secours — L'évolution de la culture de prévention et sa mise en œuvre dans les CIS sont deux facettes du même apprentissage sur le changement culturel nécessaire
+- **Nettoyage des tenues de feu sur les lieux** ← Nettoyage des matériels sur les lieux — Le nettoyage des tenues de feu et des matériels sur les lieux de l'intervention relèvent de la même procédure opérationnelle de décontamination pendant l'intervention
+- **Mesures concernant les personnels** ← Mesures relatives aux matériels, Désorption et séchage au retour d'intervention — Les mesures au retour concernant les personnels, les matériels et la désorption/séchage constituent un ensemble cohérent de protocoles post-intervention
+- **Le gaz naturel** ← Production et stockage du gaz naturel — La connaissance du gaz naturel (propriétés) et sa production/stockage forment un seul sujet d'apprentissage sur le gaz naturel
+- **Le gaz de pétrole liquéfié (GPL)** ← Stockage du gaz de pétrole liquéfié — Le GPL (propriétés) et son stockage constituent un seul sujet d'apprentissage cohérent
+- **Le biométhane** ← Production et injection du biométhane — Le biométhane (propriétés) et sa production/injection forment un apprentissage unifié
+- **L'hydrogène et la pile à hydrogène** ← Stockage de l'hydrogène — L'hydrogène (propriétés) et son stockage constituent un seul sujet d'apprentissage
+- **L'atmosphère explosive et les zones ATEX** ← La plage d'explosivité — L'ATEX et les zones ATEX avec la plage d'explosivité forment un seul sujet d'apprentissage sur les atmosphères explosives
+- **Méthodes de détection des gaz** ← Mesures et interprétation — Les méthodes de détection et les mesures/interprétation constituent un seul apprentissage opérationnel sur la détection de gaz
+- **Approche opérationnelle générale** ← Périmètres de sécurité, Equipements de protection individuelle — L'approche opérationnelle générale, les périmètres de sécurité et les EPI forment un ensemble cohérent sur les principes de conduite des opérations gaz
+- **Fuite en phase gazeuse** ← Fuite en phase liquide, Fuite en milieu confiné — Les fuites en phase gazeuse, liquide et en milieu confiné constituent un seul sujet d'apprentissage sur la conduite face aux fuites de gaz
+- **Feu de type torchère** ← Feu de nappe, Feu de nuage (flash-fire), Explosion de nuage de gaz (UVCE) — Les différents types de feux de gaz (torchère, nappe, nuage, explosion UVCE) constituent un apprentissage unifié sur les phénomènes de combustion de gaz
+- **Utilisation de l'eau : rideaux et jets diffusés** ← Utilisation de la mousse haut foisonnement, Utilisation de la poudre polyvalente — Les techniques d'extinction (eau, mousse, poudre) forment un seul sujet d'apprentissage sur les agents extincteurs adaptés aux feux de gaz
+- **Contexte et enjeux du GNL carburant maritime** ← Technologies et configurations des navires GNL, Principes de chargement et soutage du GNL — Le contexte GNL maritime, les technologies de navires et le soutage constituent un apprentissage cohérent sur les navires GNL
+- **Situations accidentelles sur navires GNL** ← Transition rapide de phase (TRP) et explosion froide, Tactiques de lutte sur navires et installations GNL — Les situations accidentelles, la TRP et les tactiques de lutte sur navires GNL forment un apprentissage opérationnel unifié
+- **Interventions sur réseaux de distribution** ← Interventions en sites industriels, Interventions en milieu domestique — Les interventions sur réseaux, en sites industriels et en milieu domestique constituent un apprentissage sur les contextes spécifiques d'intervention gaz
+- **Distributeurs et gestionnaires de réseaux (GRDF, GRTgaz, etc.)** ← Exploitants industriels et sites de production, Coordination opérationnelle avec les partenaires — Les distributeurs, exploitants et la coordination opérationnelle forment un seul sujet sur les partenaires et la coordination
+- **Environnement électrique** ← Bases de l'électricité et types de courant — L'environnement électrique et les bases de l'électricité constituent un seul apprentissage fondamental sur l'électricité
+- **Installations photovoltaïques** ← Éoliennes, Géothermie — Les installations photovoltaïques, éoliennes et géothermie forment un apprentissage cohérent sur les installations de production d'énergie renouvelable
+- **Systèmes de stockage électrochimique et batteries** ← Réseau de transport d'électricité, Réseau de distribution et installations clients — Le stockage électrochimique, le transport et la distribution constituent un apprentissage unifié sur la chaîne électrique
+- **Effets de l'électricité sur le corps humain** ← Dangers électriques en intervention — Les effets sur le corps humain et les dangers en intervention forment un seul sujet sur les risques électriques
+- **Méthodologie d'intervention en présence d'électricité** ← Coopération avec les gestionnaires de réseaux — La méthodologie d'intervention et la coopération avec les gestionnaires constituent un apprentissage opérationnel unifié
+- **Incendie sur installation photovoltaïque** ← Incendie impliquant une éolienne, Incendie de système de stockage par batteries, Intervention sur réseau électrique — Les interventions sur installations photovoltaïques, éoliennes, batteries et réseaux constituent un apprentissage cohérent sur les situations opérationnelles électriques
+- **EPI et matériels de sécurité électrique** ← Consignes de sécurité et distances de sécurité — Les EPI/matériels et les consignes de sécurité/distances forment un seul sujet d'apprentissage sur la protection contre le risque électrique
+- **Définition et contexte de l'agriculture française** ← Environnement opérationnel : DECI, accessibilité et acteurs, Les exploitations agricoles — La définition, l'environnement opérationnel et les exploitations agricoles constituent un apprentissage introductif cohérent sur le milieu agricole
+- **Les différentes familles de stockage (horizontaux et verticaux)** ← Les principaux produits stockés, Manifestations de l'activité vitale des matières végétales — La typologie des stockages, les produits stockés et les manifestations des matières végétales forment un apprentissage cohérent sur les caractéristiques des silos
+- **Caractéristiques d'un site silo : présentation générale et stockage** ← Équipements des sites silos : transport, séchage, nettoyage, dépoussiérage — Les caractéristiques d'un site silo et ses équipements constituent un seul sujet d'apprentissage sur l'organisation des sites silos
+- **Description et types de constructions agricoles** ← La problématique de l'amiante — Les constructions agricoles et la problématique amiante constituent un apprentissage sur les risques bâtimentaires agricoles (distinction avec silos maintenue)
+- **Le risque bâtimentaire spécifique aux silos** ← Les risques particuliers liés au bois — Le risque bâtimentaire spécifique aux silos et les risques liés au bois forment un apprentissage cohérent sur les risques structurels des silos
+- **Les engrais : types, stockage et risques** ← Les produits phytosanitaires : types, stockage et risques, Les gaz et GPL — Les engrais, produits phytosanitaires et GPL constituent un apprentissage unifié sur les matières dangereuses en milieu agricole
+- **Les installations de méthanisation** ← La production et le stockage des alcools — Les installations de méthanisation et la production/stockage d'alcools forment un apprentissage cohérent sur les productions énergétiques agricoles
+- **L'explosion de poussières** ← L'auto-échauffement, Le feu de surface, L'explosion de gaz inflammables — Les quatre phénomènes (explosion de poussières, auto-échauffement, feu de surface, explosion de gaz) constituent un apprentissage unifié sur les phénomènes dangereux en silos
+- **L'ensevelissement dans les silos** ← Les accidents liés aux pièces en mouvement, Autres risques : asphyxie, toxique, biologique, particules, énergies — L'ensevelissement, les accidents mécaniques et les autres risques (asphyxie, toxique, etc.) forment un apprentissage cohérent sur les risques pour le personnel en silos
+- **Les acteurs du milieu agricole et des silos** ← Reconnaissance opérationnelle et analyse des risques — Les acteurs et la reconnaissance opérationnelle constituent un apprentissage unifié sur la préparation opérationnelle agricole/silos
+- **Principes de sécurité lors des interventions** ← Montée en puissance de la réponse opérationnelle, Actions opérationnelles spécifiques au milieu agricole et aux silos — Les principes de sécurité, la montée en puissance et les actions opérationnelles constituent un apprentissage opérationnel cohérent
+- **Définition et types de biens culturels** ← Critères de protection et particularités constructives — La définition et les types de biens avec les critères de protection forment un seul apprentissage sur la caractérisation des biens culturels
+- **Planification spécifique : ORSEC, plans de sauvegarde, PER** ← Les acteurs du patrimoine culturel — La planification spécifique et les acteurs du patrimoine constituent un apprentissage unifié sur l'organisation institutionnelle
+- **Aspect bâtimentaire des églises : organisation spatiale et constructive** ← Risques spécifiques aux églises — L'aspect bâtimentaire et les risques spécifiques aux églises forment un seul sujet d'apprentissage sur les églises
+- **Recensement et analyse des risques sur le territoire** ← Accessibilité et voies de desserte, Mesures de prévention pour faciliter l'action de secours — Le recensement, l'accessibilité et les mesures de prévention constituent un apprentissage cohérent sur la préparation opérationnelle patrimoine
+- **Principes opérationnels de sauvegarde du patrimoine culturel** ← Reconnaissance spécifique et secteur fonctionnel dédié — Les principes opérationnels et la reconnaissance spécifique forment un seul apprentissage sur la doctrine d'intervention patrimoine
+- **Zones opérationnelles : exclusion, PRO, traitement** ← Engagement de spécialistes et protection des œuvres — Les zones opérationnelles et l'engagement de spécialistes/protection des œuvres constituent un apprentissage opérationnel unifié sur la sauvegarde
+- **Réflexivité opérationnelle multi-acteurs** ← Partage et retour d'expérience — La réflexivité multi-acteurs et le partage de REX constituent un seul sujet d'apprentissage sur l'amélioration continue patrimoine
+- **Contexte et enjeux de l'ITE** ← Systèmes constructifs ITE : ETICS, bardage, vêture, Tactique opérationnelle feux de façades ITE — Le contexte, les systèmes constructifs et la tactique opérationnelle ITE forment un apprentissage complet sur les ITE
+- **Caractéristiques de la ouate de cellulose** ← Risques liés aux incendies de ouate, Principes opérationnels feux de ouate — Les caractéristiques, risques et principes opérationnels de la ouate de cellulose constituent un apprentissage unifié
+- **Typologie et matériaux des murs porteurs** ← Risques et stabilité des murs porteurs, Conduite des opérations avec murs porteurs — La typologie, les risques et la conduite opérationnelle concernant les murs porteurs forment un apprentissage complet
+- **Description et vocabulaire des planchers bois** ← Risques liés aux planchers bois, Tactique sur feux de planchers et structures bois — La description, les risques et la tactique sur planchers bois constituent un apprentissage opérationnel cohérent
+- **Contexte et usages des cantilevers** ← Risques incendie des cantilevers, Intervention sur feux de cantilevers — Le contexte, les risques et l'intervention sur cantilevers forment un apprentissage unifié
+- **Contexte et facteurs défavorables des copeaux de bois** ← Risques liés aux stockages de copeaux, Opérations sur feux de copeaux de bois — Le contexte, les risques et les opérations sur stockages de copeaux de bois constituent un apprentissage complet
+- **Contexte et développement du self-stockage** ← Risques des établissements de self-stockage, Intervention sur feux de self-stockage — Le contexte, les risques et l'intervention en self-stockage forment un apprentissage opérationnel unifié
+- **L'amiante : contexte, nature et localisation** ← Gestion opérationnelle en présence d'amiante — Le contexte amiante et sa gestion opérationnelle constituent un seul sujet d'apprentissage
+- **Principe et avantages du système diphasique** ← Expérimentation opérationnelle du diphasique — Le principe du diphasique et son expérimentation forment un apprentissage cohérent sur cette technique
+
+## Gardés séparés (niveaux ou compétences différents)
+- Cas particulier des feux de forêts et d'espaces naturels / Toxicité générale des fumées d'incendie — Le cas particulier des feux de forêts est un contexte spécifique qui mérite un cours distinct de la toxicité générale des fumées de structures
+- Évolutions des EPI pour la protection respiratoire / Cagoule de protection filtrante — L'évolution générale des EPI respiratoires et le cas spécifique de la cagoule filtrante sont deux niveaux de détail différents
+- Prise en compte des formateurs réguliers avec feux réels / Préparation avant l'intervention — La formation des formateurs réguliers et la préparation avant intervention sont deux moments différents
+- Mesures à l'arrivée sur les lieux / Mesures sur les lieux de l'intervention / Zone de soutien sanitaire et de réhabilitation / Phases de pollution et de désorption — Ces quatre cours représentent une séquence chronologique d'actions pendant l'intervention, chacune avec ses spécificités
+- Prise en charge massive des EPI et matériels souillés / Mesures avant de regagner le centre — La prise en charge massive et les mesures avant retour sont deux moments opérationnels distincts
+- Les bouteilles de gaz : types, codes couleurs et marquage / Les citernes de gaz / Les bouteilles d'acétylène — Les bouteilles, citernes et bouteilles d'acétylène sont trois types de contenants différents avec des spécificités propres
+- Le transport de gaz naturel / La distribution de gaz naturel : canalisations et organes de coupure — Le transport et la distribution sont deux niveaux d'infrastructures gazières distincts avec des caractéristiques différentes
+- Le gaz naturel liquéfié (GNL) / Contexte et enjeux du GNL carburant maritime — Le GNL général et le GNL spécifique aux navires sont deux contextes distincts même s'ils concernent le même produit
+
+## Documents utilisés
+- d103 · GDO · GDO Opérations de secours en présence d'électricité · ok · https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-07/GDO-Operations-Presence-Electricite.pdf
+- d108 · GDO · GDO Interventions en milieu agricole · ok · https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-07/GDO-Interventions-Milieu-Agricole.pdf
+- d109 · GDO · GDO Interventions en présence de gaz · scan · https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-07/GDO-Interventions-Presence-De-Gaz.pdf
+- d110 · GDO · GDO Interventions dans les silos · ok · https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-07/GDO-Interventions-Silos.pdf
+- d111 · GDO · GDO Prévention des risques liés à la toxicité des fumées · ok · https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-07/GDO-Prevention-Risques-Toxicite-Fumees.pdf
+- d112 · GDO · GDO Protection et sauvegarde du patrimoine culturel · scan · https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-10/GDO%20Sauvegarde%20du%20patrimoine%20V4%20juillet%202026%20sign%C3%A9.pdf
+- d118 · PIO · PIO Principes de gestion opérationnelle en présence d'amiante · scan · https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-07/PIO-Amiante.pdf
+- d119 · PIO · PIO Lutte contre l'incendie dans les stockages de type cantilever · ok · https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-07/PIO-Incendie-Stockages-Cantilever.pdf
+- d120 · PIO · PIO Les incendies impliquant de la ouate de cellulose · scan · https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-07/PIO-Interventions-Presence-Ouate.pdf
+- d122 · PIO · PIO Isolation thermique par l'extérieur (ITE) et feux de façades dans les bâtiments d'habitation · scan · https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-07/PIO-Isolation-Thermique-Feux-Facade.pdf
+- d123 · PIO · PIO Expérimentation opérationnelle du système diphasique · scan · https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-07/PIO-Lance-Diphasique.pdf
+- d124 · PIO · PIO Lutte contre l'incendie dans les stockages de copeaux de bois · ok · https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-07/PIO-Lutte-Incendie-Copeaux-Bois.pdf
+- d125 · PIO · PIO Opérations de lutte contre l'incendie dans les bâtiments de type église et protection des oeuvres d'art · ok · https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-07/PIO-Lutte-Incendie-Edifices-Religieux.pdf
+- d126 · PIO · PIO Lutte contre l'incendie dans les « self stockage » · scan · https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-07/PIO-Lutte-Incendies-Self-Stockages.pdf
+- d127 · PIO · PIO Connaissances bâtimentaires - Les murs porteurs · ok · https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-07/PIO-Murs-Porteurs.pdf
+- d128 · PIO · PIO Gaz naturel liquéfié (GNL), carburant pour navires et bateaux · scan · https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-07/PIO-Navires-BateauxGNL.pdf
+- d129 · PIO · PIO Connaissances bâtimentaires - Les planchers en bois · ok · https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-07/PIO-Planchers-Bois.pdf
+
+## Documents scannés transcrits (lecture automatique)
+- d109 · GDO Interventions en présence de gaz
+- d112 · GDO Protection et sauvegarde du patrimoine culturel
+- d118 · PIO Principes de gestion opérationnelle en présence d'amiante
+- d120 · PIO Les incendies impliquant de la ouate de cellulose
+- d122 · PIO Isolation thermique par l'extérieur (ITE) et feux de façades dans les bâtiments d'habitation
+- d123 · PIO Expérimentation opérationnelle du système diphasique
+- d126 · PIO Lutte contre l'incendie dans les « self stockage »
+- d128 · PIO Gaz naturel liquéfié (GNL), carburant pour navires et bateaux
+
+## Contradictions relevées entre documents
+- Aucune contradiction relevée.
+
+## Reste à faire
+- Rien pour ce lot.

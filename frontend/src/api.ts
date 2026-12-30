@@ -78,6 +78,7 @@ export type ContentItem = {
   level?: string | null;
   questions_count?: number | null;
   link_of?: string | null;
+  extra_pages?: { dir: string; page: number; title: string }[] | null;
   references?: { doc: string; title: string; type: string; url: string; status: string; pages?: number[] | null }[] | null;
   videos?: { id: string; title: string; channel: string; owner?: string }[] | null;
   order: number;
