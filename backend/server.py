@@ -1265,7 +1265,7 @@ async def seed_catalog() -> None:
                     await db.courses.insert_one({**base, "title": co["title"], "order": i, "subchapter_id": scid,
                                                  "code": f"{ch['code']}-{sc['code']}-{co['code']}", "level": co.get("level") or "",
                                                  "status": "a_completer", "references": refs, "note": co.get("note") or "",
-                                                 "content": "", "description": " · ".join(r["type"] for r in refs) or "Document à fournir"})
+                                                 "content": "", "description": "" if refs else "Document à fournir"})
         logger.info("Seeded catalogue theme %s", source)
 
 
