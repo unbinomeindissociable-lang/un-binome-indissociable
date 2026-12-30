@@ -58,8 +58,8 @@
 ## Cours reliés par renvoi (sans recopie de texte ni de QCM)
 - Thème « Secourisme du JSP (PSC) » : renvoi vers les cours RTN-PSC déjà présents dans l'application
 
-## Chiffres sensibles non retrouvés à l'identique dans les extraits (à vérifier)
-- Modèles de certificats médicaux : 37 kg
+## Chiffres sensibles
+- Tous retrouvés à l'identique dans les documents.
 
 ## Chiffres issus de documents scannés (lecture automatique)
 - Aucun document scanné dans ce lot.

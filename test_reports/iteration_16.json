@@ -1,0 +1,33 @@
+{
+  "summary": "Targeted lot 4 tests (as the user asked, not a full suite). Backend: 13/13 pass in tests/test_lot4_prepa_gqs.py. The PREPA path shows only the CADRE level, with 13 courses; PCMD and PDOC stay hidden. Every CADRE course has status ok, an empty description, references that all have a url, a source_doc starting with 'DGSCGC, ...' with no 'Source :' prefix, and at least 20 published questions. The course quiz draws 10. The SUAP path has 5 levels, the last one GQS with 15 items (13 renvois with link_of pointing to RTN-PSC, published, keep_visible; 2 own courses with 20+ QCM). The renvois have no copied questions, their content equals the PSC course and their quiz draws 10. Passing PSC 01AC01 in path mode marks the matching GQS renvoi as done. /me/stats written counts: PREPA 13/64, INC 192/192, SPE 0/551, SUAP 252/252, JSP 59/59. The 3 exports return 200. Regression: INC path has 12 levels; a PSE course opens and its quiz starts with 10 questions. Frontend (390x844): home cards show the correct 'X/Y cours rédigés' text (testID category-<CODE>-written). The PREPA screen shows the CADRE card with 0/13 courses. The CADRE path has 14 nodes (13 courses plus the exam). Node 0 opens the course with its procedure schema and 'Passer au QCM'. The GQS renvoi 'Alerte' shows the PSC content and the 'Cours partagé' banner, and its quiz loads 1/10. The GQS own course renders. The GQS card is locked with the toast 'validez d'abord le niveau SSUAP'.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/specialties/{sid}/tree", "issue": "For linked/renvoi courses the tree returns the link document's own status 'a_completer' (and no content), not the target's status 'ok'. The frontend does not read status from the tree today, so nothing is visible, but any future 'à compléter' badge in the library would show wrongly on the 13 GQS renvois (and the JSEC links)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "path/SUAP", "issues": ["GQS (the most basic level, 13/15 items are PSC renvois) is placed last, after SSUAP, so it stays locked until PSE1, PSE2 and SSUAP are validated. Its renvois are marked done as soon as PSC is done, but the level itself cannot be opened. This is a product decision to confirm: GQS could sit before PSC 1 or right after it."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_lot4_prepa_gqs.py", "/app/test_reports/pytest/pytest_iter16.xml"],
+  "action_items": [
+    "Optional: confirm GQS level placement in PATH_LEVELS['SUAP'] (currently last, after SSUAP).",
+    "Optional: in specialty_tree, expose the target's status for courses with link_of."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 1473 lines (>700); consider splitting the catalogue seeding and path logic into modules.",
+    "WRITTEN_CACHE in written_counts() is process-wide and never invalidated. This is acceptable because content only changes at startup, but an admin edit via /admin will not refresh the 'cours rédigés' counts until a restart.",
+    "The '10-part model' is 4-6 markdown headings (procedure and fiche technique are optional) plus references, partnership, schemas and QCM rendered by the screen. The test checks the 4 mandatory headings."
+  ],
+  "updated_files": ["/app/backend/tests/test_lot4_prepa_gqs.py"],
+  "success_rate": {"backend": "100% (13/13)", "frontend": "100% of targeted flows"},
+  "seed_data_creation": "Test users test_*@example.com (pseudo TEST_lot4) and test_ui16_20046@example.com were created; they and their attempts and path_progress were deleted afterwards by id.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run: pytest -n 0 tests/test_lot4_prepa_gqs.py (plus test_lot3_jsp.py and test_lot2_inc.py for earlier lots). SUAP levels: PSC 1, PSE 1, PSE 2, SSUAP, GQS. GQS renvoi example 6b351893a94d60a3f75ed634 ('Alerte' -> PSC); GQS own course 6b351893a94d60a3f75ed646; CADRE first course 6b351893a94d60a3f75ed77d. The legal modal (legal-accept-button) appears on /login before login. Accept it first, then again after login."
+}

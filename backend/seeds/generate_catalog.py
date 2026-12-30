@@ -78,6 +78,8 @@ Réponds UNIQUEMENT en JSON valide :
  "schemas": [{{"titre": "nom de la manœuvre ou procédure", "materiel": [], "roles": [], "etapes": [{{"titre": "max 6 mots", "detail": "1 phrase", "icone": "pictogramme"}}], "vigilance": []}}],
  "questions": [{{"prompt": "...", "options": [{{"text": "...", "correct": true}}, {{"text": "...", "correct": false}}], "explanation": "correction expliquée, d'après le document"}}],
  "contradictions": ["document A vs document B : ... (liste vide si aucune)"]}}
+Cite au début de "connaissances" la source principale et sa date (édition, année) telles qu'indiquées dans les extraits ;
+si la date n'y figure pas, écris « date non précisée par le document ».
 Les chiffres sensibles (seuils, distances, températures, durées, pressions, âges, effectifs) sont repris tels qu'écrits dans les extraits.
 Contraintes : "schemas" = 0 à 3 (seulement pour de vraies procédures / manœuvres), icône choisie dans : {' '.join(ICONS)} ;
 "questions" = AU MOINS 20 questions distinctes, sans doublon, 3 ou 4 options, 1 ou 2 bonnes réponses, uniquement sur le contenu du cours ;
@@ -159,3 +161,4 @@ if sys.argv[1] == "verify":
     verify(sys.argv[2])
 else:
     asyncio.run(merge(sys.argv[2]) if sys.argv[1] == "merge" else write(sys.argv[2]))
+    os._exit(0)  # LLM client threads keep the process alive otherwise

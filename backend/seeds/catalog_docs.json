@@ -959,24 +959,27 @@
   "pages": 6
  },
  "d137": {
-  "title": "Texte Légifrance JORFTEXT000044410438",
+  "title": "Décret n° 2021-1569 du 3 décembre 2021 (formation et brevet national JSP/JMP)",
   "type": "Texte Légifrance",
   "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000044410438",
-  "status": "absent",
-  "pages": 0
+  "status": "ok",
+  "pages": 0,
+  "note": "Texte lu sur Légifrance (version initiale)"
  },
  "d138": {
-  "title": "Texte Légifrance JORFTEXT000044410790",
+  "title": "Arrêté du 3 décembre 2021 (formation et brevet national JSP/JMP)",
   "type": "Texte Légifrance",
   "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000044410790",
-  "status": "absent",
-  "pages": 0
+  "status": "ok",
+  "pages": 0,
+  "note": "Texte lu sur Légifrance (version initiale)"
  },
  "d139": {
-  "title": "Texte Légifrance JORFTEXT000052575750",
+  "title": "Arrêté du 20 octobre 2025 (formation des animateurs JSP/JMP)",
   "type": "Texte Légifrance",
   "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000052575750",
-  "status": "absent",
-  "pages": 0
+  "status": "ok",
+  "pages": 0,
+  "note": "Texte lu sur Légifrance (version initiale)"
  }
 }

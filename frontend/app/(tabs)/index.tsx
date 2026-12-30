@@ -20,7 +20,7 @@ import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 export type Stats = {
   attempts: number; questions_answered: number; correct_answers: number; accuracy: number;
   courses_completed: number; mistakes: number; to_review: number; streak_days: number;
-  per_specialty: { id: string; title: string; code: string; total_courses: number; completed_courses: number; attempts: number; accuracy: number }[];
+  per_specialty: { id: string; title: string; code: string; total_courses: number; completed_courses: number; written_courses: number; attempts: number; accuracy: number }[];
 };
 export type HistoryItem = { id: string; course_id: string | null; mode?: string; course_title: string; score: number; total: number; percent: number; created_at: string };
 
@@ -46,6 +46,10 @@ export default function Home() {
   const stats = useQuery({ queryKey: ["me", "stats"], queryFn: () => api<Stats>("/me/stats") });
   const path = useQuery({ queryKey: ["me", "path", "SUAP"], queryFn: () => api<{ levels: PathLevel[]; pass_percent: number }>("/me/path?category=SUAP") });
   const suap = stats.data?.per_specialty.find((p) => p.code === "SUAP");
+  const written = (code: string) => {
+    const p = stats.data?.per_specialty.find((x) => x.code === code);
+    return p ? `${p.written_courses}/${p.total_courses} cours rédigés` : "";
+  };
   const themes = useQuery({
     queryKey: ["content", "themes", suap?.id],
     queryFn: () => api<ContentItem[]>(`/content/themes?parent_id=${suap?.id}`),
@@ -107,6 +111,9 @@ export default function Home() {
                     ) : (
                       <View style={styles.soonPill}><Icon name="lock" size={12} color={colors.muted} /><Text style={styles.soon}>Bientôt</Text></View>
                     )}
+                    {c.active && written(c.code) ? (
+                      <Text style={styles.catWritten} testID={`category-${c.code}-written`}>{written(c.code)}</Text>
+                    ) : null}
                   </View>
                   <View style={[styles.catArt, !c.active && { opacity: 0.35 }]}>
                     {c.image ? <Image source={c.image} style={{ width: "100%", height: "100%" }} contentFit="contain" /> : <Icon name={specialtyIcon(c.code)} size={48} color={colors.muted} />}
@@ -175,6 +182,7 @@ const useStyles = makeStyles((colors) => ({
   catCardOff: { borderColor: colors.border, backgroundColor: colors.surfaceSecondary },
   catTitle: { fontFamily: fonts.display, fontWeight: "700", fontSize: 22, color: colors.brandPrimary },
   catSub: { fontFamily: fonts.text, fontWeight: "600", fontSize: 13, color: colors.onSurfaceSecondary },
+  catWritten: { fontFamily: fonts.text, fontSize: 11, color: colors.muted },
   catProgress: { fontFamily: fonts.text, fontWeight: "800", fontSize: 12, color: colors.brandSecondary },
   soonPill: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: colors.surfaceTertiary },
   catArt: { width: 130, height: 90, alignItems: "center", justifyContent: "center" },

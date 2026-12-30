@@ -508,5 +508,155 @@
     "reason": "Nouveaux cours spécifiques à la formation JSP/JMP et aux animateurs JSP/JMP. Aucun cours existant ne traite de ces sujets : l'application couvre actuellement FDF, SR, SSUAP, INC (STR, ETE, MV, SMS, SOP, VEN), PSC et PSE, mais pas la formation des jeunes sapeurs-pompiers ni celle de leurs encadrants."
    }
   ]
+ },
+ "PREPA": {
+  "merges": [],
+  "kept_apart": [
+   {
+    "courses": [
+     "CAT-PREPA-CADRE:SECU-PRINC-CADRE",
+     "CAT-PREPA-CADRE:SECU-PRINC-PHENOTHERM",
+     "CAT-PREPA-CADRE:SECU-ORGA-SITE",
+     "CAT-PREPA-CADRE:SECU-ORGA-ENCADRE",
+     "CAT-PREPA-CADRE:SECU-ORGA-STAGIAIRES",
+     "CAT-PREPA-CADRE:SECU-ORGA-COMBUSTIBLE"
+    ],
+    "reason": "Chacun traite d'un aspect distinct de la sécurité lors des formations avec feux réels (cadre réglementaire, phénomènes thermiques, site, encadrement, stagiaires, combustibles)"
+   },
+   {
+    "courses": [
+     "CAT-PREPA-CADRE:VAE-PROC-VAESSSM",
+     "CAT-PREPA-CADRE:VAE-PROC-CALENDRIER",
+     "CAT-PREPA-CADRE:VAE-BREVET-ACCES",
+     "CAT-PREPA-CADRE:VAE-BREVET-FORMATION",
+     "CAT-PREPA-CADRE:VAE-BREVET-DELIVRANCE"
+    ],
+    "reason": "Chacun couvre une étape ou un aspect différent du processus VAE SSSM et de la formation infirmier d'encadrement (procédure, calendrier, accès, formation, délivrance)"
+   },
+   {
+    "courses": [
+     "CAT-PREPA-CADRE:TEXTES-REGL-TEXTES2021",
+     "CAT-PREPA-CADRE:TEXTES-REGL-TEXTES2022"
+    ],
+    "reason": "Textes réglementaires de deux années différentes (2021 et 2022), contenus distincts par définition"
+   }
+  ]
+ },
+ "SUAP": {
+  "merges": [
+   {
+    "keep": "RTN-PSC:01AC01",
+    "absorb": [
+     "CAT-SUAP-GQS:INFO-CADRE-CITSC"
+    ],
+    "reason": "Les deux cours traitent du citoyen de sécurité civile, sujet identique entre PSC1 et GQS — renvoi : le parcours GQS (sensibilisation grand public) reste complet et renvoie au cours PSC.",
+    "visible": true
+   },
+   {
+    "keep": "RTN-PSC:01AC03",
+    "absorb": [
+     "CAT-SUAP-GQS:INFO-CADRE-PROTEC"
+    ],
+    "reason": "Les deux cours couvrent le principe de protection en secourisme citoyen — renvoi : le parcours GQS (sensibilisation grand public) reste complet et renvoie au cours PSC.",
+    "visible": true
+   },
+   {
+    "keep": "RTN-PSC:01AC04",
+    "absorb": [
+     "CAT-SUAP-GQS:INFO-CADRE-ALERT"
+    ],
+    "reason": "Les deux cours traitent de l'alerte en secourisme de niveau citoyen — renvoi : le parcours GQS (sensibilisation grand public) reste complet et renvoie au cours PSC.",
+    "visible": true
+   },
+   {
+    "keep": "RTN-PSC:02PR01",
+    "absorb": [
+     "CAT-SUAP-GQS:SECOUR-HEMOR-HEMPR"
+    ],
+    "reason": "Les deux cours couvrent la procédure face aux hémorragies externes — renvoi : le parcours GQS (sensibilisation grand public) reste complet et renvoie au cours PSC.",
+    "visible": true
+   },
+   {
+    "keep": "RTN-PSC:02FT01",
+    "absorb": [
+     "CAT-SUAP-GQS:SECOUR-HEMOR-COMPR"
+    ],
+    "reason": "Les deux cours traitent de la technique de compression directe sur hémorragie — renvoi : le parcours GQS (sensibilisation grand public) reste complet et renvoie au cours PSC.",
+    "visible": true
+   },
+   {
+    "keep": "RTN-PSC:02FT02",
+    "absorb": [
+     "CAT-SUAP-GQS:SECOUR-HEMOR-GARROT"
+    ],
+    "reason": "Les deux cours couvrent la technique du garrot — renvoi : le parcours GQS (sensibilisation grand public) reste complet et renvoie au cours PSC.",
+    "visible": true
+   },
+   {
+    "keep": "RTN-PSC:02PR03",
+    "absorb": [
+     "CAT-SUAP-GQS:SECOUR-ACR-ACRPR"
+    ],
+    "reason": "Les deux cours traitent de la procédure face à l'arrêt cardiaque — renvoi : le parcours GQS (sensibilisation grand public) reste complet et renvoie au cours PSC.",
+    "visible": true
+   },
+   {
+    "keep": "RTN-PSC:02FT06",
+    "absorb": [
+     "CAT-SUAP-GQS:SECOUR-ACR-LVA"
+    ],
+    "reason": "Les deux cours couvrent la libération des voies aériennes — renvoi : le parcours GQS (sensibilisation grand public) reste complet et renvoie au cours PSC.",
+    "visible": true
+   },
+   {
+    "keep": "RTN-PSC:02FT07",
+    "absorb": [
+     "CAT-SUAP-GQS:SECOUR-ACR-MCE"
+    ],
+    "reason": "Les deux cours traitent des compressions thoraciques — renvoi : le parcours GQS (sensibilisation grand public) reste complet et renvoie au cours PSC.",
+    "visible": true
+   },
+   {
+    "keep": "RTN-PSC:02FT09",
+    "absorb": [
+     "CAT-SUAP-GQS:SECOUR-ACR-DEFIB"
+    ],
+    "reason": "Les deux cours couvrent la défibrillation automatisée externe — renvoi : le parcours GQS (sensibilisation grand public) reste complet et renvoie au cours PSC.",
+    "visible": true
+   },
+   {
+    "keep": "RTN-PSC:02PR04",
+    "absorb": [
+     "CAT-SUAP-GQS:SECOUR-INCONS-PCONPR"
+    ],
+    "reason": "Les deux cours traitent de la procédure face à la perte de connaissance — renvoi : le parcours GQS (sensibilisation grand public) reste complet et renvoie au cours PSC.",
+    "visible": true
+   },
+   {
+    "keep": "RTN-PSC:02FT10",
+    "absorb": [
+     "CAT-SUAP-GQS:SECOUR-INCONS-PLS"
+    ],
+    "reason": "Les deux cours couvrent la position latérale de sécurité — renvoi : le parcours GQS (sensibilisation grand public) reste complet et renvoie au cours PSC.",
+    "visible": true
+   },
+   {
+    "keep": "RTN-PSC:02PR06",
+    "absorb": [
+     "CAT-SUAP-GQS:SECOUR-PLAIES-PLAIEPR"
+    ],
+    "reason": "Les deux cours traitent de la procédure face aux plaies — renvoi : le parcours GQS (sensibilisation grand public) reste complet et renvoie au cours PSC.",
+    "visible": true
+   }
+  ],
+  "kept_apart": [
+   {
+    "courses": [
+     "CAT-SUAP-GQS:FORM-ORGA-ORGGEN",
+     "CAT-SUAP-GQS:FORM-ORGA-PEDAGO"
+    ],
+    "reason": "Ces cours concernent l'organisation pédagogique de la formation GQS elle-même, sans équivalent dans les contenus PSC1 existants qui traitent du secourisme, pas de l'ingénierie de formation"
+   }
+  ]
  }
 }

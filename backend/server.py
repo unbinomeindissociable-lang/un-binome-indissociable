@@ -402,8 +402,11 @@ async def specialty_tree(sid: str, user: Optional[dict] = Depends(optional_user)
     def s(d, kind):
         return content_out(kind, d, with_answers=False)
 
-    def build_courses(sub_id):
-        return [{**s(c, "courses"), "completed": (c.get("link_of") or str(c["_id"])) in done}
+    todo = {str(x["_id"]) for x in await db.courses.find({"status": "a_completer", "link_of": {"$exists": False}}, {"_id": 1}).to_list(20000)}
+
+    def build_courses(sub_id):  # a link reports its target's completion and writing status
+        return [{**s(c, "courses"), "completed": (c.get("link_of") or str(c["_id"])) in done,
+                 **({"status": "a_completer" if c["link_of"] in todo else "ok"} if c.get("link_of") else {})}
                 for c in courses if c.get("subchapter_id") == sub_id]
 
     tree = []
@@ -664,6 +667,22 @@ async def my_challenges(user: dict = Depends(current_user)):
 
 
 # ---- stats & history
+WRITTEN_CACHE: dict = {}
+
+
+async def written_counts() -> dict:
+    """Per specialty: courses actually written (own text, or a link whose target is written) — content only changes at startup."""
+    if WRITTEN_CACHE:
+        return WRITTEN_CACHE
+    rows = await db.courses.aggregate([{"$match": {"published": True}}, {"$project": {
+        "specialty_id": 1, "link_of": 1, "len": {"$strLenCP": {"$ifNull": ["$content", ""]}}}}]).to_list(10000)
+    ok = {str(r["_id"]) for r in rows if r["len"] > 300}
+    for r in rows:
+        w = (r["link_of"] in ok) if r.get("link_of") else str(r["_id"]) in ok
+        WRITTEN_CACHE[r["specialty_id"]] = WRITTEN_CACHE.get(r["specialty_id"], 0) + int(w)
+    return WRITTEN_CACHE
+
+
 @api.get("/me/stats")
 async def my_stats(user: dict = Depends(current_user)):
     uid = str(user["_id"])
@@ -679,6 +698,7 @@ async def my_stats(user: dict = Depends(current_user)):
         sa = [a for a in attempts if a.get("specialty_id") == sid]
         per_spec.append({"id": sid, "title": s.get("title"), "code": s.get("code"),
                          "total_courses": len(ids), "completed_courses": len(done_courses & set(ids)),
+                         "written_courses": (await written_counts()).get(sid, 0),
                          "attempts": len(sa),
                          "accuracy": round(100 * sum(a["score"] for a in sa) / max(1, sum(a["total"] for a in sa)))})
     days = sorted({a["created_at"][:10] for a in attempts}, reverse=True)
@@ -960,6 +980,7 @@ async def admin_create(kind: Kind, body: ContentIn, _: dict = Depends(admin_user
 async def admin_update(kind: Kind, item_id: str, body: ContentIn, _: dict = Depends(admin_user)):
     data = validate_payload(kind, body)
     data["updated_at"] = now_iso()
+    WRITTEN_CACHE.clear()  # "cours rédigés" counts follow admin edits
     res = await db[kind].update_one({"_id": oid(item_id)}, {"$set": data})
     if not res.matched_count:
         raise HTTPException(404, "Élément introuvable")
@@ -1324,10 +1345,11 @@ async def seed_catalog_content() -> None:
                 refs += [r for r in ab.get("references") or [] if r["doc"] not in {x["doc"] for x in refs}]
                 await db.courses.update_one({"_id": keep["_id"]}, {"$set": {"references": refs}})
                 keep["references"] = refs
-                await db.courses.update_one({"_id": ab["_id"]}, {"$set": {"link_of": str(keep["_id"]), "merged_into": m["keep"]}})
+                await db.courses.update_one({"_id": ab["_id"]}, {"$set": {"link_of": str(keep["_id"]), "merged_into": m["keep"],
+                                                                       "keep_visible": bool(m.get("visible"))}})
     # one subject = one course: an absorbed course disappears from its own category (its references now live on the
     # kept course) and only stays as a cross-category link when the kept course belongs to another category
-    for ab in await db.courses.find({"merged_into": {"$exists": True}, "published": True}).to_list(5000):
+    for ab in await db.courses.find({"merged_into": {"$exists": True}, "published": True, "keep_visible": {"$ne": True}}).to_list(5000):
         keep = await db.courses.find_one({"_id": oid(ab["link_of"])})
         if keep and keep.get("specialty_id") == ab.get("specialty_id"):
             await db.courses.update_one({"_id": ab["_id"]}, {"$set": {"published": False}})
