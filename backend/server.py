@@ -1,3 +1,4 @@
+import sys
 """Un Binôme Indissociable - API.
 
 Architecture: FastAPI + MongoDB. All data access goes through `db` collections
@@ -27,6 +28,8 @@ from pymongo import ASCENDING, DESCENDING, IndexModel
 from starlette.middleware.cors import CORSMiddleware
 
 ROOT_DIR = Path(__file__).parent
+sys.path.insert(0, str(ROOT_DIR / "seeds"))
+from catalog_def import CATEGORIES as CAT_LIST, THEMES as CAT_THEMES  # noqa: E402
 load_dotenv(ROOT_DIR / ".env")
 
 client = AsyncIOMotorClient(os.environ["MONGO_URL"])
@@ -155,6 +158,11 @@ class ContentOut(BaseDocument):
     pages_dir: Optional[str] = None
     source_doc: Optional[str] = None
     source: Optional[str] = None
+    status: Optional[str] = None  # "a_completer" = structure only, content still to write
+    level: Optional[str] = None
+    questions_count: Optional[int] = None
+    references: Optional[List[dict]] = None
+    link_of: Optional[str] = None  # course reused from another category (same content, same progress)
     videos: Optional[List[dict]] = None
     schemas: Optional[List[dict]] = None
     order: int = 0
@@ -323,6 +331,10 @@ async def list_content(kind: Kind, parent_id: Optional[str] = None, user: Option
         if not parent_id:
             raise HTTPException(422, "parent_id requis")
         q[parent_field] = parent_id
+        if kind == "questions":  # a linked course shows the questions of its target course
+            link = await db.courses.find_one({"_id": oid(parent_id)}, {"link_of": 1}) if ObjectId.is_valid(parent_id) else None
+            if link and link.get("link_of"):
+                q[parent_field] = link["link_of"]
     if not is_admin:
         q["published"] = True
     docs = await db[kind].find(q).sort("order", 1).to_list(500)
@@ -335,6 +347,9 @@ async def list_content(kind: Kind, parent_id: Optional[str] = None, user: Option
             if not is_admin:
                 cq["published"] = True
             item["children_count"] = await db[ck].count_documents(cq)
+        if kind == "themes":  # lets the exam screen hide themes whose QCM are not written yet
+            item["questions_count"] = await db.questions.count_documents(
+                {"course_id": {"$in": await theme_course_ids(str(d["_id"]))}, "published": True})
         out.append(item)
     return out
 
@@ -345,7 +360,15 @@ async def get_content(kind: Kind, item_id: str, user: Optional[dict] = Depends(o
     doc = await db[kind].find_one({"_id": oid(item_id)})
     if not doc or (not doc.get("published") and not is_admin):
         raise HTTPException(404, "Élément introuvable")
-    item = content_out(kind, doc, with_answers=is_admin)
+    if kind == "courses" and doc.get("link_of"):
+        target = await db.courses.find_one({"_id": oid(doc["link_of"])})
+        if target:
+            item = {**content_out(kind, target, with_answers=is_admin), "id": str(doc["_id"]),
+                    "subchapter_id": doc.get("subchapter_id"), "link_of": str(target["_id"])}
+        else:
+            item = content_out(kind, doc, with_answers=is_admin)
+    else:
+        item = content_out(kind, doc, with_answers=is_admin)
     # breadcrumb
     crumbs = []
     k, d = kind, doc
@@ -365,7 +388,7 @@ async def specialty_tree(sid: str, user: Optional[dict] = Depends(optional_user)
     """Themes -> chapters -> subchapters -> courses for one specialty (titles only)."""
     is_admin = bool(user and user.get("role") == "admin")
     base = {"specialty_id": sid} if is_admin else {"specialty_id": sid, "published": True}
-    proj = {"title": 1, "order": 1, "published": 1, "description": 1,
+    proj = {"title": 1, "order": 1, "published": 1, "description": 1, "status": 1, "link_of": 1, "level": 1,
             "theme_id": 1, "chapter_id": 1, "subchapter_id": 1, "specialty_id": 1}
     themes = await db.themes.find(base, proj).sort("order", 1).to_list(500)
     chapters = await db.chapters.find(base, proj).sort("order", 1).to_list(1000)
@@ -379,7 +402,7 @@ async def specialty_tree(sid: str, user: Optional[dict] = Depends(optional_user)
         return content_out(kind, d, with_answers=False)
 
     def build_courses(sub_id):
-        return [{**s(c, "courses"), "completed": str(c["_id"]) in done}
+        return [{**s(c, "courses"), "completed": (c.get("link_of") or str(c["_id"])) in done}
                 for c in courses if c.get("subchapter_id") == sub_id]
 
     tree = []
@@ -412,7 +435,8 @@ def new_attempt(user: dict, qs: list, **extra) -> dict:
 async def theme_course_ids(theme_id: str) -> list[str]:
     ch = [str(c["_id"]) for c in await db.chapters.find({"theme_id": theme_id, "published": True}, {"_id": 1}).to_list(1000)]
     sc = [str(s["_id"]) for s in await db.subchapters.find({"chapter_id": {"$in": ch}, "published": True}, {"_id": 1}).to_list(5000)]
-    return [str(c["_id"]) for c in await db.courses.find({"subchapter_id": {"$in": sc}, "published": True}, {"_id": 1}).to_list(10000)]
+    return [c.get("link_of") or str(c["_id"]) for c in
+            await db.courses.find({"subchapter_id": {"$in": sc}, "published": True}, {"_id": 1, "link_of": 1}).to_list(10000)]
 
 
 @api.post("/attempts")
@@ -463,6 +487,9 @@ async def start_attempt(body: StartAttemptIn, user: dict = Depends(current_user)
                           course_title=f"Défi · {ch['title']}", specialty_id=ch.get("specialty_id"))
     else:
         course = await db.courses.find_one({"_id": oid(body.course_id or "")})
+        if course and course.get("link_of"):
+            course = await db.courses.find_one({"_id": oid(course["link_of"])})
+            body.course_id = str(course["_id"]) if course else body.course_id
         if not course or (not course.get("published") and user.get("role") != "admin"):
             raise HTTPException(404, "Cours introuvable")
         pool = await db.questions.find({"course_id": body.course_id, "published": True}).to_list(500)
@@ -695,6 +722,8 @@ GTO_GUIDES = [
 PATH_LEVELS = {"SUAP": [("RTN-PSC", "PSC 1"), ("PSE1", "PSE 1"), ("PSE2", "PSE 2")]
                + [(g[1], g[4]) for g in GTO_GUIDES if g[5] == "SUAP"],
                **{cat: [(g[1], g[4]) for g in GTO_GUIDES if g[5] == cat] for cat in ("INC", "SR", "FDF")}}
+for _t in CAT_THEMES:  # full catalogue: one path level per theme, after the existing ones
+    PATH_LEVELS.setdefault(_t[0], []).append((f"CAT-{_t[0]}-{_t[1]}", _t[2]))
 
 
 # ---- parcours (path): own storage (path_progress / path_levels), never fed by the free "Cours" QCMs
@@ -736,6 +765,7 @@ async def path_state(uid: str, category: str = "SUAP") -> list[dict]:
         return next((t for t in themes if t.get("source") == "RTN-PSE" and t.get("title", "").replace(" ", "").startswith(key)), None)
 
     done = set(await db.path_progress.distinct("course_id", {"user_id": uid, "validated": True}))
+    todo = {str(x["_id"]) for x in await db.courses.find({"status": "a_completer", "link_of": {"$exists": False}}, {"_id": 1}).to_list(20000)}
     lv_docs = {d["theme_id"]: d for d in await db.path_levels.find({"user_id": uid}).to_list(20)}
     levels, unlocked = [], True
     for key, short in PATH_LEVELS[category]:
@@ -747,18 +777,25 @@ async def path_state(uid: str, category: str = "SUAP") -> list[dict]:
         chs, prev_ok = [], unlocked
         for c in chapters:
             sc = [str(x["_id"]) for x in await db.subchapters.find({"chapter_id": str(c["_id"]), "published": True}, {"_id": 1}).sort("order", 1).to_list(100)]
-            cs = await db.courses.find({"subchapter_id": {"$in": sc}, "published": True}, {"_id": 1, "subchapter_id": 1, "order": 1, "title": 1}).to_list(1000)
+            cs = await db.courses.find({"subchapter_id": {"$in": sc}, "published": True},
+                                       {"_id": 1, "subchapter_id": 1, "order": 1, "title": 1, "link_of": 1}).to_list(1000)
+            # courses still to write (own status, or the target's for a linked course) are not in the path yet
+            cs = [x for x in cs if (x.get("link_of") or str(x["_id"])) not in todo]
             cs.sort(key=lambda x: (sc.index(x["subchapter_id"]), x.get("order", 0)))
             items = []
             for x in cs:
                 cid = str(x["_id"])
-                ok = cid in done
+                ok = (x.get("link_of") or cid) in done  # a linked course shares the progress of its target
                 items.append({"id": cid, "title": x.get("title"), "done": ok, "unlocked": prev_ok})
                 prev_ok = prev_ok and ok
             cids = [i["id"] for i in items]
-            chs.append({"id": str(c["_id"]), "title": c.get("title"), "total": len(cids), "done": len(done & set(cids)),
-                        "next_course_id": next((x for x in cids if x not in done), cids[0] if cids else None),
+            if not cids:
+                continue
+            chs.append({"id": str(c["_id"]), "title": c.get("title"), "total": len(cids), "done": sum(1 for i in items if i["done"]),
+                        "next_course_id": next((i["id"] for i in items if not i["done"]), cids[0]),
                         "courses": items})
+        if not chs:
+            continue  # theme whose courses are all still to write: not in the path yet
         lv = lv_docs.get(tid, {})
         validated = unlocked and bool(lv.get("validated"))
         levels.append({"theme_id": tid, "short": short, "title": t.get("title"), "chapters": chs,
@@ -797,6 +834,9 @@ async def start_path_attempt(body: StartAttemptIn, user: dict) -> dict:
         raise HTTPException(403, {"code": "no_hearts", "message": "Plus de cœurs disponibles", "next_in": h["next_in"]})
     if body.mode == "path":
         course = await db.courses.find_one({"_id": oid(body.course_id)})
+        if course.get("link_of"):  # progress is recorded on the target course, valid in every category
+            course = await db.courses.find_one({"_id": oid(course["link_of"])})
+            body.course_id = str(course["_id"])
         pool = await db.questions.find({"course_id": body.course_id, "published": True}).to_list(500)
         if not pool:
             raise HTTPException(400, "Aucune question publiée pour ce cours")
@@ -1021,6 +1061,7 @@ async def startup():
     await seed_pse_pages()
     await seed_psc()
     await seed_gto()
+    await seed_catalog()
     await seed_qcm_extra()
     await migrate_texts()
     await seed_videos()
@@ -1167,6 +1208,62 @@ async def seed_gto() -> None:
                          "published": True, "course_id": course_id, "specialty_id": sid, "source": source,
                          "created_at": now_iso()} for k, q in enumerate(item["questions"])])
         logger.info("Seeded GTO theme %s", source)
+
+
+async def seed_catalog() -> None:
+    """Full catalogue (inventory DGSCGC): categories, then each theme once -> chapters -> sub-chapters -> courses.
+    Courses start as "a_completer" with their official references; content lots fill them (seeds/catalog_ai.json).
+    Themes with link sources reuse existing courses (link_of) instead of duplicating text, QCM or progress."""
+    import json
+    seeds = ROOT_DIR / "seeds"
+    plan = json.loads((seeds / "catalog_plan.json").read_text(encoding="utf-8")) if (seeds / "catalog_plan.json").exists() else {}
+    docs = json.loads((seeds / "catalog_docs.json").read_text(encoding="utf-8"))
+    for order, (code, name, desc) in enumerate(CAT_LIST):
+        if not await db.specialties.find_one({"code": code}) and name:
+            await db.specialties.insert_one({"title": name, "code": code, "description": desc, "published": True,
+                                             "order": order, "created_at": now_iso()})
+        await db.specialties.update_one({"code": code}, {"$set": {"order": order}})
+    for t_order, (cat, code, _short, title, desc, dids, links) in sorted(enumerate(CAT_THEMES), key=lambda x: bool(x[1][6])):
+        source = f"CAT-{cat}-{code}"
+        if await db.themes.find_one({"source": source}) or (dids and f"{cat}-{code}" not in plan):
+            continue
+        if [ls for ls in links if not await db.themes.find_one({"source": ls})]:
+            continue
+        spec = await db.specialties.find_one({"code": cat})
+        base = {"published": True, "source": source, "specialty_id": str(spec["_id"]), "created_at": now_iso()}
+        tid = str((await db.themes.insert_one({**base, "order": 100 + t_order, "title": title, "description": desc})).inserted_id)
+        if links:
+            c_order = 0
+            for ls in links:
+                lt = await db.themes.find_one({"source": ls})
+                for ch in await db.chapters.find({"theme_id": str(lt["_id"])}).sort("order", 1).to_list(200):
+                    cid = str((await db.chapters.insert_one({**base, "title": ch["title"], "description": f"Repris de « {lt['title']} »",
+                                                             "order": c_order, "theme_id": tid})).inserted_id)
+                    c_order += 1
+                    for sc in await db.subchapters.find({"chapter_id": str(ch["_id"])}).sort("order", 1).to_list(200):
+                        scid = str((await db.subchapters.insert_one({**base, "title": sc["title"], "description": "",
+                                                                     "order": sc.get("order", 0), "chapter_id": cid})).inserted_id)
+                        for co in await db.courses.find({"subchapter_id": str(sc["_id"])}).sort("order", 1).to_list(500):
+                            tgt = co.get("link_of") or str(co["_id"])
+                            await db.courses.insert_one({**base, "title": co["title"], "order": co.get("order", 0), "subchapter_id": scid,
+                                                         "code": co.get("code"), "link_of": tgt, "status": co.get("status")})
+            continue
+        placeholder = {"chapters": [{"code": "GEN", "title": "Présentation", "subchapters": [{"code": "GEN", "title": "Généralités", "courses": [
+            {"code": "EMP", "title": title, "docs": [], "note": "Référentiel non fourni dans l'inventaire : contenu à compléter"}]}]}]}
+        for c_order, ch in enumerate(plan.get(f"{cat}-{code}", placeholder)["chapters"]):
+            cid = str((await db.chapters.insert_one({**base, "title": ch["title"], "description": "", "order": c_order,
+                                                     "theme_id": tid})).inserted_id)
+            for s_order, sc in enumerate(ch["subchapters"]):
+                scid = str((await db.subchapters.insert_one({**base, "title": sc["title"], "description": "", "order": s_order,
+                                                             "chapter_id": cid})).inserted_id)
+                for i, co in enumerate(sc["courses"]):
+                    refs = [{"doc": d, "title": docs[d]["title"], "type": docs[d]["type"], "url": docs[d]["url"],
+                             "status": docs[d]["status"], "pages": (co.get("pages") or {}).get(d)} for d in co.get("docs", []) if d in docs]
+                    await db.courses.insert_one({**base, "title": co["title"], "order": i, "subchapter_id": scid,
+                                                 "code": f"{ch['code']}-{sc['code']}-{co['code']}", "level": co.get("level") or "",
+                                                 "status": "a_completer", "references": refs, "note": co.get("note") or "",
+                                                 "content": "", "description": " · ".join(r["type"] for r in refs) or "Document à fournir"})
+        logger.info("Seeded catalogue theme %s", source)
 
 
 async def seed_pse_pages() -> None:

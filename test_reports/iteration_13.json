@@ -1,0 +1,45 @@
+{
+  "summary": "Iteration 13 tested catalogue lot 1 (structure only) on the backend and in the frontend at 390x844. Backend: test_catalog_lot1.py passes 27/28. Confirmed working: 9 specialties in the order SUAP, INC, JSP, PREPA, SR, FDF, SPE, EMP, DOC. Theme counts are SPE 15, EMP 13, DOC 4, JSP 3, PREPA 3, all with CAT-* sources and no duplicate sources. a_completer courses return level and references {doc,title,type,url,status,pages}. /me/path returns [] for SPE, EMP, DOC and PREPA. The old paths are unchanged (SUAP 25/117/80/15, INC 19/15/14/21/13/29, SR 26, FDF 23). The JSP path has one PSC level with 25 linked courses. Order locks still return 403. GET on a linked course returns the target's content with id = link id and link_of set. Course-mode and path-mode QCMs on a linked course use the target's questions. Progress is shared both ways: validating PSC in SUAP marks the JSP course done, and a JSP path attempt is recorded on the target. Course-mode QCM on an a_completer course returns 400. BUG FOUND AND FIXED: the linked JSP course screen showed a disabled 'Aucun QCM disponible' button, so the JSP path could not be played in the UI. Cause: GET /content/questions?parent_id=<link id> returned 0 questions. I fixed list_content so it resolves link_of. After the fix the JSP path UI works end to end: home, /path/JSP, level PSC, node, course with the course-linked badge, 'Passer au QCM', /quiz/path. Frontend: the 9 category cards render, and the new ones show 'Bientôt disponible' (JSP shows 0/1). Tapping SPE opens /path/SPE with the empty-state text. The Cours tab lists all 9 specialties, and SPE has 15 themes. The SPE course 6b351893a94d60a3f75ed89f shows course-todo, course-references with 2 rows (course-ref-0 is 80px tall and opens a new tab) and a disabled 'QCM bientôt disponible' button. SUAP regression is fine: the level cards, the course QCM, the exam screen and hearts work. Remaining issues: (1) the Cours tab tree does not mark a linked course completed when its target is done, so 'validated once = validated everywhere' is not true in the Cours tab; (2) 13 exam cards on the exam screen (SUAP GQS, INC 7-12, SR 2-3, FDF 2-5) lead to the error 'Pas encore assez de questions pour un examen blanc'; (3) a linked course copies its status from the target when it is seeded, so the PREPA (PCMD, PDOC) and SR SCOND links stay 'a_completer' and hidden from the path even after the content lots fill their targets. Deprecated packages detected: none (no expo-av, expo-barcode-scanner or expo-background-fetch).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/content/questions?parent_id=<linked course id>", "issue": "FIXED BY T1: returned [] for linked courses (questions are stored on the target), so the course screen showed a disabled 'Aucun QCM disponible' button on every JSP linked course and the JSP path could not be played from the UI. list_content now resolves link_of for kind=questions (server.py list_content)."},
+      {"endpoint": "GET /api/specialties/{sid}/tree", "issue": "'completed' is computed from str(c['_id']) only. A linked course (JSP PSC) shows completed=false while its target in SUAP is completed=true. It should use c.get('link_of') or id. The projection also leaves out status and link_of, so the Cours tab cannot show an 'à compléter' or linked badge on course rows."},
+      {"endpoint": "seed_catalog (link themes)", "issue": "Linked course docs store a copy of the target status when seeded ('status': co.get('status')). path_state filters out link docs whose status is a_completer. CAT-PREPA-PCMD (19), CAT-PREPA-PDOC (32) and CAT-SR-SCOND (28) are linked to a_completer targets, so they will stay hidden from the path after the content lots fill the targets unless those lots also update the links. Resolve the status from the target, or update the links whenever a target is filled. Courses added to a target theme later are not linked either, because seeding skips a theme once its source exists."},
+      {"endpoint": "POST /api/attempts mode=exam theme_id=<CAT theme without questions>", "issue": "Returns 400 'Pas encore assez de questions pour un examen blanc' for CAT-SUAP-GQS, CAT-INC-TOX/GAZ/ELEC/AGRI/PATR/BATI, CAT-SR-VEA/SCOND, CAT-FDF-NIV/AER/DIH/RDV and CAT-JSP-JSP/ANIM. The 400 is correct, but the exam screen still lists these themes (see frontend issues)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Exam screen (app/exam.tsx)", "issue": "13 exam cards open /quiz/exam and immediately show the error 'Pas encore assez de questions pour un examen blanc': exam-start-5 (GQS), exam-start-inc-7..12, exam-start-sr-2..3 and exam-start-fdf-2..5. Hide themes that have no questions, or show them as 'Bientôt disponible' (e.g. add a question count to /content/themes).", "testID": "exam-start-5, exam-start-inc-7..12, exam-start-sr-2..3, exam-start-fdf-2..5", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Cours tab > JSP > Secourisme du JSP (PSC)", "issue": "A course row is not shown as completed (no check icon or progress count) even when the linked target was validated in SUAP, because of the specialty tree 'completed' bug.", "affected_testIDs": ["course-row-<link id>", "chapter-<id>"]}
+    ],
+    "design_issues": [
+      {"screen": "Cours tab > theme screen (theme/[id].tsx)", "issues": ["About 1188 a_completer courses look the same as written courses in the lists. There is no 'à compléter' tag, and the user only finds out after opening the course."]},
+      {"screen": "Home / Cours tab", "issues": ["JSP, PRÉPA, SPÉCIALITÉS, EMPLOIS and DOCTRINE all use the same generic graduation-cap icon on the home page and reuse generic firefighter illustrations on the Cours tab. This works, but they look alike."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_catalog_lot1.py", "/app/backend/tests/pass_latest_path_attempt.py", "/app/test_reports/pytest/iter13_catalog.xml"],
+  "action_items": [
+    "Fix /specialties/{sid}/tree so 'completed' uses link_of when present (validated once = validated everywhere in the Cours tab). Consider adding status and link_of to the projection so rows can show 'à compléter' and linked badges.",
+    "Linked courses: resolve status (and ideally the course list) from the target at read time in path_state, or update the link docs when a content lot fills a target. Otherwise the PREPA (PCMD, PDOC) and SR SCOND links stay hidden forever.",
+    "Exam screen: hide or disable the exam cards of themes without questions (13 cards currently lead to an error screen).",
+    "Review T1's fix in server.py list_content (questions of a linked course resolve to the target). Note: an admin who creates a question while on a linked course id would attach it to the link and leave it orphaned, so redirect admin creation to the target too.",
+    "Old tests now fail as expected because the theme counts grew: test_new_categories.py::TestExams::test_specialties_active_and_tree[SR/FDF] (SR tree has 3 themes, FDF has 5) and test_iter12_fixes.py::TestThemeSource (SR sources, INC has 12 themes). Update these tests; this is not a regression."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 1360 lines (> 700). Split the seed and catalogue code (seed_catalog, GTO seeding) into modules.",
+    "start_path_attempt recomputes path_state for all 9 categories on every start (N+1 queries). It is about 0.4 s today; compute only the category that contains the course.",
+    "The SPE specialty tree payload is 418 KB, because each course carries content_out fields. Use a slimmer projection for list rows."
+  ],
+  "updated_files": ["/app/backend/server.py (list_content: questions of a linked course resolve to link_of)", "/app/backend/tests/test_catalog_lot1.py (new)", "/app/backend/tests/pass_latest_path_attempt.py (new helper)"],
+  "success_rate": {"backend": "96% (27/28; 1 failing = tree completed flag for linked courses)", "frontend": "92% (all requested flows pass after the link-questions fix; exam screen dead-end cards are an open issue)"},
+  "seed_data_creation": "TEST_ users test_<hex>@example.com (pytest) and test_ui13_d26631@example.com / Passw0rd! (UI; PSC1 course 1 validated via the JSP path). No seed or production data modified.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Linked JSP course 6b351893a94d60a3f75edcf0 -> target 6b19b2988745d9bfcc7cb28c (PSC course 1). JSP PSC level theme 6b351893a94d60a3f75edced. SPE a_completer course 6b351893a94d60a3f75ed89f (canyon, 2 refs). Run: pytest -n 0 tests/test_catalog_lot1.py. To pass a started UI attempt: python3 tests/pass_latest_path_attempt.py <email> <pwd>. Legal modal: legal-accept-button on every goto.",
+  "rca_of_issue": "Linked course QCM disabled: course/[id].tsx:111 loads /content/questions?parent_id=<route id>. For a link doc the questions live under link_of, and list_content filtered by course_id = link id, so it returned 0 questions, n=0 and the button was disabled. Fixed in the backend so every client benefits."
+}

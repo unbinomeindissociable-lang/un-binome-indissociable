@@ -87,3 +87,9 @@ Free training/revision app (French) for civil security actors (SPP, SPV, UIISC/R
 - 4 new guides (seeds/make_spec.py proposes chapter/fiche page ranges -> seeds/specs/<name>.json, build_gto.py reads them; scanned/garbled PDFs OCR'd with ocr_pdf.py):
   GDO-SSUAP (SUAP level "SSUAP" after PSE 2, 15 courses), GDO-STR incendies de structures (INC level "GDO", 29 courses incl. fiches scientifiques), GDO-SR milieu routier 2025 (SR, 26), GTO FDF (FDF, 23).
 - GTO_GUIDES tuples now carry the specialty code; PATH_LEVELS built per category (SUAP, INC, SR, FDF). Home: SR + FDF categories active; exam screen lists every category (+ "complet" exam when >1 guide). Schemas per manoeuvre generated for new guides too.
+
+## Update (2026-12-30) — Full DGSCGC catalogue, lot 1 (structure)
+- Inventory docx (140 PDF links) → /tmp/inv (manifest, downloads, OCR of scanned TOCs). seeds/catalog_docs.json (id → title/type/url/status), seeds/catalog_def.py (9 categories in order SUAP, INC, JSP, PREPA, SR, FDF, SPE, EMP, DOC + 51 themes with their documents / link sources), seeds/plan_catalog.py → seeds/catalog_plan.json (chapters → sub-chapters → courses, docs + pages per course), seed_catalog() in server.py (source CAT-<cat>-<code>; courses status "a_completer" + references; link themes copy courses as link_of).
+- link_of: course reused in another category; content, questions and progress are the target's (path, course QCM, tree completion).
+- Path: courses still "a_completer" (own or target) are hidden; levels without courses hidden. Themes expose questions_count; exam screen hides themes with < 5 questions.
+- Correspondence table: /app/memory/correspondance.md. Next lots: write content (essentiel, procedures, schemas, 10+ QCM) per theme: INC → JSP → PREPA → SR → FDF → SPE → EMP → DOC.

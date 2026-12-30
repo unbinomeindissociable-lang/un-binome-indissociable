@@ -13,9 +13,14 @@ const SUBTITLES: Record<string, string> = {
   SUAP: "Secours d’urgence et d’assistance aux personnes",
   INC: "Incendie · un niveau par guide (GTO puis doctrine GDO)",
   SR: "Secours routier · guide de doctrine opérationnelle (GDO 2025)",
-  FDF: "Feux de forêts et d’espaces naturels · guide de techniques opérationnelles",
+  FDF: "Feux de forêts et d’espaces naturels · GTO, GNR et niveaux FDF / AER / DIH",
+  JSP: "Jeunes sapeurs-pompiers et jeunes marins-pompiers",
+  PREPA: "Préparer les concours et examens professionnels",
+  SPE: "Formations spécialisées · un niveau par spécialité",
+  EMP: "Emplois opérationnels et d’encadrement",
+  DOC: "Doctrine et références du corpus DGSCGC",
 };
-const TITLES: Record<string, string> = { INC: "INCENDIE", SR: "SECOURS ROUTIER", FDF: "FEUX DE FORÊT" };
+const TITLES: Record<string, string> = { INC: "INCENDIE", SR: "SECOURS ROUTIER", FDF: "FEUX DE FORÊT", JSP: "JSP / JMP", PREPA: "PRÉPA CONCOURS PRO", SPE: "SPÉCIALITÉS", EMP: "EMPLOIS ET ENCADREMENT", DOC: "DOCTRINE ET RÉFÉRENCES" };
 
 /** Level 2: the chapters (PSC 1, PSE 1, PSE 2) of a category, each locked until the previous one is validated. */
 export default function CategoryLevels() {
@@ -40,7 +45,9 @@ export default function CategoryLevels() {
       <Animated.ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl }}>
         <Container style={{ gap: spacing.md }}>
           <Text style={styles.sub}>{SUBTITLES[String(category)] ?? ""}</Text>
-          <StateView loading={path.isLoading} error={path.error} onRetry={path.refetch} />
+          <StateView loading={path.isLoading} error={path.error} onRetry={path.refetch}
+            empty={!path.isLoading && !path.error && !levels.length}
+            emptyText="Les cours de cette catégorie sont en cours de rédaction. Leur structure et leurs références officielles sont déjà consultables dans l’onglet Cours." />
           {levels.map((l, i) => {
             const total = l.chapters.reduce((a, c) => a + c.total, 0);
             const done = l.chapters.reduce((a, c) => a + c.done, 0);

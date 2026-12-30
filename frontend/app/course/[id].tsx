@@ -1,15 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { Linking, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api, ContentItem } from "@/src/api";
-import { Button, Container, ScreenHeader, StateView } from "@/src/components/ui";
+import { Button, Container, Icon, ScreenHeader, StateView } from "@/src/components/ui";
 import { SchemaView } from "@/src/components/schema-view";
 import { OfficialPages } from "@/src/components/official-pages";
 import { SourceNote } from "@/src/components/source-note";
 import { CourseVideos } from "@/src/components/course-videos";
-import { fonts, makeStyles, radius, spacing } from "@/src/theme";
+import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
+
+const openLink = (url: string) => (Platform.OS === "web" ? window.open(url, "_blank", "noopener") : Linking.openURL(url));
 
 /** Lightweight formatting: "# " heading, "- " bullet, "| a | b |" table rows, other line = paragraph. */
 function CourseTable({ rows }: { rows: string[][] }) {
@@ -76,11 +78,35 @@ function CourseBody({ text }: { text: string }) {
   );
 }
 
+const STATUS_LABEL: Record<string, string> = { scan: "PDF scanné", absent: "lien inaccessible" };
+
+/** Official references of the course: exact title, type, pages and direct PDF link. */
+function References({ refs }: { refs: NonNullable<ContentItem["references"]> }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  return (
+    <View style={styles.refs} testID="course-references">
+      <Text style={styles.refsTitle}>Références officielles</Text>
+      {refs.map((r, i) => (
+        <Pressable key={i} onPress={() => openLink(r.url)} style={styles.refRow} testID={`course-ref-${i}`}>
+          <Icon name="file-document-outline" size={20} color={colors.brandPrimary} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.refText}><Text style={{ fontWeight: "800" }}>{r.type}</Text> · {r.title}{r.pages?.length ? ` · p. ${r.pages[0]}–${r.pages[r.pages.length - 1]}` : ""}</Text>
+            <Text style={styles.refMeta}>Source : DGSCGC, {r.title}{STATUS_LABEL[r.status] ? ` · ${STATUS_LABEL[r.status]}` : ""}</Text>
+          </View>
+          <Icon name="open-in-new" size={18} color={colors.muted} />
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
 export default function CourseScreen() {
   const { id, path } = useLocalSearchParams<{ id: string; path?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const styles = useStyles();
+  const { colors } = useTheme();
   const course = useQuery({ queryKey: ["content", "courses", id], queryFn: () => api<ContentItem>(`/content/courses/${id}`) });
   const questions = useQuery({ queryKey: ["content", "questions", id], queryFn: () => api<ContentItem[]>(`/content/questions?parent_id=${id}`) });
   const c = course.data;
@@ -96,12 +122,24 @@ export default function CourseScreen() {
           {c ? (
             <>
               {c.videos?.length ? <CourseVideos videos={c.videos} /> : null}
+              {c.status === "a_completer" ? (
+                <View style={styles.todo} testID="course-todo">
+                  <Icon name="progress-pencil" size={22} color={colors.warning} />
+                  <Text style={styles.todoText}>Contenu à compléter : la structure et les références officielles de ce cours sont prêtes, le cours et son QCM seront rédigés à partir de ces documents.</Text>
+                </View>
+              ) : null}
+              {c.link_of ? (
+                <View style={styles.linked} testID="course-linked"><Icon name="link-variant" size={18} color={colors.brandSecondary} />
+                  <Text style={styles.linkedText}>Cours partagé avec une autre catégorie : le valider une fois le valide partout.</Text></View>
+              ) : null}
+              {c.level ? <Text style={styles.levelTag}>Niveau · {c.level}</Text> : null}
               {c.description ? <View style={styles.intro}><Text style={styles.introText}>{c.description}</Text></View> : null}
               {c.schema?.etapes?.length ? <SchemaView schema={c.schema} source={c.schemas?.length ? null : c.source_doc} onPractice={() => router.push(`/manoeuvre/${id}?i=main`)} /> : null}
               {c.schemas?.map((sc, i, all) => <SchemaView key={i} index={i} schema={sc} source={i === all.length - 1 ? c.source_doc : null} onPractice={() => router.push(`/manoeuvre/${id}?i=${i}`)} />)}
               {c.pages?.length ? <OfficialPages pages={c.pages} code={c.code} dir={c.pages_dir} source={c.source_doc} /> : null}
-              {c.content ? <CourseBody text={c.content} /> : <StateView empty emptyText="Le contenu de ce cours n’a pas encore été rédigé." />}
+              {c.content ? <CourseBody text={c.content} /> : c.status === "a_completer" ? null : <StateView empty emptyText="Le contenu de ce cours n’a pas encore été rédigé." />}
               {c.source_doc ? <SourceNote text={c.source_doc} code={c.code} testID="course-source" /> : null}
+              {c.references?.length ? <References refs={c.references} /> : null}
             </>
           ) : null}
         </Container>
@@ -111,7 +149,7 @@ export default function CourseScreen() {
           <Container>
             <Button
               testID="course-start-quiz-button"
-              label={n ? "Passer au QCM" : "Aucun QCM disponible"}
+              label={n ? "Passer au QCM" : c.status === "a_completer" ? "QCM bientôt disponible" : "Aucun QCM disponible"}
               disabled={!n}
               variant="secondary"
               keepCase
@@ -126,6 +164,16 @@ export default function CourseScreen() {
 }
 
 const useStyles = makeStyles((colors) => ({
+  todo: { flexDirection: "row", gap: spacing.sm, alignItems: "flex-start", padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.warningSoft },
+  todoText: { flex: 1, fontFamily: fonts.text, fontSize: 14, lineHeight: 20, color: colors.onSurface },
+  linked: { flexDirection: "row", gap: spacing.sm, alignItems: "center", padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.brandTertiary },
+  linkedText: { flex: 1, fontFamily: fonts.text, fontSize: 13, fontWeight: "700", color: colors.onSurface },
+  levelTag: { alignSelf: "flex-start", fontFamily: fonts.text, fontWeight: "800", fontSize: 12, color: colors.onBrandSecondary, backgroundColor: colors.brandSecondary, paddingHorizontal: spacing.md, paddingVertical: 4, borderRadius: radius.pill, overflow: "hidden" },
+  refs: { gap: spacing.sm, padding: spacing.lg, borderRadius: radius.md, backgroundColor: colors.surfaceSecondary },
+  refsTitle: { fontFamily: fonts.display, fontWeight: "700", fontSize: 17, color: colors.onSurface },
+  refRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 48, paddingVertical: spacing.xs },
+  refText: { fontFamily: fonts.text, fontSize: 14, lineHeight: 20, color: colors.brandPrimary },
+  refMeta: { fontFamily: fonts.text, fontSize: 12, color: colors.onSurfaceSecondary },
   root: { flex: 1, backgroundColor: colors.surface },
   intro: { padding: spacing.lg, borderRadius: radius.md, backgroundColor: colors.brandTertiary, borderLeftWidth: 4, borderLeftColor: colors.brandPrimary },
   introText: { fontFamily: fonts.text, fontWeight: "700", fontSize: 15, lineHeight: 22, color: colors.onBrandTertiary },

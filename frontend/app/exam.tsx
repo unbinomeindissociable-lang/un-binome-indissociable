@@ -91,12 +91,12 @@ export default function ExamScreen() {
             </Animated.View>
           ) : null}
           <Text style={styles.section}>SUAP</Text>
-          {(themes.data ?? []).map((t, i) => (
+          {(themes.data ?? []).filter((t) => (t.questions_count ?? 1) >= 5).map((t, i) => (
             <ExamCard key={t.id} i={i} alt={i % 2 === 1} badge={t.source === "GDO-SSUAP" ? "GDO" : (t.title ?? "").split(" — ")[0]} title={t.source === "GDO-SSUAP" ? "Secours et soins d’urgence aux personnes" : (t.title ?? "").split(" — ")[1] ?? t.title ?? ""}
               onPress={() => startExam(`theme=${t.id}`)} testID={`exam-start-${i + 1}`} />
           ))}
           {others.map((sp, k) => {
-            const list = otherThemes[k]?.data ?? [];
+            const list = (otherThemes[k]?.data ?? []).filter((t) => (t.questions_count ?? 1) >= 5);
             const code = (sp.code ?? "").toLowerCase();
             if (!list.length) return null;
             return (
@@ -106,7 +106,7 @@ export default function ExamScreen() {
                   <ExamCard i={0} fire badge={`${list.length} guides`} title={`${sp.title} complet · questions tirées de tous les guides`}
                     onPress={() => startExam(`spec=${sp.id}`)} testID={`exam-start-${code}-all`} />
                 ) : null}
-                {list.map((t, i) => (
+                {list.filter((t) => (t.questions_count ?? 1) >= 5).map((t, i) => (
                   <ExamCard key={t.id} i={i + 1} alt={i % 2 === 0} badge={t.source?.startsWith("GDO") && t.source !== "GDO-FDF" ? "GDO" : "GTO"} title={t.title ?? ""}
                     onPress={() => startExam(`theme=${t.id}`)} testID={`exam-start-${code}-${i + 1}`} />
                 ))}

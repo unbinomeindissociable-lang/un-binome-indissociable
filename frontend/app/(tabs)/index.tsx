@@ -27,8 +27,13 @@ export type HistoryItem = { id: string; course_id: string | null; mode?: string;
 const CATEGORIES = [
   { code: "SUAP", label: "SUAP", sub: "Secours d’urgence et d’assistance aux personnes · PSC 1, PSE 1, PSE 2, doctrine SSUAP", active: true, image: IMAGES.vsav },
   { code: "INC", label: "INCENDIE", sub: "Lutte contre l’incendie · 5 GTO + doctrine incendies de structures", active: true, image: IMAGES.fpt },
+  { code: "JSP", label: "JSP / JMP", sub: "Jeunes sapeurs-pompiers · cycles JSP 1 à 4 et animateurs", active: true, image: undefined },
+  { code: "PREPA", label: "PRÉPA CONCOURS PRO", sub: "Concours et examens professionnels · cadre, commandement, doctrine", active: true, image: undefined },
   { code: "SR", label: "SECOURS ROUTIER", sub: "Opérations en milieu routier · doctrine GDO 2025", active: true, image: undefined },
-  { code: "FDF", label: "FEUX DE FORÊT", sub: "Lutte contre les feux de forêts et d’espaces naturels · GTO", active: true, image: undefined },
+  { code: "FDF", label: "FEUX DE FORÊT", sub: "Feux de forêts et d’espaces naturels · GTO, GNR, FDF 1-5, AER, DIH", active: true, image: undefined },
+  { code: "SPE", label: "SPÉCIALITÉS", sub: "15 spécialités : IBNB, canyon, cynotechnie, GRIMP, RCH, RAD, SDE, montagne, aquatique…", active: true, image: undefined },
+  { code: "EMP", label: "EMPLOIS ET ENCADREMENT", sub: "De l’équipier à la direction : activités, compétences, évaluation", active: true, image: undefined },
+  { code: "DOC", label: "DOCTRINE ET RÉFÉRENCES", sub: "GDO, GTO, GNR, PIO, vadémécums, cadre de la formation", active: true, image: undefined },
 ];
 
 export default function Home() {
