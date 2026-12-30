@@ -1,0 +1,199 @@
+{
+ "pdf": "/tmp/gdo/route.pdf",
+ "dir": "gdo-sr",
+ "ocr": null,
+ "chapters": [
+  [
+   "CON",
+   "Connaissances générales",
+   [
+    [
+     "ENV1",
+     "L'environnement (1/4)",
+     19,
+     26
+    ],
+    [
+     "ENV2",
+     "L'environnement (2/4)",
+     27,
+     34
+    ],
+    [
+     "ENV3",
+     "L'environnement (3/4)",
+     35,
+     42
+    ],
+    [
+     "ENV4",
+     "L'environnement (4/4)",
+     43,
+     50
+    ],
+    [
+     "CONC1",
+     "La conception d'un véhicule à moteur (1/2)",
+     51,
+     57
+    ],
+    [
+     "CONC2",
+     "La conception d'un véhicule à moteur (2/2)",
+     58,
+     63
+    ],
+    [
+     "MOTO1",
+     "La motorisation des véhicules (1/2)",
+     64,
+     70
+    ],
+    [
+     "MOTO2",
+     "La motorisation des véhicules (2/2)",
+     71,
+     76
+    ],
+    [
+     "SHT",
+     "Le système haute tension",
+     77,
+     83
+    ],
+    [
+     "TMD",
+     "Le transport de matières dangereuses",
+     84,
+     86
+    ],
+    [
+     "ACT",
+     "Les acteurs",
+     87,
+     90
+    ]
+   ]
+  ],
+  [
+   "DANG",
+   "Les dangers et les risques",
+   [
+    [
+     "INC1",
+     "L'incendie (1/2)",
+     92,
+     97
+    ],
+    [
+     "INC2",
+     "L'incendie (2/2)",
+     98,
+     103
+    ],
+    [
+     "ACCI",
+     "Les accidents de la circulation",
+     104,
+     107
+    ],
+    [
+     "AUTR",
+     "Les autres risques et dangers",
+     108,
+     109
+    ]
+   ]
+  ],
+  [
+   "SECU",
+   "La sécurité des intervenants",
+   [
+    [
+     "PROT",
+     "La protection des intervenants",
+     112,
+     120
+    ]
+   ]
+  ],
+  [
+   "REPO",
+   "La construction de la réponse opérationnelle",
+   [
+    [
+     "CONS",
+     "La construction de la réponse opérationnelle",
+     121,
+     127
+    ]
+   ]
+  ],
+  [
+   "COND",
+   "La conduite des opérations",
+   [
+    [
+     "ZONA",
+     "Le zonage opérationnel et la reconnaissance",
+     129,
+     132
+    ],
+    [
+     "FVEH",
+     "Les incendies de véhicules",
+     133,
+     139
+    ],
+    [
+     "FTUN",
+     "Les incendies dans les tunnels",
+     140,
+     143
+    ],
+    [
+     "DESI",
+     "La désincarcération",
+     144,
+     148
+    ],
+    [
+     "AUOP",
+     "Les autres opérations",
+     149,
+     153
+    ]
+   ]
+  ],
+  [
+   "ANNX",
+   "Annexes",
+   [
+    [
+     "ABFAD",
+     "Abréviations et fiches d'aide à la décision",
+     155,
+     162
+    ],
+    [
+     "EDPM",
+     "Sources d'énergie et EDPM",
+     163,
+     165
+    ],
+    [
+     "CONS",
+     "Conseils au requérant et EES",
+     167,
+     170
+    ],
+    [
+     "SIGN",
+     "Schémas de signalisation d'urgence",
+     171,
+     173
+    ]
+   ]
+  ]
+ ]
+}

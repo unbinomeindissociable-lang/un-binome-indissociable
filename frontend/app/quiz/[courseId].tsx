@@ -195,7 +195,7 @@ export default function Quiz() {
             <Text style={styles.instr}>
               Question {idx + 1}/{total} · {multiple ? "Plusieurs réponses possibles" : "Une seule réponse"}
             </Text>
-            <Text style={styles.prompt} testID="quiz-prompt">{q.prompt}</Text>
+            <Text style={styles.prompt} testID="quiz-prompt">{q.prompt?.replace(/ ([?!:;])/g, "\u00a0$1")}</Text>
           </Animated.View>
           <View style={{ gap: spacing.md }} key={`opts-${q.id}`}>
             {(q.options ?? []).map((o, i) => (

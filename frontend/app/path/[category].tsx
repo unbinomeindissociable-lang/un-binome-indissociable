@@ -11,8 +11,11 @@ import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 const SUBTITLES: Record<string, string> = {
   SUAP: "Secours d’urgence et d’assistance aux personnes",
-  INC: "Incendie · un niveau par guide de techniques opérationnelles (GTO)",
+  INC: "Incendie · un niveau par guide (GTO puis doctrine GDO)",
+  SR: "Secours routier · guide de doctrine opérationnelle (GDO 2025)",
+  FDF: "Feux de forêts et d’espaces naturels · guide de techniques opérationnelles",
 };
+const TITLES: Record<string, string> = { INC: "INCENDIE", SR: "SECOURS ROUTIER", FDF: "FEUX DE FORÊT" };
 
 /** Level 2: the chapters (PSC 1, PSE 1, PSE 2) of a category, each locked until the previous one is validated. */
 export default function CategoryLevels() {
@@ -33,7 +36,7 @@ export default function CategoryLevels() {
 
   return (
     <View style={styles.root} testID="category-levels-screen">
-      <Stack.Screen options={{ headerShown: true, title: category === "INC" ? "INCENDIE" : String(category) }} />
+      <Stack.Screen options={{ headerShown: true, title: TITLES[String(category)] ?? String(category) }} />
       <Animated.ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl }}>
         <Container style={{ gap: spacing.md }}>
           <Text style={styles.sub}>{SUBTITLES[String(category)] ?? ""}</Text>

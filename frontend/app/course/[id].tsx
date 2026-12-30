@@ -24,12 +24,22 @@ function CourseTable({ rows }: { rows: string[][] }) {
         {[head, ...body].map((r, i) => (
           <View key={i} style={[styles.tr, i === 0 && styles.th, i > 0 && i % 2 === 0 && styles.trAlt]}>
             {r.map((cell, k) => (
-              <Text key={k} style={[styles.td, { width: cellW }, i === 0 && styles.thText]}>{cell}</Text>
+              <Rich key={k} text={cell} style={[styles.td, { width: cellW }, i === 0 && styles.thText]} />
             ))}
           </View>
         ))}
       </View>
     </ScrollView>
+  );
+}
+
+/** Inline **bold** spans. */
+function Rich({ text, style }: { text: string; style: any }) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean);
+  return (
+    <Text style={style}>
+      {parts.map((p, k) => (p.startsWith("**") && p.endsWith("**") ? <Text key={k} style={{ fontWeight: "800" }}>{p.slice(2, -2)}</Text> : p))}
+    </Text>
   );
 }
 
@@ -51,15 +61,16 @@ function CourseBody({ text }: { text: string }) {
       {blocks.map((b, i) => {
         if (b.t === "table") return <CourseTable key={i} rows={b.rows} />;
         const l = b.l;
-        if (l.startsWith("# ")) return <Text key={i} style={styles.h}>{l.slice(2)}</Text>;
-        if (l.startsWith("- "))
+        const h = /^(#{1,4})\s+(.*)$/.exec(l);
+        if (h) return <Text key={i} style={h[1].length === 1 ? styles.h : styles.h2}>{h[2].replace(/\*\*/g, "")}</Text>;
+        if (/^[-*•]\s+/.test(l))
           return (
             <View key={i} style={styles.bulletRow}>
               <View style={styles.dot} />
-              <Text style={[styles.p, { flex: 1 }]}>{l.slice(2)}</Text>
+              <Rich text={l.replace(/^[-*•]\s+/, "")} style={[styles.p, { flex: 1 }]} />
             </View>
           );
-        return <Text key={i} style={styles.p}>{l}</Text>;
+        return <Rich key={i} text={l} style={styles.p} />;
       })}
     </View>
   );
@@ -119,6 +130,7 @@ const useStyles = makeStyles((colors) => ({
   intro: { padding: spacing.lg, borderRadius: radius.md, backgroundColor: colors.brandTertiary, borderLeftWidth: 4, borderLeftColor: colors.brandPrimary },
   introText: { fontFamily: fonts.text, fontWeight: "700", fontSize: 15, lineHeight: 22, color: colors.onBrandTertiary },
   h: { fontFamily: fonts.display, fontWeight: "600", fontSize: 21, color: colors.brandPrimary, marginTop: spacing.sm },
+  h2: { fontFamily: fonts.display, fontWeight: "600", fontSize: 17, color: colors.brandPrimary, marginTop: spacing.sm },
   p: { fontFamily: fonts.text, fontSize: 16, lineHeight: 25, color: colors.onSurfaceSecondary },
   bulletRow: { flexDirection: "row", gap: spacing.md, alignItems: "flex-start" },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.brandSecondary, marginTop: 9 },

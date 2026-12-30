@@ -4,7 +4,7 @@ import { Modal, ScrollView, Text, View } from "react-native";
 import { Button, Icon } from "@/src/components/ui";
 import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
-export const DISCLAIMER = "Cette application ne remplace pas une formation officielle aux premiers secours : elle sert uniquement d’aide à la révision.";
+export const DISCLAIMER = "Cette application ne remplace pas une formation officielle (secourisme, incendie, secours routier, feux de forêt) : elle sert uniquement d’aide à la révision.";
 
 /** Pop-up shown at every app launch; the learner must accept it to continue. */
 export function LegalGate() {

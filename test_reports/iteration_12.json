@@ -1,0 +1,31 @@
+{
+  "summary": "Iteration 12: retest of the iteration-11 fixes plus light regression. Backend: test_iter12_fixes.py and test_new_categories.py passed 33/33. Fixes confirmed: every theme now returns 'source' (inc-6 is GDO-STR, SR is GDO-SR, FDF is GDO-FDF, SUAP includes GDO-SSUAP). All 23 FDF course descriptions start with 'GTO «' and SR descriptions start with 'GDO «'. A Python copy of the renderer, run on every published course, finds no '**' or '#' left in paragraphs, headings or bullets (only 2 footnote lines in GTO-ETE start with a single '*', which is expected). Frontend at 390x844, no JS errors: 9 sample courses (SR, FDF, STR, SSUAP, ETE, SOP, VEN, MV, SMS) show no '#' lines, render bold spans, and SR shows 8 sub-headings. Exam badges are correct: exam-start-4 shows 'GDO' with the title 'Secours et soins d’urgence aux personnes', exam-start-inc-6 and exam-start-sr-1 show 'GDO', inc-1..5 and fdf-1 show 'GTO'. The SR exam starts with a 29:56 timer and 1/30. The disclaimer in the home banner and the legal modal mentions secourisme, incendie, secours routier and feux de forêt. Home categories show 0/4, 0/6, 0/1 and 0/1. Path SR/FDF: the level cards and maps open. The pull-to-refresh fix was checked in code only (index.tsx:81 now refetches stats, path and all other category paths); it was not tested in the web preview. One problem remains: markdown table cells are rendered as raw text, so '**bold**' inside tables is visible as literal '**' (22 table lines in 6 courses, seen on GTO-SMS). No deprecated Expo packages.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CourseTable (app/course/[id].tsx:27)", "issue": "Table cells render {cell} as raw text, not through Rich, so '**Comportement**' and '**État physique**' show literal asterisks. 22 table lines in 6 courses are affected: GDO-FDF 'L'autodéfense des unités organiques', GDO-SR 'La construction de la réponse opérationnelle', GDO-STR 'De l'analyse de la situation à la définition des actions de lutte', GTO-MV 'Les temps de recherche', GTO-SMS 'Les grands principes des sauvetages et mises en sécurité', GTO-VEN 'Ventilation des gros volumes'.", "testID": "course-table", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Quiz (SR exam)", "issues": ["The French '?' wraps alone onto its own line at the end of a question. Use a non-breaking space (\\u00A0) before '?', '!' and ':' in the prompts (minor)."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_iter12_fixes.py", "/app/backend/tests/test_new_categories.py", "/app/test_reports/pytest/pytest_iter12.xml"],
+  "action_items": [
+    "MEDIUM: In app/course/[id].tsx CourseTable, render each cell with <Rich text={cell} style={[styles.td, {width: cellW}, i === 0 && styles.thText]} /> (Rich already exists), or strip '**' from cells, so bold markers inside tables are no longer visible.",
+    "LOW (optional): Add non-breaking spaces before '?' in French question prompts to avoid an orphan '?' line."
+  ],
+  "critical_code_review_comments": [
+    "Rich uses /\\*\\*[^*]+\\*\\*/, so a bold span containing a single '*' would not be parsed. No current content is affected.",
+    "The FDF prefix is hardcoded as a special case in seed_gto (source == 'GDO-FDF') and in the exam.tsx badge logic. A per-guide 'kind' field (GTO/GDO) in GTO_GUIDES would avoid duplicating this rule.",
+    "server.py is still 1270 lines and should be split into routers."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter12_fixes.py"],
+  "success_rate": {"backend": "100% (33/33)", "frontend": "~95% (all requested fixes verified; table-cell bold markers remain)"},
+  "seed_data_creation": "Reused TEST_ user test_ui11_725762@example.com / Passw0rd!. The pytest fixture created random test_<hex>@example.com users (pseudo TEST_cat). One SR exam attempt was started for TEST_ui11. No seed or production data was modified.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login via /login (the landing page is at /). The legal modal appears on every page.goto (legal-accept-button). Sample course ids: SR 6b305ef86ded01c6acad8544, FDF 6b305ef86ded01c6acad87a7, STR 6b30605df141570b330270e6, SSUAP 6b305ef86ded01c6acad83de, SMS (has a table with **) 6b30455c4cf67f7f341e0b9a. The selector [data-testid^=path-node-] counts N+1 elements on the level map.",
+  "rca_of_issue": "Table bold: CourseBody sends '|' lines to CourseTable, which renders <Text>{cell}</Text> without inline-bold parsing. The seed AI content uses '| **Label** | … |' in some tables."
+}

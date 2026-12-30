@@ -82,3 +82,8 @@ Free training/revision app (French) for civil security actors (SPP, SPV, UIISC/R
 ## Update (2026-12-27 b) — guided manoeuvre mode + INCENDIE mock exam
 - /manoeuvre/[courseId]?i=main|<n>: prep (matériel, rôles, best time) → one step per screen (big pictogram, detail, next hint, progress bar, stopwatch) → finish (time, best time stored locally `man_best_<course>_<i>`, vigilance checklist, Recommencer). Entry: "Mode manœuvre guidée" button on every step schema.
 - Exam: POST /attempts {mode:"exam", specialty_id} = 30 questions from all themes of a specialty; exam screen has SUAP section + INCENDIE section (INCENDIE complet + one card per GTO). Quiz param ?spec=.
+
+## Update (2026-12-27 c) — all categories complete
+- 4 new guides (seeds/make_spec.py proposes chapter/fiche page ranges -> seeds/specs/<name>.json, build_gto.py reads them; scanned/garbled PDFs OCR'd with ocr_pdf.py):
+  GDO-SSUAP (SUAP level "SSUAP" after PSE 2, 15 courses), GDO-STR incendies de structures (INC level "GDO", 29 courses incl. fiches scientifiques), GDO-SR milieu routier 2025 (SR, 26), GTO FDF (FDF, 23).
+- GTO_GUIDES tuples now carry the specialty code; PATH_LEVELS built per category (SUAP, INC, SR, FDF). Home: SR + FDF categories active; exam screen lists every category (+ "complet" exam when >1 guide). Schemas per manoeuvre generated for new guides too.

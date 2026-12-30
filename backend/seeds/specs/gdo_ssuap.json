@@ -1,0 +1,133 @@
+{
+ "pdf": "/tmp/gdo/ssuap.pdf",
+ "dir": "gdo-ssuap",
+ "ocr": "/tmp/gdo/ssuap_ocr.json",
+ "chapters": [
+  [
+   "CON",
+   "Connaissances générales",
+   [
+    [
+     "ENV",
+     "L'environnement · Le secours et le soin d'urgence aux personnes",
+     15,
+     18
+    ],
+    [
+     "AMU",
+     "L'aide médicale urgente · La notion de carence ambulancière · La victime",
+     19,
+     23
+    ],
+    [
+     "ACT",
+     "Les acteurs",
+     24,
+     25
+    ]
+   ]
+  ],
+  [
+   "DAN",
+   "Les dangers et les risques",
+   [
+    [
+     "RINF",
+     "Le risque infectieux · Le risque de blessures · Le risque psychologique · Le risque d'agression · Le risque de troubles musculo-squelettiques",
+     27,
+     29
+    ],
+    [
+     "RROU",
+     "Le risque routier · Le risque juridique",
+     29,
+     30
+    ]
+   ]
+  ],
+  [
+   "SEC",
+   "La sécurité des intervenants",
+   [
+    [
+     "SCOL",
+     "La sécurité collective",
+     31,
+     34
+    ],
+    [
+     "SIND",
+     "La sécurité individuelle",
+     35,
+     36
+    ]
+   ]
+  ],
+  [
+   "REP",
+   "La construction de la réponse opérationnelle",
+   [
+    [
+     "SIT",
+     "Les situations envisageables · Les documents opérationnels · La réponse opérationnelle",
+     37,
+     39
+    ],
+    [
+     "PRIS",
+     "La prise d'appel et l'engagement des secours",
+     39,
+     44
+    ]
+   ]
+  ],
+  [
+   "OPE",
+   "La conduite des opérations",
+   [
+    [
+     "ZON",
+     "Le zonage opérationnel",
+     45,
+     47
+    ],
+    [
+     "PRIN",
+     "Les principes opérationnels",
+     48,
+     51
+    ],
+    [
+     "SPAR1",
+     "Les situations particulières (1/2)",
+     52,
+     57
+    ],
+    [
+     "SPAR2",
+     "Les situations particulières (2/2)",
+     58,
+     62
+    ],
+    [
+     "TRAC",
+     "La préservation des traces et indices · Les interventions face à de nombreuses victimes",
+     62,
+     66
+    ]
+   ]
+  ],
+  [
+   "ANN",
+   "Annexes",
+   [
+    [
+     "ABRE",
+     "Abréviations utilisées dans ce guide · Conseils aux requérants",
+     67,
+     70
+    ]
+   ]
+  ]
+ ]
+}

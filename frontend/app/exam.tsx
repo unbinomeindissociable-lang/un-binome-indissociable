@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
@@ -19,16 +19,17 @@ export default function ExamScreen() {
   const styles = useStyles();
   const specs = useQuery({ queryKey: ["content", "specialties"], queryFn: () => api<ContentItem[]>("/content/specialties") });
   const suap = specs.data?.find((s) => s.code === "SUAP");
-  const inc = specs.data?.find((s) => s.code === "INC");
+  const others = (specs.data ?? []).filter((s) => ["INC", "SR", "FDF"].includes(s.code ?? ""));
   const themes = useQuery({
     queryKey: ["content", "themes", suap?.id],
     enabled: !!suap,
     queryFn: () => api<ContentItem[]>(`/content/themes?parent_id=${suap!.id}`),
   });
-  const incThemes = useQuery({
-    queryKey: ["content", "themes", inc?.id],
-    enabled: !!inc,
-    queryFn: () => api<ContentItem[]>(`/content/themes?parent_id=${inc!.id}`),
+  const otherThemes = useQueries({
+    queries: others.map((sp) => ({
+      queryKey: ["content", "themes", sp.id],
+      queryFn: () => api<ContentItem[]>(`/content/themes?parent_id=${sp.id}`),
+    })),
   });
 
   const [locked, setLocked] = useState<string | null>(null);
@@ -64,7 +65,7 @@ export default function ExamScreen() {
 
   return (
     <View style={styles.root} testID="exam-screen">
-      <ScreenHeader title="Examen blanc" subtitle="SUAP · INCENDIE" onBack={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)"))} />
+      <ScreenHeader title="Examen blanc" subtitle="SUAP · INCENDIE · SR · FDF" onBack={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)"))} />
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xl }}>
         <Container style={{ gap: spacing.lg }}>
           <View style={styles.rules}>
@@ -79,7 +80,7 @@ export default function ExamScreen() {
               </View>
             ))}
           </View>
-          <StateView loading={specs.isLoading || themes.isLoading} error={specs.error || themes.error || incThemes.error} empty={!!themes.data && themes.data.length === 0} emptyText="Aucun niveau disponible." />
+          <StateView loading={specs.isLoading || themes.isLoading} error={specs.error || themes.error} empty={!!themes.data && themes.data.length === 0} emptyText="Aucun niveau disponible." />
           {locked ? (
             <Animated.View entering={FadeInDown.springify()} style={styles.unlock} testID="exam-unlock-card">
               <Icon name="play-circle-outline" size={32} color={colors.brandPrimary} />
@@ -91,20 +92,27 @@ export default function ExamScreen() {
           ) : null}
           <Text style={styles.section}>SUAP</Text>
           {(themes.data ?? []).map((t, i) => (
-            <ExamCard key={t.id} i={i} alt={i % 2 === 1} badge={(t.title ?? "").split(" — ")[0]} title={(t.title ?? "").split(" — ")[1] ?? t.title ?? ""}
+            <ExamCard key={t.id} i={i} alt={i % 2 === 1} badge={t.source === "GDO-SSUAP" ? "GDO" : (t.title ?? "").split(" — ")[0]} title={t.source === "GDO-SSUAP" ? "Secours et soins d’urgence aux personnes" : (t.title ?? "").split(" — ")[1] ?? t.title ?? ""}
               onPress={() => startExam(`theme=${t.id}`)} testID={`exam-start-${i + 1}`} />
           ))}
-          {inc && (incThemes.data ?? []).length ? (
-            <>
-              <Text style={styles.section}>INCENDIE</Text>
-              <ExamCard i={0} fire badge="5 GTO" title="INCENDIE complet · questions tirées de tous les guides"
-                onPress={() => startExam(`spec=${inc.id}`)} testID="exam-start-inc-all" />
-              {(incThemes.data ?? []).map((t, i) => (
-                <ExamCard key={t.id} i={i + 1} alt={i % 2 === 0} badge="GTO" title={t.title ?? ""}
-                  onPress={() => startExam(`theme=${t.id}`)} testID={`exam-start-inc-${i + 1}`} />
-              ))}
-            </>
-          ) : null}
+          {others.map((sp, k) => {
+            const list = otherThemes[k]?.data ?? [];
+            const code = (sp.code ?? "").toLowerCase();
+            if (!list.length) return null;
+            return (
+              <View key={sp.id} style={{ gap: spacing.lg }}>
+                <Text style={styles.section}>{sp.title}</Text>
+                {list.length > 1 ? (
+                  <ExamCard i={0} fire badge={`${list.length} guides`} title={`${sp.title} complet · questions tirées de tous les guides`}
+                    onPress={() => startExam(`spec=${sp.id}`)} testID={`exam-start-${code}-all`} />
+                ) : null}
+                {list.map((t, i) => (
+                  <ExamCard key={t.id} i={i + 1} alt={i % 2 === 0} badge={t.source?.startsWith("GDO") && t.source !== "GDO-FDF" ? "GDO" : "GTO"} title={t.title ?? ""}
+                    onPress={() => startExam(`theme=${t.id}`)} testID={`exam-start-${code}-${i + 1}`} />
+                ))}
+              </View>
+            );
+          })}
         </Container>
       </ScrollView>
     </View>

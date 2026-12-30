@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -25,9 +25,10 @@ export type Stats = {
 export type HistoryItem = { id: string; course_id: string | null; mode?: string; course_title: string; score: number; total: number; percent: number; created_at: string };
 
 const CATEGORIES = [
-  { code: "SUAP", label: "SUAP", sub: "Secours d’urgence et d’assistance aux personnes · PSC 1, PSE 1, PSE 2", active: true, image: IMAGES.vsav },
-  { code: "INC", label: "INCENDIE", sub: "Lutte contre l’incendie · 5 guides de techniques opérationnelles (GTO)", active: true, image: IMAGES.fpt },
-  { code: "SR", label: "SR", sub: "Secours routier", active: false, image: undefined },
+  { code: "SUAP", label: "SUAP", sub: "Secours d’urgence et d’assistance aux personnes · PSC 1, PSE 1, PSE 2, doctrine SSUAP", active: true, image: IMAGES.vsav },
+  { code: "INC", label: "INCENDIE", sub: "Lutte contre l’incendie · 5 GTO + doctrine incendies de structures", active: true, image: IMAGES.fpt },
+  { code: "SR", label: "SECOURS ROUTIER", sub: "Opérations en milieu routier · doctrine GDO 2025", active: true, image: undefined },
+  { code: "FDF", label: "FEUX DE FORÊT", sub: "Lutte contre les feux de forêts et d’espaces naturels · GTO", active: true, image: undefined },
 ];
 
 export default function Home() {
@@ -47,10 +48,19 @@ export default function Home() {
   });
   const s = stats.data;
 
-  const inc = useQuery({ queryKey: ["me", "path", "INC"], queryFn: () => api<{ levels: PathLevel[] }>("/me/path?category=INC") });
+  const others = useQueries({
+    queries: CATEGORIES.filter((c) => c.code !== "SUAP").map((c) => ({
+      queryKey: ["me", "path", c.code],
+      queryFn: () => api<{ levels: PathLevel[] }>(`/me/path?category=${c.code}`),
+    })),
+  });
   const levels = path.data?.levels ?? [];
-  const incLevels = inc.data?.levels ?? [];
-  const validated = levels.filter((l) => l.validated).length;
+  const levelsOf = (code: string) => (code === "SUAP" ? levels : others[CATEGORIES.findIndex((c) => c.code === code) - 1]?.data?.levels ?? []);
+  const progress = (code: string) => {
+    const l = levelsOf(code);
+    const n = l.filter((x) => x.validated).length;
+    return l.length ? `${n}/${l.length} niveau${l.length > 1 ? "x" : ""} validé${n > 1 ? "s" : ""}` : "Bientôt disponible";
+  };
 
   return (
     <View style={styles.root} testID="dashboard-screen">
@@ -68,7 +78,7 @@ export default function Home() {
 
       <ScrollView
         contentContainerStyle={{ padding: spacing.lg, paddingBottom: bottomChrome + spacing.xl }}
-        refreshControl={<RefreshControl refreshing={path.isRefetching} onRefresh={() => { stats.refetch(); path.refetch(); }} />}
+        refreshControl={<RefreshControl refreshing={path.isRefetching} onRefresh={() => { stats.refetch(); path.refetch(); others.forEach((o) => o.refetch()); }} />}
       >
         <Container style={{ gap: spacing.lg }}>
           <DisclaimerBanner testID="home-disclaimer" />
@@ -87,7 +97,7 @@ export default function Home() {
                     <Text style={styles.catSub} numberOfLines={3}>{c.sub}</Text>
                     {c.active ? (
                       <Text style={styles.catProgress} testID={`category-${c.code}-progress`}>
-                        {c.code === "SUAP" ? `${validated}/${levels.length} niveaux validés` : !incLevels.length ? "Guides de techniques opérationnelles" : `${incLevels.filter((l) => l.validated).length}/${incLevels.length} guide${incLevels.length > 1 ? "s" : ""} validé${incLevels.length > 1 ? "s" : ""}`}
+                        {progress(c.code)}
                       </Text>
                     ) : (
                       <View style={styles.soonPill}><Icon name="lock" size={12} color={colors.muted} /><Text style={styles.soon}>Bientôt</Text></View>
@@ -105,7 +115,7 @@ export default function Home() {
             <>
               <Text style={styles.section}>S’entraîner</Text>
               <View style={styles.modes}>
-                <ModeCard icon="timer-outline" title="Examen blanc" text="SUAP ou INCENDIE · 30 min" onPress={() => router.push("/exam")} testID="mode-exam" />
+                <ModeCard icon="timer-outline" title="Examen blanc" text="Toutes catégories · 30 min" onPress={() => router.push("/exam")} testID="mode-exam" />
                 <ModeCard icon="restore" title="Mes erreurs" text={s.to_review ? `${s.to_review} à revoir` : "Rien à revoir"} badge={s.to_review} onPress={() => router.push("/quiz/review")} disabled={!s.to_review} testID="mode-review" />
                 <ModeCard icon="sword-cross" title="Défi Binôme" text="Rejoindre / voir" onPress={() => router.push("/challenge")} testID="mode-challenge" />
               </View>

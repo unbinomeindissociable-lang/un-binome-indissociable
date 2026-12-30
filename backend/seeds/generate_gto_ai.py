@@ -22,7 +22,7 @@ SRC = ROOT / f"{NAME}.json"
 OUT = ROOT / f"{NAME}_ai.json"
 TARGET = 22
 
-SYSTEM_COURSE = """Tu es formateur sapeur-pompier (incendie) expert des guides de techniques opérationnelles (GTO) de la DGSCGC.
+SYSTEM_COURSE = """Tu es formateur sapeur-pompier expert des guides de doctrine (GDO) et de techniques opérationnelles (GTO) de la DGSCGC.
 À partir d'une fiche officielle, tu produis un support de révision CONCIS et FIDÈLE au texte (n'invente rien, aucune
 information absente de la fiche), exactement dans le style des cours SUAP de l'application :
 - le cours s'ouvre par une ligne '# Définition' (ou '# Objectif') suivie d'1 à 2 phrases,
@@ -34,7 +34,7 @@ information absente de la fiche), exactement dans le style des cours SUAP de l'a
 Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour :
 {"essentiel": "...", "schema": {"titre": "titre court", "type": "etapes", "etapes": [{"titre": "étape courte (max 6 mots)", "detail": "précision en 1 phrase"}]} ou null si la fiche ne décrit aucune manœuvre/procédure (3 à 7 étapes dans l'ordre de réalisation ou de décision)}"""
 
-SYSTEM_QCM = """Tu es formateur sapeur-pompier et tu rédiges des QCM de révision FIDÈLES au guide de techniques opérationnelles
+SYSTEM_QCM = """Tu es formateur sapeur-pompier et tu rédiges des QCM de révision FIDÈLES au guide (GDO ou GTO)
 fourni (DGSCGC). N'invente aucune information absente de la fiche. Style identique aux QCM SUAP de l'application.
 Réponds UNIQUEMENT avec un tableau JSON valide, sans texte autour :
 [{"prompt": "question", "options": [{"text": "...", "correct": true/false}], "explanation": "explication courte (1-2 phrases) basée sur la fiche"}]

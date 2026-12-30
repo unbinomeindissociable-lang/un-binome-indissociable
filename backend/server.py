@@ -154,6 +154,7 @@ class ContentOut(BaseDocument):
     pages: Optional[List[int]] = None
     pages_dir: Optional[str] = None
     source_doc: Optional[str] = None
+    source: Optional[str] = None
     videos: Optional[List[dict]] = None
     schemas: Optional[List[dict]] = None
     order: int = 0
@@ -672,19 +673,28 @@ async def my_stats(user: dict = Depends(current_user)):
 # INCENDIE guides (GTO): seed file name, source key, theme title, description, short label for the path
 GTO_GUIDES = [
     ("gto_ete", "GTO-ETE", "Établissements et techniques d'extinction",
-     "Ressources en eau, établissements de tuyaux et techniques d'extinction des feux de structures (GTO 2018).", "ETE"),
+     "Ressources en eau, établissements de tuyaux et techniques d'extinction des feux de structures (GTO 2018).", "ETE", "INC"),
     ("gto_mv", "GTO-MV", "Engagement en milieu vicié",
-     "Appareils respiratoires, rôles du binôme et du contrôleur, techniques d'engagement et de recherche (GTO 2023).", "ARI"),
+     "Appareils respiratoires, rôles du binôme et du contrôleur, techniques d'engagement et de recherche (GTO 2023).", "ARI", "INC"),
     ("gto_sms", "GTO-SMS", "Sauvetages et mises en sécurité",
-     "Matériels de sauvetage, dégagements d'urgence, échelles à mains, LSPCC et moyens élévateurs aériens (GTO 2024).", "SMS"),
+     "Matériels de sauvetage, dégagements d'urgence, échelles à mains, LSPCC et moyens élévateurs aériens (GTO 2024).", "SMS", "INC"),
     ("gto_ven", "GTO-VEN", "Ventilation opérationnelle",
-     "Ventiler pour protéger, désenfumer ou attaquer le feu, et les situations particulières (GTO 2019).", "VENT"),
+     "Ventiler pour protéger, désenfumer ou attaquer le feu, et les situations particulières (GTO 2019).", "VENT", "INC"),
     ("gto_sop", "GTO-SOP", "Sauvegarde opérationnelle",
-     "Sécurité en opération, techniques d'auto-sauvetage et sauvetage du sauveteur (GTO 2024).", "SAUV"),
+     "Sécurité en opération, techniques d'auto-sauvetage et sauvetage du sauveteur (GTO 2024).", "SAUV", "INC"),
+    ("gdo_str", "GDO-STR", "Interventions sur les incendies de structures",
+     "Doctrine : connaissances, prévention, tactique, techniques, sécurité et manœuvres sur feux de structures (GDO).", "GDO", "INC"),
+    ("gdo_ssuap", "GDO-SSUAP", "Doctrine SSUAP — secours et soins d'urgence aux personnes",
+     "Doctrine : environnement, dangers, sécurité des intervenants, réponse et conduite des opérations SSUAP (GDO).", "SSUAP", "SUAP"),
+    ("gdo_sr", "GDO-SR", "Opérations en milieu routier",
+     "Doctrine 2025 : véhicules et énergies, dangers, sécurité des intervenants et conduite des opérations routières (GDO).", "SR", "SR"),
+    ("gdo_fdf", "GDO-FDF", "Lutte contre les feux de forêts et d'espaces naturels",
+     "Matériels, sécurité, établissements, manœuvres en unités organiques et feux tactiques (GTO FDF).", "FDF", "FDF"),
 ]
 
-PATH_LEVELS = {"SUAP": [("RTN-PSC", "PSC 1"), ("PSE1", "PSE 1"), ("PSE2", "PSE 2")],
-               "INC": [(g[1], g[4]) for g in GTO_GUIDES]}
+PATH_LEVELS = {"SUAP": [("RTN-PSC", "PSC 1"), ("PSE1", "PSE 1"), ("PSE2", "PSE 2")]
+               + [(g[1], g[4]) for g in GTO_GUIDES if g[5] == "SUAP"],
+               **{cat: [(g[1], g[4]) for g in GTO_GUIDES if g[5] == cat] for cat in ("INC", "SR", "FDF")}}
 
 
 # ---- parcours (path): own storage (path_progress / path_levels), never fed by the free "Cours" QCMs
@@ -967,6 +977,10 @@ SOURCES = {
     "RTN-PSE": "Référentiel technique national de premiers secours en équipe, édition juillet 2026, DGSCGC",
     "RTN-PSC": "Référentiel technique national de premiers secours citoyen, édition juillet 2026, DGSCGC",
     "GTO-ETE": "Guide de techniques opérationnelles « Établissements et techniques d'extinction », 29 août 2018, DGSCGC",
+    "GDO-STR": "Guide de doctrine opérationnelle « Interventions sur les incendies de structures », version du 16 avril 2018, DGSCGC",
+    "GDO-SSUAP": "Guide de doctrine opérationnelle « Secours et soins d'urgence aux personnes », V1.1, novembre 2022, DGSCGC",
+    "GDO-SR": "Guide de doctrine opérationnelle « Opérations en milieu routier », 2025, DGSCGC",
+    "GDO-FDF": "Guide de techniques opérationnelles « Lutte contre les feux de forêts et d'espaces naturels », 1re édition, février 2021, DGSCGC",
     "GTO-MV": "Guide de techniques opérationnelles « Engagement en milieu vicié », 2e édition, septembre 2023, DGSCGC",
     "GTO-SMS": "Guide de techniques opérationnelles « Sauvetages et mises en sécurité », version 2, 2024, DGSCGC",
     "GTO-VEN": "Guide de techniques opérationnelles « Ventilation opérationnelle », avril 2019, DGSCGC",
@@ -1112,13 +1126,15 @@ async def seed_psc() -> None:
 
 
 async def seed_gto() -> None:
-    """Import each INCENDIE GTO guide once as a theme: chapters -> subchapters -> courses with schema, QCM, pages."""
+    """Import each GTO/GDO guide once as a theme of its specialty: chapters -> subchapters -> courses (schema, QCM, pages)."""
     import json
-    inc = await db.specialties.find_one({"code": "INC"})
-    if not inc:
-        return
-    sid = str(inc["_id"])
-    for order, (name, source, title, desc, _short) in enumerate(GTO_GUIDES):
+    for order, (name, source, title, desc, _short, cat) in enumerate(GTO_GUIDES):
+        spec = await db.specialties.find_one({"code": cat})
+        if not spec:
+            continue
+        sid = str(spec["_id"])
+        if cat == "SUAP":
+            order += 10  # after PSC / PSE
         seeds = ROOT_DIR / "seeds"
         if await db.themes.find_one({"source": source}) or not (seeds / f"{name}_ai.json").exists():
             continue
@@ -1143,7 +1159,7 @@ async def seed_gto() -> None:
                         continue
                     course_id = str((await db.courses.insert_one({
                         **base, "title": f["title"], "order": i, "subchapter_id": scid, "code": f["code"],
-                        "description": f"GTO « {title} » · pages {f['pages'][0]} à {f['pages'][-1]}",
+                        "description": f"{'GTO' if source == 'GDO-FDF' else source.split('-')[0]} « {title} » · pages {f['pages'][0]} à {f['pages'][-1]}",
                         "content": item["essentiel"], "schema": item.get("schema"), "pages": f["pages"],
                         "pages_dir": source.lower(), "source_doc": SOURCES[source], "ai_v": PSE_AI_VERSION})).inserted_id)
                     await db.questions.insert_many([

@@ -1,0 +1,187 @@
+{
+ "pdf": "/tmp/gdo/fdf.pdf",
+ "dir": "gdo-fdf",
+ "ocr": null,
+ "chapters": [
+  [
+   "MAT",
+   "Les matériels et les moyens de lutte",
+   [
+    [
+     "ENGI",
+     "Les engins de lutte et d'appui",
+     17,
+     20
+    ],
+    [
+     "UORG",
+     "Les unités organiques",
+     21,
+     23
+    ],
+    [
+     "MSPE",
+     "Les moyens opérationnels spécialisés",
+     24,
+     29
+    ],
+    [
+     "MLUT",
+     "Les différents matériels utilisés lors des opérations de lutte",
+     30,
+     33
+    ]
+   ]
+  ],
+  [
+   "SEC",
+   "Les règles de sécurité collectives et individuelles",
+   [
+    [
+     "SIND",
+     "La sécurité individuelle",
+     35,
+     40
+    ],
+    [
+     "PIED",
+     "La protection des personnels à pieds",
+     41,
+     46
+    ],
+    [
+     "AUTO",
+     "L'autoprotection des camions-citerne feux de forêts",
+     47,
+     48
+    ],
+    [
+     "ADEF",
+     "L'autodéfense des unités organiques",
+     48,
+     56
+    ]
+   ]
+  ],
+  [
+   "ETA",
+   "Les établissements",
+   [
+    [
+     "ECCF",
+     "Les différents établissements du CCFM",
+     57,
+     61
+    ],
+    [
+     "EALM",
+     "Les établissements d'alimentation",
+     62,
+     65
+    ]
+   ]
+  ],
+  [
+   "MAN",
+   "Les manœuvres en unités organiques",
+   [
+    [
+     "CIRC",
+     "Les règles de circulation et les différents déplacements",
+     67,
+     71
+    ],
+    [
+     "TACC",
+     "Les règles d'évolution en terrain accidenté",
+     72,
+     72
+    ],
+    [
+     "MOFF1",
+     "Les manœuvres offensives (1/2)",
+     73,
+     78
+    ],
+    [
+     "MOFF2",
+     "Les manœuvres offensives (2/2)",
+     79,
+     84
+    ],
+    [
+     "MDEF",
+     "Les manœuvres défensives",
+     85,
+     90
+    ],
+    [
+     "MALM",
+     "Les manœuvres d'alimentation",
+     90,
+     92
+    ]
+   ]
+  ],
+  [
+   "SPEC",
+   "Les dispositions spécifiques aux feux d'espaces naturels",
+   [
+    [
+     "AGRI",
+     "Les feux dans les espaces agricoles",
+     93,
+     97
+    ],
+    [
+     "DEPR",
+     "Les feux dans les espaces en déprise",
+     97,
+     98
+    ],
+    [
+     "PERI",
+     "Les feux dans les interfaces périurbaines",
+     98,
+     100
+    ],
+    [
+     "MONT",
+     "Les feux de végétation en montagne",
+     100,
+     102
+    ]
+   ]
+  ],
+  [
+   "TACT",
+   "Les feux tactiques",
+   [
+    [
+     "CFEU",
+     "Le contre-feu",
+     103,
+     109
+    ],
+    [
+     "BRUL",
+     "Le brûlage tactique et sa mise en œuvre opérationnelle",
+     110,
+     118
+    ]
+   ]
+  ],
+  [
+   "ANN",
+   "Annexes",
+   [
+    [
+     "ABRE",
+     "Abréviations et références bibliographiques",
+     119,
+     122
+    ]
+   ]
+  ]
+ ]
+}

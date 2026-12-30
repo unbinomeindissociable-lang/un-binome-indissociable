@@ -73,6 +73,7 @@ export type ContentItem = {
   pages?: number[] | null;
   pages_dir?: string | null;
   source_doc?: string | null;
+  source?: string | null;
   videos?: { id: string; title: string; channel: string; owner?: string }[] | null;
   order: number;
   published: boolean;

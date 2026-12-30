@@ -1,0 +1,211 @@
+{
+ "pdf": "/tmp/gdo/struct.pdf",
+ "dir": "gdo-str",
+ "ocr": "/tmp/gdo/struct_ocr.json",
+ "chapters": [
+  [
+   "RISC",
+   "Connaissance du risque incendie",
+   [
+    [
+     "CRIS",
+     "Connaissance du risque",
+     19,
+     26
+    ],
+    [
+     "STRU",
+     "La structure",
+     27,
+     31
+    ],
+    [
+     "MEXT",
+     "Principes de maîtrise et d'extinction du feu",
+     32,
+     34
+    ],
+    [
+     "INDI",
+     "Les indicateurs",
+     35,
+     36
+    ],
+    [
+     "TYPO",
+     "Les typologies de situations opérationnelles",
+     36,
+     41
+    ],
+    [
+     "RSHM",
+     "Les risques pour l'homme",
+     42,
+     43
+    ]
+   ]
+  ],
+  [
+   "PRIN",
+   "Principes généraux de la lutte contre l'incendie",
+   [
+    [
+     "OBJT",
+     "De la définition des objectifs opérationnels à la démarche d'amélioration continue",
+     45,
+     47
+    ],
+    [
+     "RTAS",
+     "Le raisonnement tactique et les tactiques",
+     48,
+     52
+    ],
+    [
+     "PREP",
+     "Préparation à la mission opérationnelle",
+     53,
+     55
+    ],
+    [
+     "SSEC",
+     "Principes fondamentaux de la santé et sécurité en intervention",
+     56,
+     56
+    ]
+   ]
+  ],
+  [
+   "ACTI",
+   "Actions de lutte contre l'incendie",
+   [
+    [
+     "ANAL",
+     "De l'analyse de la situation à la définition des actions de lutte",
+     57,
+     59
+    ],
+    [
+     "SECU",
+     "Sécurité en intervention",
+     60,
+     67
+    ],
+    [
+     "MGOP1",
+     "La marche générale des opérations de lutte contre l'incendie (1/2)",
+     68,
+     75
+    ],
+    [
+     "MGOP2",
+     "La marche générale des opérations de lutte contre l'incendie (2/2)",
+     76,
+     83
+    ]
+   ]
+  ],
+  [
+   "FSCI",
+   "Fiches scientifiques : le système feu",
+   [
+    [
+     "CSF",
+     "Compréhension du système feu et transferts thermiques",
+     89,
+     94
+    ],
+    [
+     "MEL",
+     "Mélange et inflammation",
+     95,
+     102
+    ],
+    [
+     "PUI",
+     "Puissance du feu",
+     103,
+     106
+    ],
+    [
+     "FUM",
+     "Les dangers des fumées",
+     107,
+     108
+    ],
+    [
+     "REG",
+     "Les régimes de feu",
+     109,
+     112
+    ],
+    [
+     "MOD",
+     "Système feu et modèle de transferts de masses",
+     113,
+     116
+    ],
+    [
+     "EAU",
+     "Les effets de l'eau",
+     117,
+     120
+    ],
+    [
+     "INT",
+     "Principes d'interruption des réactions en chaîne",
+     121,
+     122
+    ],
+    [
+     "FLA",
+     "Flashover (embrasements généralisés)",
+     123,
+     126
+    ],
+    [
+     "BAC",
+     "Les phénomènes de type backdraft",
+     127,
+     128
+    ],
+    [
+     "FFI",
+     "Flash fire et smoke explosion",
+     129,
+     130
+    ],
+    [
+     "WDF",
+     "Wind driven fire et blow torch (feux pilotés par le vent)",
+     131,
+     134
+    ]
+   ]
+  ],
+  [
+   "HOM",
+   "Fiches scientifiques : l'homme face au feu",
+   [
+    [
+     "HOM",
+     "L'homme face au feu et aux fumées",
+     137,
+     145
+    ],
+    [
+     "STR",
+     "Gérer le stress thermique",
+     147,
+     150
+    ],
+    [
+     "APT",
+     "Aptitude à la mission",
+     153,
+     154
+    ]
+   ]
+  ]
+ ]
+}

@@ -47,7 +47,7 @@ export default function LevelPath() {
           {level ? <Text style={styles.title}>{level.title}</Text> : null}
           {level ? <Text style={styles.sub}>Chaque étape se valide avec ≥ {path.data?.pass_percent} % au QCM (chaque essai engage 1 cœur, rendu si réussi), dans l’ordre. Le dernier point valide le niveau.</Text> : null}
           <View onLayout={(e) => { top.current = e.nativeEvent.layout.y; setWidth(Math.min(e.nativeEvent.layout.width, CONTENT_MAX_WIDTH)); }}>
-            {level?.unlocked && width ? <LearningPath level={level} width={width} onCourse={onCourse} onExam={onExam} onLocked={onLocked} onCurrentY={onCurrentY} vehicle={category === "INC" ? IMAGES.fpt : IMAGES.vsav} /> : null}
+            {level?.unlocked && width ? <LearningPath level={level} width={width} onCourse={onCourse} onExam={onExam} onLocked={onLocked} onCurrentY={onCurrentY} vehicle={category === "SUAP" || !category ? IMAGES.vsav : IMAGES.fpt} /> : null}
           </View>
         </Container>
       </ScrollView>

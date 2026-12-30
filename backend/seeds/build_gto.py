@@ -93,7 +93,11 @@ def page_text(pdf, ocr, p):
 
 
 def main(name):
-    pdf, sdir, ocr_path, chapters = SPECS[name]
+    if name in SPECS:
+        pdf, sdir, ocr_path, chapters = SPECS[name]
+    else:  # proposed by make_spec.py
+        spec = json.loads((ROOT / "specs" / f"{name}.json").read_text(encoding="utf-8"))
+        pdf, sdir, ocr_path, chapters = spec["pdf"], spec["dir"], spec["ocr"], spec["chapters"]
     ocr = json.loads(Path(ocr_path).read_text(encoding="utf-8")) if ocr_path else None
     prefix = name.split("_", 1)[1].upper()
     out = {"chapters": []}

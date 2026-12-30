@@ -1,0 +1,49 @@
+{
+  "summary": "Iteration 11: tested the 4 new guides (GDO SSUAP, GDO STR, GDO SR, GTO FDF) and the SR/FDF categories. Backend: test_new_categories.py passed 24/24. Path levels are correct: SUAP has PSC 1, PSE 1, PSE 2 and SSUAP, with only PSC 1 unlocked; INC has 6 levels ending with GDO; SR has 1 unlocked level with 26 courses; FDF has 1 unlocked level with 23 courses. The new levels have 15, 29, 26 and 23 courses. The order lock returns 403 for locked levels and courses, and the first SR/FDF course starts in path mode with 10 questions. Every new course has content of 300+ characters with no garbled characters, the right pages_dir, images that return 200, source_doc set and at least 20 questions. The INC specialty exam and the SR/FDF/SSUAP theme exams (30 questions, 1800 s) work, including answer and finish. Path endpoints respond in about 0.15 s. Frontend at 390x844, no JS errors: the 4 category cards are active and show '0/4, 0/6, 0/1, 0/1 niveau(x) validé'. /path/SR and /path/FDF show their level cards. The level maps render 26 and 23 nodes; a locked node shows the toast; node 0 opens the course and its quiz (/quiz/path). The SUAP and INC level lists are correct, and the locked SSUAP/GDO cards show the toast. The exam screen shows 4 sections (SUAP 4 cards, INC complet + 6, SR 1, FDF 1, no 'complet' card for SR/FDF), and the FDF exam starts with a 29:56 timer and 30 questions. The Cours tab lists the 4 specialties (4, 6, 1 and 1 themes), and SR/FDF open their theme. Bugs: (1) course content shows raw markdown ('## ' headings and '**bold**'); (2) the exam badges use theme.source_doc, which is null for every theme, so GDO guides are labelled 'GTO'; (3) FDF course descriptions say 'GDO' although it is a GTO. No deprecated Expo packages detected.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "seed /api/content/courses (GDO-FDF)", "issue": "The FDF course description starts with 'GDO « Lutte contre les feux de forêts… »'. It is a GTO: source_doc says 'Guide de techniques opérationnelles'. Cause: server.py:1161 builds the prefix with source.split('-')[0], and the source key is 'GDO-FDF'."},
+      {"endpoint": "themes documents", "issue": "Themes have no source_doc. FIELDS/seed never set it, but exam.tsx relies on it for the GDO badge."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Course content renderer (app/course/[id].tsx:14-60)", "issue": "Only '# ', '- ' and table rows are parsed. The new guide content uses '## ' headings and inline '**bold**', which show as literal text. In the DB, courses with '**' or '##': gdo-fdf 10/23, gdo-sr 10/26 (3 with ##), gdo-str 7/29 (1 with ##), gdo-ssuap 2/15. Older GTO courses are affected too (ete 5+4, mv 4, sms 4, sop 6, ven 3). Seen on SR 'L'environnement (1/4)' and FDF 'Les engins de lutte et d'appui'.", "testID": "course-screen", "priority": "HIGH"},
+      {"component": "Exam cards (app/exam.tsx:95,110)", "issue": "The badge test t.source_doc?.startsWith('Guide de doctrine') is always false because themes have no source_doc. Result: exam-start-inc-6 (incendies de structures, a GDO) and exam-start-sr-1 (a GDO) show 'GTO'. exam-start-4 shows 'Doctrine SSUAP' with a lowercase title 'secours et soins…' instead of a 'GDO' badge.", "testID": "exam-start-inc-6, exam-start-sr-1, exam-start-4", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home (tabs)/index.tsx", "issues": [
+        "The SR/FDF category cards use a generic grey icon (image: undefined), while the Cours tab and specialty screens have SR/FDF illustrations. This is visually inconsistent with the SUAP/INC vehicle images.",
+        "The SUAP subtitle is cut at 3 lines ('…PSE 2, doctrin…').",
+        "Pull-to-refresh only refetches stats and the SUAP path, not the INC/SR/FDF path queries, so their progress can go stale.",
+        "The disclaimer still says 'ne remplace pas une formation officielle aux premiers secours', but the app now covers incendie, SR and FDF.",
+        "'Tous les cours' lists only SUAP themes."
+      ]},
+      {"screen": "Level map path/level/[themeId].tsx:50", "issues": ["The FDF and SR maps use the FPT vehicle image; a CCF/forest or SR vehicle would fit better (minor)."]},
+      {"screen": "Exam exam.tsx:83", "issues": ["StateView only covers the SUAP themes query. INC/SR/FDF section loading and errors are silent (sections just don't render)."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_new_categories.py", "/app/test_reports/pytest/pytest_iter11.xml"],
+  "action_items": [
+    "HIGH: Extend the course content renderer in app/course/[id].tsx to support '## '/'### ' headings and inline '**bold**' (split on /\\*\\*(.+?)\\*\\*/ into bold Text spans), or strip/normalise these markers in the seed content. 29 new-guide courses and ~26 older GTO courses show raw markers.",
+    "MEDIUM: Fix the GDO/GTO badge on exam.tsx. Either add source_doc to themes (seed + FIELDS/ContentOut) or derive the label from the theme source code (GDO-STR/GDO-SR/GDO-SSUAP -> 'GDO'; GTO-* and GDO-FDF -> 'GTO'). Today inc-6 and sr-1 wrongly show 'GTO'.",
+    "LOW: FDF course descriptions say 'GDO « … »'; they should say 'GTO'. Fix the prefix logic at server.py:1161, or rename the source key 'GDO-FDF' to a GTO code consistently (pages_dir 'gdo-fdf' can stay).",
+    "LOW: Use an illustration for the SR/FDF home category cards (reuse the specialty images from the Cours tab) and refetch all category paths on pull-to-refresh.",
+    "LOW: Update the disclaimer copy to cover all categories; avoid truncating the SUAP subtitle."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 1270 lines; it should be split into routers (auth, content, attempts/path, admin, seed).",
+    "start_path_attempt recomputes path_state for all 4 categories on each start (N+1 chapter/subchapter/course queries). It is fast today (~0.2 s) but will grow with content.",
+    "PATH_LEVELS uses the GTO_GUIDES tuples; the find() lookup for RTN-PSE uses a title prefix, which is fragile if titles change."
+  ],
+  "updated_files": ["/app/backend/tests/test_new_categories.py"],
+  "success_rate": {"backend": "100% (24/24)", "frontend": "~85% (all flows/navigation work; 2 rendering/labelling bugs)"},
+  "seed_data_creation": "Created TEST_ users test_ui11_725762@example.com / Passw0rd! (pseudo TEST_ui11) plus random test_<hex>@example.com users from the pytest fixture (pseudo TEST_cat), each with a few path/exam attempts. No seed or production data was modified.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Specialty ids: SUAP 6b19992f13cdc9152fd3052e, INC ...2f, SR ...30, FDF ...31. Level theme ids: SR 6b305ef86ded01c6acad8541, FDF 6b305ef86ded01c6acad87a4. First courses: SR 6b305ef86ded01c6acad8544 ('L'environnement (1/4)', has raw ##/**), FDF 6b305ef86ded01c6acad87a7 ('Les engins de lutte et d'appui', has raw **). Level card testIDs: level-card-PSC1/PSE1/PSE2/SSUAP, ETE/ARI/SMS/VENT/SAUV/GDO, SR, FDF. Exam testIDs: exam-start-1..4, exam-start-inc-all, exam-start-inc-1..6, exam-start-sr-1, exam-start-fdf-1. Map nodes: path-node-N plus path-truck. The legal modal appears on every page.goto.",
+  "rca_of_issue": "Raw markdown: the seed AI content (seeds/gdo_*_ai.json) uses '## ' and '**', which renderBody in app/course/[id].tsx does not parse. Wrong badges: exam.tsx reads theme.source_doc, but themes only carry 'source' (e.g. 'GDO-SR') internally, and that field is not exposed in ContentOut. FDF 'GDO' prefix: server.py:1161 f\"{source.split('-')[0]} « {title} »\" with source 'GDO-FDF'."
+}

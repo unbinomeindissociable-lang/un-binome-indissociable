@@ -62,7 +62,8 @@ def jobs():
     psc_ai = json.loads((ROOT / "psc_ai.json").read_text(encoding="utf-8"))
     for f in json.loads((ROOT / "psc_rtn.json").read_text(encoding="utf-8"))["fiches"]:
         out.append((f"RTN-PSC:{f['code']}", f["title"], f.get("content") or "", (psc_ai.get(f["code"]) or {}).get("schema")))
-    for name, src in [("gto_ete", "GTO-ETE"), ("gto_mv", "GTO-MV"), ("gto_sms", "GTO-SMS"), ("gto_ven", "GTO-VEN"), ("gto_sop", "GTO-SOP")]:
+    for name, src in [("gto_ete", "GTO-ETE"), ("gto_mv", "GTO-MV"), ("gto_sms", "GTO-SMS"), ("gto_ven", "GTO-VEN"), ("gto_sop", "GTO-SOP"),
+                      ("gdo_str", "GDO-STR"), ("gdo_ssuap", "GDO-SSUAP"), ("gdo_sr", "GDO-SR"), ("gdo_fdf", "GDO-FDF")]:
         ai = json.loads((ROOT / f"{name}_ai.json").read_text(encoding="utf-8"))
         for ch in json.loads((ROOT / f"{name}.json").read_text(encoding="utf-8"))["chapters"]:
             for f in ch["fiches"]:
