@@ -658,5 +658,97 @@
     "reason": "Ces cours concernent l'organisation pédagogique de la formation GQS elle-même, sans équivalent dans les contenus PSC1 existants qui traitent du secourisme, pas de l'ingénierie de formation"
    }
   ]
+ },
+ "SR": {
+  "merges": [
+   {
+    "keep": "CAT-INC-ELEC:CONNAIS-STOCK-TRANSP",
+    "absorb": [
+     "CAT-SR-VEA:CONTEXTE-INTRO-TRANS",
+     "CAT-SR-VEA:CONTEXTE-INTRO-TECHBAT"
+    ],
+    "reason": "Le cours existant INC-ELEC traite déjà de l'emploi de l'électricité dans les transports et des systèmes de stockage électrochimique/batteries. Les nouveaux cours SR-VEA sur la transition énergétique et les technologies de batteries lithium-ion des VEA couvrent exactement le même domaine technique."
+   },
+   {
+    "keep": "CAT-INC-ELEC:CONNAIS-STOCK-BATT",
+    "absorb": [
+     "CAT-SR-VEA:CONTEXTE-RISQUES-EMBALL",
+     "CAT-SR-VEA:CONTEXTE-RISQUES-STRUCT"
+    ],
+    "reason": "Le cours existant sur les systèmes de stockage électrochimique et batteries couvre déjà les risques liés aux batteries (emballement thermique, complexité structurelle). Les nouveaux cours VEA sur l'emballement thermique et la localisation des packs batteries relèvent du même sujet d'apprentissage."
+   }
+  ],
+  "kept_apart": [
+   {
+    "courses": [
+     "CAT-SR-VEA:CONTEXTE-RISQUES-FUMEES",
+     "CAT-INC-TOX:CARAC-TOXI-TOXGEN"
+    ],
+    "reason": "Bien que tous deux traitent de fumées toxiques, le cours VEA se concentre spécifiquement sur les émissions toxiques et corrosives des batteries lithium-ion (fluorures, etc.), tandis que le cours INC-TOX traite de la toxicité générale des fumées d'incendie tous contextes confondus."
+   },
+   {
+    "courses": [
+     "CAT-SR-VEA:CONTEXTE-RISQUES-ATEX",
+     "CAT-INC-GAZ:CONNAIS-ATEX-ATEX_GEN"
+    ],
+    "reason": "Le cours VEA traite du risque ATEX spécifique aux gaz issus des batteries de VEA, tandis que le cours INC-GAZ couvre les principes généraux ATEX applicables à tous environnements gaziers (installations industrielles, etc.)."
+   },
+   {
+    "courses": [
+     "CAT-SR-VEA:CONTEXTE-RISQUES-THERM",
+     "GDO-STR:STR-FSCI-CSF"
+    ],
+    "reason": "Le cours VEA porte sur les températures élevées spécifiques aux batteries en combustion, tandis que STR-FSCI-CSF traite de la compréhension générale du système feu et des transferts thermiques en structure."
+   },
+   {
+    "courses": [
+     "CAT-SR-VEA:CONTEXTE-RISQUES-PROJ",
+     "CAT-INC-AGRI:RISQUES-PHENO-EXPLOPOUS"
+    ],
+    "reason": "Les projections d'éléments des batteries VEA (jets de flammes directionnels) sont un phénomène différent de l'explosion de poussières en milieu agricole, bien que tous deux impliquent des projections."
+   },
+   {
+    "courses": [
+     "CAT-SR-VEA:CONTEXTE-RISQUES-POLLUT",
+     "CAT-INC-TOX:CARAC-EXPO-TRANSDIFF"
+    ],
+    "reason": "Le cours VEA se concentre sur la pollution des eaux d'extinction par les électrolytes et métaux lourds des batteries, tandis que INC-TOX traite du transport et de la diffusion générale de la pollution en intervention incendie."
+   },
+   {
+    "courses": [
+     "CAT-SR-VEA:CONTEXTE-RISQUES-DUREE",
+     "GDO-STR:STR-ACTI-MGOP1"
+    ],
+    "reason": "Le cours VEA porte sur les durées d'extinction prolongées spécifiques aux batteries (refroidissement long), tandis que STR-ACTI-MGOP1 traite de la marche générale des opérations de lutte contre l'incendie en structure."
+   },
+   {
+    "courses": [
+     "CAT-SR-VEA:CONTEXTE-FACTDEF-DELAIS",
+     "GDO-SR:SR-REPO-CONS"
+    ],
+    "reason": "Le cours VEA traite des délais d'intervention et de disponibilité des moyens spécifiques aux VEA, tandis que SR-REPO-CONS couvre la construction générale de la réponse opérationnelle en secours routier."
+   },
+   {
+    "courses": [
+     "CAT-SR-VEA:CONTEXTE-FACTDEF-SECINT",
+     "GDO-SR:SR-SECU-PROT"
+    ],
+    "reason": "Bien que tous deux traitent de sécurité des intervenants, le cours VEA se concentre spécifiquement sur le port de l'ARI face aux fumées de batteries, tandis que SR-SECU-PROT couvre l'ensemble de la protection des intervenants en secours routier (tous types de véhicules)."
+   },
+   {
+    "courses": [
+     "CAT-SR-VEA:CONTEXTE-FACTDEF-VENTIL",
+     "GTO-VEN:VEN-GEN-GEN"
+    ],
+    "reason": "Le cours VEA porte sur la gestion des fumées toxiques de batteries en espaces confinés (parkings), tandis que VEN-GEN-GEN traite des généralités et du lexique de la ventilation opérationnelle applicable à tous types d'incendies en structure."
+   },
+   {
+    "courses": [
+     "CAT-SR-VEA:CONTEXTE-FACTDEF-EQUIPT",
+     "GDO-SR:SR-CON-ENV1"
+    ],
+    "reason": "Le cours VEA traite de l'insuffisance et des dérives des équipements techniques spécifiques à l'intervention sur VEA, tandis que SR-CON-ENV1 couvre l'environnement général des secours routiers."
+   }
+  ]
  }
 }

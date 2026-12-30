@@ -745,6 +745,8 @@ PATH_LEVELS = {"SUAP": [("RTN-PSC", "PSC 1"), ("PSE1", "PSE 1"), ("PSE2", "PSE 2
                **{cat: [(g[1], g[4]) for g in GTO_GUIDES if g[5] == cat] for cat in ("INC", "SR", "FDF")}}
 for _t in CAT_THEMES:  # full catalogue: one path level per theme, after the existing ones
     PATH_LEVELS.setdefault(_t[0], []).append((f"CAT-{_t[0]}-{_t[1]}", _t[2]))
+# Gestes qui sauvent opens the SUAP path (users already engaged in PSC before this order keep their access: suap_legacy)
+PATH_LEVELS["SUAP"].sort(key=lambda lv: lv[0] != "CAT-SUAP-GQS")
 
 
 # ---- parcours (path): own storage (path_progress / path_levels), never fed by the free "Cours" QCMs
@@ -788,6 +790,7 @@ async def path_state(uid: str, category: str = "SUAP") -> list[dict]:
     done = set(await db.path_progress.distinct("course_id", {"user_id": uid, "validated": True}))
     todo = {str(x["_id"]) for x in await db.courses.find({"status": "a_completer", "link_of": {"$exists": False}}, {"_id": 1}).to_list(20000)}
     lv_docs = {d["theme_id"]: d for d in await db.path_levels.find({"user_id": uid}).to_list(20)}
+    legacy = category == "SUAP" and bool((await db.users.find_one({"_id": oid(uid)}, {"suap_legacy": 1}) or {}).get("suap_legacy"))
     levels, unlocked = [], True
     for key, short in PATH_LEVELS[category]:
         t = find(key)
@@ -795,13 +798,14 @@ async def path_state(uid: str, category: str = "SUAP") -> list[dict]:
             continue
         tid = str(t["_id"])
         chapters = await db.chapters.find({"theme_id": tid, "published": True}).sort("order", 1).to_list(100)
-        chs, prev_ok = [], unlocked
+        chs, prev_ok, seen_targets = [], unlocked, set()  # one entry per shared course in a level
         for c in chapters:
             sc = [str(x["_id"]) for x in await db.subchapters.find({"chapter_id": str(c["_id"]), "published": True}, {"_id": 1}).sort("order", 1).to_list(100)]
             cs = await db.courses.find({"subchapter_id": {"$in": sc}, "published": True},
                                        {"_id": 1, "subchapter_id": 1, "order": 1, "title": 1, "link_of": 1}).to_list(1000)
             # courses still to write (own status, or the target's for a linked course) are not in the path yet
             cs = [x for x in cs if (x.get("link_of") or str(x["_id"])) not in todo]
+            cs = [x for x in cs if not x.get("link_of") or x["link_of"] not in seen_targets and not seen_targets.add(x["link_of"])]
             cs.sort(key=lambda x: (sc.index(x["subchapter_id"]), x.get("order", 0)))
             items = []
             for x in cs:
@@ -822,13 +826,14 @@ async def path_state(uid: str, category: str = "SUAP") -> list[dict]:
         levels.append({"theme_id": tid, "short": short, "title": t.get("title"), "chapters": chs,
                        "unlocked": unlocked, "validated": validated, "best_exam": lv.get("best", 0),
                        "exam_unlocked": prev_ok})
-        unlocked = unlocked and validated
+        if not (legacy and key == "CAT-SUAP-GQS"):  # legacy PSC learners are not locked behind the new first level
+            unlocked = unlocked and validated
     return levels
 
 
 @api.get("/me/path")
 async def my_path(category: str = "SUAP", user: dict = Depends(current_user)):
-    """SUAP path PSC 1 -> PSE 1 -> PSE 2. Each course is validated by a path QCM >= PASS_PERCENT, in order;
+    """SUAP path GQS -> PSC 1 -> PSE 1 -> PSE 2 -> SSUAP (earlier PSC learners: suap_legacy, not locked behind GQS). Each course is validated by a path QCM >= PASS_PERCENT, in order;
     the level is validated by its validation exam >= PASS_PERCENT; the next level unlocks only then."""
     return {"levels": await path_state(str(user["_id"]), category.upper()), "pass_percent": PASS_PERCENT,
             "hearts": await hearts_state(user)}
@@ -971,6 +976,7 @@ async def admin_create(kind: Kind, body: ContentIn, _: dict = Depends(admin_user
         data["specialty_id"] = body.parent_id if pk == "specialties" else parent.get("specialty_id")
     data["created_at"] = now_iso()
     res = await db[kind].insert_one(data)
+    WRITTEN_CACHE.clear()
     if kind == "specialties":
         await db.specialties.update_one({"_id": res.inserted_id}, {"$set": {"specialty_id": str(res.inserted_id)}})
     return content_out(kind, await db[kind].find_one({"_id": res.inserted_id}), with_answers=True)
@@ -980,8 +986,8 @@ async def admin_create(kind: Kind, body: ContentIn, _: dict = Depends(admin_user
 async def admin_update(kind: Kind, item_id: str, body: ContentIn, _: dict = Depends(admin_user)):
     data = validate_payload(kind, body)
     data["updated_at"] = now_iso()
-    WRITTEN_CACHE.clear()  # "cours rédigés" counts follow admin edits
     res = await db[kind].update_one({"_id": oid(item_id)}, {"$set": data})
+    WRITTEN_CACHE.clear()  # "cours rédigés" counts follow every admin write
     if not res.matched_count:
         raise HTTPException(404, "Élément introuvable")
     return content_out(kind, await db[kind].find_one({"_id": oid(item_id)}), with_answers=True)
@@ -990,6 +996,7 @@ async def admin_update(kind: Kind, item_id: str, body: ContentIn, _: dict = Depe
 @api.patch("/admin/content/{kind}/{item_id}/publish")
 async def admin_publish(kind: Kind, item_id: str, published: bool = Query(...), _: dict = Depends(admin_user)):
     res = await db[kind].update_one({"_id": oid(item_id)}, {"$set": {"published": published}})
+    WRITTEN_CACHE.clear()
     if not res.matched_count:
         raise HTTPException(404, "Élément introuvable")
     return {"id": item_id, "published": published}
@@ -1001,6 +1008,7 @@ async def admin_delete(kind: Kind, item_id: str, _: dict = Depends(admin_user)):
     if ck and await db[ck].count_documents({LEVELS[ck][0]: item_id}):
         raise HTTPException(409, "Supprimez d'abord les éléments enfants")
     res = await db[kind].delete_one({"_id": oid(item_id)})
+    WRITTEN_CACHE.clear()
     if not res.deleted_count:
         raise HTTPException(404, "Élément introuvable")
     return {"deleted": True}
@@ -1086,6 +1094,7 @@ async def startup():
     await seed_catalog()
     await seed_catalog_content()
     await seed_refs_extra()
+    await migrate_gqs_first()
     await seed_qcm_extra()
     await migrate_texts()
     await seed_videos()
@@ -1288,6 +1297,19 @@ async def seed_catalog() -> None:
                                                  "status": "a_completer", "references": refs, "note": co.get("note") or "",
                                                  "content": "", "description": "" if refs else "Document à fournir"})
         logger.info("Seeded catalogue theme %s", source)
+
+
+async def migrate_gqs_first() -> None:
+    """Once: users who had started or validated a PSC course before GQS became the first SUAP level keep PSC and the rest unlocked."""
+    if await db.meta.find_one({"_id": "gqs_first"}):
+        return
+    psc = [str(c["_id"]) for c in await db.courses.find({"source": "RTN-PSC"}, {"_id": 1}).to_list(500)]
+    uids = set(await db.path_progress.distinct("user_id", {"course_id": {"$in": psc}})) | \
+        set(await db.attempts.distinct("user_id", {"course_id": {"$in": psc}}))
+    if uids:
+        await db.users.update_many({"_id": {"$in": [oid(u) for u in uids if ObjectId.is_valid(u)]}}, {"$set": {"suap_legacy": True}})
+    await db.meta.insert_one({"_id": "gqs_first", "users": len(uids), "at": now_iso()})
+    logger.info("GQS-first migration: %d legacy users", len(uids))
 
 
 async def seed_refs_extra() -> None:

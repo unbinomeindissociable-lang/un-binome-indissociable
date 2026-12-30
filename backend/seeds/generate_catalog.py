@@ -139,6 +139,13 @@ UNIT = r"(?:°\s?C|km/h|km|mm|cm|m²|m³|m|bars?|%|minutes?|min|secondes?|s|heur
 NUM = re.compile(rf"(\d+(?:[.,]\d+)?)\s?{UNIT}\b")
 
 
+def digits(t):
+    """Normalise numbers for comparison: '20 000' -> '20000', '1,5' -> '1.5'."""
+    t = re.sub(r"\s+", " ", t)
+    t = re.sub(r"(?<=\d)[ \u202f\u00a0.](?=\d{3}\b)", "", t)
+    return re.sub(r"(?<=\d),(?=\d)", ".", t)
+
+
 def verify(cat):
     """Sensitive figures (number + unit) of each written course must be found in its source extracts; the others are listed."""
     done = json.loads(OUT.read_text(encoding="utf-8"))
@@ -146,12 +153,16 @@ def verify(cat):
     for k, r in done.items():
         if not k.startswith(f"CAT-{cat}-"):
             continue
-        src = re.sub(r"\s+", " ", source_text({**plan.get(k, {}), "docs": r["docs"]})).replace(",", ".")
+        src = digits(source_text({**plan.get(k, {}), "docs": r["docs"]}))
         text = " ".join([r.get("connaissances", ""), r.get("procedure", ""), r.get("fiche_technique", ""), *r.get("vigilance", []), *r.get("a_retenir", [])])
-        miss = sorted({m.group(0) for m in NUM.finditer(text) if m.group(1).replace(",", ".") not in src})
+        text = digits(text)
+        miss = sorted({m.group(0) for m in NUM.finditer(text) if m.group(1) not in src})
         r["chiffres_non_verifies"] = miss
+        # scanned documents: a figure counts as checked only if a second, independent reading of the pages finds it too
         scanned = [d for d in r["docs"] if DOCS[d]["status"] == "scan"]
-        r["chiffres_scan"] = sorted({m.group(0) for m in NUM.finditer(text)}) if scanned else []
+        second = digits(" ".join(" ".join(json.loads((PDF / f"{d}_ocr2.json").read_text(encoding="utf-8")).values())
+                                 for d in scanned if (PDF / f"{d}_ocr2.json").exists()))
+        r["chiffres_scan"] = sorted({m.group(0) for m in NUM.finditer(text) if m.group(1) not in second}) if scanned else []
     OUT.write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
     ks = [k for k in done if k.startswith(f"CAT-{cat}-")]
     print("verified", len(ks), "with unverified figures", sum(1 for k in ks if done[k]["chiffres_non_verifies"]))

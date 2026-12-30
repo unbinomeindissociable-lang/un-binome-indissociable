@@ -1,0 +1,36 @@
+{
+  "summary": "Targeted lot 5 + GQS-first tests and a quick non-regression check, as the user asked (not the full suite). Backend: 19/19 pass in tests/test_lot5_gqs_first_sr.py. GQS-first migration: db.meta gqs_first has users=43, and 43 users have suap_legacy. CASE A (new user): the SUAP order is [GQS, PSC 1, PSE 1, PSE 2, SSUAP], only GQS is unlocked, and a PSC path or path_exam attempt returns 403. CASE B (legacy admin, plus a simulated TEST user): GQS and PSC 1 are both unlocked without GQS validated, a PSC path attempt returns 200, PSE 1 stays locked until PSC is validated, and the INC path is unaffected. SR path: SR has 26 items and VE (Véhicules à énergies alternatives) has 14 (10 own + 4 renvois to CAT-INC-ELEC). The 10 own courses have status ok, the required # sections, references with a url, a source_doc without 'Source', and at least 20 QCM; the quiz draws 10. The renvois return the INC-ELEC content, have no copied QCM, and the target status is ok. SR conduite stays hidden. E2E: passing an SR VEA renvoi in path mode marks the INC-ELEC target done in the INC path (and the reverse works). Lot 4 fixes: the library tree shows no 'a_completer' for GQS or VEA renvois. An admin PUT moves the SR counter 40 -> 39 and the revert brings it back to 40; the edit was reverted and updated_at restored. Exports rapport_lot_sr.md and correspondance.csv return 200. Regression: INC has 12 levels, and a PSE course opens with a 10-question quiz. Frontend (390x844), all verified: home shows SR 40/68, SUAP 252/252 and INC 192/192. New user: GQS card unlocked, PSC/PSE/SSUAP locked, and tapping PSC shows the toast 'PSC 1 est verrouillé : validez d'abord le niveau GQS'. The GQS level path opens. Admin (legacy): GQS and PSC 1 are both unlocked, PSC 1 opens its level path, and PSE 1 is locked. In the Cours tab, the SUAP -> GQS theme has no 'à compléter'. The 'Alerte' renvoi shows the PSC content and the 'Cours partagé' banner, with no 'Contenu à compléter'. The VEA renvoi shows the INC-ELEC content and the banner. The VEA own course quiz and the PSE quiz both start at 1/10. The SR path shows SR (unlocked) and VE (locked). INC shows 12 level cards. The home counter reflects the admin edit after a reload.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST/DELETE /api/admin/content/{kind}, PATCH .../publish", "issue": "WRITTEN_CACHE is cleared only in the PUT handler. Creating, deleting or publishing/unpublishing a course leaves the 'X/Y cours rédigés' counter stale until a backend restart. In PUT, the cache is also cleared BEFORE update_one, so a concurrent /me/stats call can refill it with old data. Clear it after the write."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Home counter after admin edit", "issue": "The backend refreshes correctly, but the home screen's react-query ['me','stats'] is not refetched on tab focus. After the edit was reverted, switching tabs Cours -> Accueil still showed 39/68; only a reload or pull-to-refresh showed 40/68. Optional: invalidate ['me','stats'] after admin save, or refetch on focus.", "affected_testIDs": ["category-SR-written"]}
+    ],
+    "design_issues": [
+      {"screen": "SR path VE level / course screen", "issues": ["4 SR renvoi nodes point to only 2 INC-ELEC targets (TRANS x2: 'Transition énergétique…' and 'Technologies des packs…' -> 'Emploi de l'électricité dans les transports'; EMBALL and STRUCT -> 'Systèmes de stockage électrochimique et batteries'). The path node title differs from the title on the course screen (the target's title), and validating one node silently validates its twin. This is by design per the request, but confirm that this UX is intended."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_lot5_gqs_first_sr.py", "/app/test_reports/pytest/pytest_iter17.xml"],
+  "action_items": [
+    "Clear WRITTEN_CACHE after the write in PUT, and also in POST, DELETE and PATCH publish of /api/admin/content (minor).",
+    "Optional: invalidate the ['me','stats'] query after an admin content save, so the home counter updates without pull-to-refresh.",
+    "Optional: the my_path docstring and the path/[category].tsx comment still describe the order 'PSC 1 -> PSE 1 -> PSE 2'."
+  ],
+  "critical_code_review_comments": [
+    "migrate_gqs_first marks as legacy any user with any attempt (including free 'Cours' mode) on an RTN-PSC course. This matches 'started a PSC course'. It is one-time and idempotent (meta gqs_first).",
+    "Renvoi course docs keep their own stored status 'a_completer' in the DB. The tree and path_state override it with the target status, but any other endpoint that reads the raw status of link docs (admin lists, search) would still show 'a_completer'.",
+    "start_path_attempt recomputes path_state for every category on each start (N+1 queries). This existed before; watch performance as the catalogue grows."
+  ],
+  "updated_files": ["/app/backend/tests/test_lot5_gqs_first_sr.py"],
+  "success_rate": {"backend": "100% (19/19 + E2E renvoi path check)", "frontend": "100% of targeted flows"},
+  "seed_data_creation": "TEST users (pseudo TEST_lot5) were created and deleted together with their attempts, path_progress and path_levels (the pytest module now cleans up automatically). The admin course 6b351893a94d60a3f75ed798 was temporarily edited, then reverted (content identical, updated_at unset as originally). No real users were modified.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: pytest -n 0 tests/test_lot5_gqs_first_sr.py (it creates and cleans its own TEST users). SUAP order: GQS, PSC 1, PSE 1, PSE 2, SSUAP. The admin is suap_legacy (43 legacy users). SR path: SR (26) and VE (14). VEA renvoi example: 6b351893a94d60a3f75ed793 -> INC-ELEC 6b351893a94d60a3f75ed6be. VEA own course: 6b351893a94d60a3f75ed798. GQS theme: 6b351893a94d60a3f75ed62f. The legal modal reappears after every page.goto, so accept it each time."
+}

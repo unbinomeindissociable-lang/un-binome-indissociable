@@ -31,7 +31,7 @@ async def page(n, sem, res, tmp):
         for attempt in range(3):
             try:
                 chat = LlmChat(api_key=KEY, session_id=f"ocr-{OUT.stem}-{n}-{attempt}", system_message="Tu es un outil d'OCR précis.") \
-                    .with_model("gemini", "gemini-2.5-flash")
+                    .with_model(*os.environ.get("OCR_MODEL", "gemini/gemini-2.5-flash").split("/", 1))
                 res[str(n)] = (await chat.send_message(UserMessage(text=PROMPT, file_contents=[ImageContent(b64)]))).strip()
                 print("ok", n, len(res[str(n)]), flush=True)
                 return

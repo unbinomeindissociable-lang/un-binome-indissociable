@@ -51,8 +51,11 @@ miss = [(k, ai[k].get("chiffres_non_verifies", [])) for k in written if ai[k].ge
 L += ["", "## Chiffres sensibles non retrouvés à l'identique dans les extraits (à vérifier)",
       *[f"- {titles[k]} : {', '.join(v)}" for k, v in miss]] if miss else ["", "## Chiffres sensibles", "- Tous retrouvés à l'identique dans les documents."]
 scan = [(k, ai[k].get("chiffres_scan", [])) for k in written if ai[k].get("chiffres_scan")]
-L += ["", "## Chiffres issus de documents scannés (lecture automatique)",
-      *([f"- {titles[k]} : {', '.join(v)}" for k, v in scan] or ["- Aucun document scanné dans ce lot."])]
+scan_docs = [d for d in used if docs[d]["status"] == "scan"]
+L += ["", "## Chiffres issus de documents scannés : seconde lecture indépendante",
+      *([f"- {titles[k]} : non confirmés par la seconde lecture : {', '.join(v)}" for k, v in scan]
+        or ([f"- Tous les chiffres sensibles issus de {', '.join(scan_docs)} sont confirmés par une seconde lecture indépendante des pages."]
+            if scan_docs else ["- Aucun document scanné dans ce lot."]))]
 L += ["", "## Reste à faire"] + ([f"- {theme_of[k]} › {titles[k]} (aucun extrait lisible)" for k in todo] or ["- Rien pour ce lot."])
 out = "\n".join(L)
 (ROOT.parent / "static" / "exports" / f"rapport_lot_{cat.lower()}.md").write_text(out, encoding="utf-8")
