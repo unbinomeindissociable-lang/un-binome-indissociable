@@ -12,14 +12,10 @@ import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 const SUBTITLES: Record<string, string> = {
   SUAP: "Secours d’urgence et d’assistance aux personnes",
   INC: "Incendie · un niveau par guide (GTO puis doctrine GDO)",
-  SR: "Secours routier · guide de doctrine opérationnelle (GDO 2025)",
-  FDF: "Feux de forêts et d’espaces naturels · GTO, GNR et niveaux FDF / AER / DIH",
-  JSP: "Jeunes sapeurs-pompiers et jeunes marins-pompiers",
-  SPE: "Formations spécialisées · un niveau par spécialité",
-  EMP: "Emplois opérationnels et d’encadrement",
-  DOC: "Doctrine et références du corpus DGSCGC",
+  JSP: "Jeunes sapeurs-pompiers",
+  SPE: "Formations spécialisées · chaque spécialité a son propre parcours",
 };
-const TITLES: Record<string, string> = { INC: "INCENDIE", SR: "SECOURS ROUTIER", FDF: "FEUX DE FORÊT", JSP: "JSP / JMP", SPE: "SPÉCIALITÉS", EMP: "EMPLOIS ET ENCADREMENT", DOC: "DOCTRINE ET RÉFÉRENCES" };
+const TITLES: Record<string, string> = { INC: "INCENDIE", JSP: "JSP", SPE: "SPÉCIALITÉS" };
 
 /** Level 2: the chapters (PSC 1, PSE 1, PSE 2) of a category, each locked until the previous one is validated. */
 export default function CategoryLevels() {
@@ -53,7 +49,8 @@ export default function CategoryLevels() {
             const done = l.chapters.reduce((a, c) => a + c.done, 0);
             const pct = total ? Math.round((100 * done) / total) : 0;
             return (
-              <Animated.View key={l.theme_id} entering={FadeInDown.delay(i * 80)}>
+              <Animated.View key={l.theme_id} entering={FadeInDown.delay(i * 80)} style={{ gap: spacing.sm }}>
+                {l.group && l.group !== levels[i - 1]?.group ? <Text style={styles.group} testID={`level-group-${i}`}>{l.group}</Text> : null}
                 <Pressable
                   testID={`level-card-${l.short.replace(" ", "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")}`}
                   onPress={() => (l.unlocked ? router.push({ pathname: "/path/level/[themeId]", params: { themeId: l.theme_id, category } }) : locked(l, i))}
@@ -64,7 +61,7 @@ export default function CategoryLevels() {
                   </View>
                   <View style={{ flex: 1, gap: 4 }}>
                     <Text style={[styles.short, !l.unlocked && { color: colors.muted }]}>{l.short}</Text>
-                    <Text style={styles.title} numberOfLines={2}>{l.title}</Text>
+                    <Text style={styles.title}>{l.title}</Text>
                     <View style={styles.bar}><View style={[styles.fill, { width: `${pct}%` }]} /></View>
                     <Text style={styles.meta}>
                       {l.validated ? "Niveau validé" : l.unlocked ? `${done}/${total} cours · meilleur examen ${l.best_exam} %` : `Verrouillé · valide le niveau ${levels[i - 1]?.short}`}
@@ -88,6 +85,7 @@ export default function CategoryLevels() {
 
 const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.surface },
+  group: { fontFamily: fonts.heading, fontSize: 18, color: colors.brandPrimary, marginTop: spacing.sm },
   sub: { fontFamily: fonts.text, fontWeight: "700", fontSize: 14, color: colors.muted },
   card: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, borderWidth: 2, borderBottomWidth: 5 },
   cardOn: { borderColor: colors.brandSecondary, backgroundColor: colors.surface },

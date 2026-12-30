@@ -1,6 +1,6 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { Pressable, RefreshControl, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -27,18 +27,15 @@ export type HistoryItem = { id: string; course_id: string | null; mode?: string;
 const CATEGORIES = [
   { code: "SUAP", label: "SUAP", sub: "Secours d’urgence et d’assistance aux personnes · PSC 1, PSE 1, PSE 2, doctrine SSUAP", active: true, image: IMAGES.vsav },
   { code: "INC", label: "INCENDIE", sub: "Lutte contre l’incendie · 5 GTO + doctrine incendies de structures", active: true, image: IMAGES.fpt },
-  { code: "JSP", label: "JSP / JMP", sub: "Jeunes sapeurs-pompiers · cycles JSP 1 à 4 et animateurs", active: true, image: undefined },
-  { code: "SR", label: "SECOURS ROUTIER", sub: "Opérations en milieu routier · doctrine GDO 2025", active: true, image: undefined },
-  { code: "FDF", label: "FEUX DE FORÊT", sub: "Feux de forêts et d’espaces naturels · GTO, GNR, FDF 1-5, AER, DIH", active: true, image: undefined },
-  { code: "SPE", label: "SPÉCIALITÉS", sub: "15 spécialités : IBNB, canyon, cynotechnie, GRIMP, RCH, RAD, SDE, montagne, aquatique…", active: true, image: undefined },
-  { code: "EMP", label: "EMPLOIS ET ENCADREMENT", sub: "De l’équipier à la direction : activités, compétences, évaluation", active: true, image: undefined },
-  { code: "DOC", label: "DOCTRINE ET RÉFÉRENCES", sub: "GDO, GTO, GNR, PIO, vadémécums, cadre de la formation", active: true, image: undefined },
+  { code: "JSP", label: "JSP", sub: "Jeunes sapeurs-pompiers · cycles JSP 1 à 4 et animateurs", active: true, image: undefined },
+  { code: "SPE", label: "SPÉCIALITÉS", sub: "Secours routier, feux de forêt et formations spécialisées (canyon, GRIMP, RCH, montagne…)", active: true, image: undefined },
 ];
 
 export default function Home() {
   const { user } = useAuth();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const narrow = useWindowDimensions().width < 380; // small phones: smaller title and art so whole words fit
   const { colors } = useTheme();
   const styles = useStyles();
   const bottomChrome = usesNativeTabs ? insets.bottom : 0;
@@ -101,8 +98,8 @@ export default function Home() {
                   style={({ pressed }) => [styles.catCard, !c.active && styles.catCardOff, pressed && { transform: [{ translateY: 3 }], borderBottomWidth: 2 }]}
                 >
                   <View style={{ flex: 1, gap: 4 }}>
-                    <Text style={[styles.catTitle, !c.active && { color: colors.muted }]}>{c.label}</Text>
-                    <Text style={styles.catSub} numberOfLines={3}>{c.sub}</Text>
+                    <Text style={[styles.catTitle, narrow && { fontSize: 17 }, !c.active && { color: colors.muted }]}>{c.label}</Text>
+                    <Text style={styles.catSub}>{c.sub}</Text>
                     {c.active ? (
                       <Text style={styles.catProgress} testID={`category-${c.code}-progress`}>
                         {progress(c.code)}
@@ -114,7 +111,7 @@ export default function Home() {
                       <Text style={styles.catWritten} testID={`category-${c.code}-written`}>{written(c.code)}</Text>
                     ) : null}
                   </View>
-                  <View style={[styles.catArt, !c.active && { opacity: 0.35 }]}>
+                  <View style={[styles.catArt, narrow && { width: 76, height: 64 }, !c.active && { opacity: 0.35 }]}>
                     {c.image ? <Image source={c.image} style={{ width: "100%", height: "100%" }} contentFit="contain" /> : <Icon name={specialtyIcon(c.code)} size={48} color={colors.muted} />}
                   </View>
                 </Pressable>
@@ -140,7 +137,7 @@ export default function Home() {
               <Pressable testID={`all-courses-${t.id}`} onPress={() => router.push(`/theme/${t.id}`)} style={({ pressed }) => [styles.row, pressed && { opacity: 0.8 }]}>
                 <View style={styles.rowIcon}><Icon name="book-open-page-variant" size={24} color={colors.brandPrimary} /></View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.rowTitle} numberOfLines={2}>{t.title}</Text>
+                  <Text style={styles.rowTitle}>{t.title}</Text>
                   <Text style={styles.rowMeta}>{t.children_count ?? 0} chapitres</Text>
                 </View>
                 <Icon name="chevron-right" size={24} color={colors.muted} />
@@ -163,8 +160,8 @@ function ModeCard({ icon, title, text, onPress, testID, badge, disabled }: { ico
         <Icon name={icon} size={24} color={colors.onBrandSecondary} />
         {badge ? <View style={styles.modeBadge}><Text style={styles.modeBadgeText}>{badge}</Text></View> : null}
       </View>
-      <Text style={styles.modeTitle} numberOfLines={2}>{title}</Text>
-      <Text style={styles.modeText} numberOfLines={2}>{text}</Text>
+      <Text style={styles.modeTitle}>{title}</Text>
+      <Text style={styles.modeText}>{text}</Text>
     </Pressable>
   );
 }

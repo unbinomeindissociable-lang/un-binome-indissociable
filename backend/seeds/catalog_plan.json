@@ -298,7 +298,7 @@
   "chapters": [
    {
     "code": "CADRE",
-    "title": "Cadre général de la formation JSP/JMP",
+    "title": "Cadre général de la formation JSP",
     "subchapters": [
      {
       "code": "ORG",
@@ -306,7 +306,7 @@
       "courses": [
        {
         "code": "GEN",
-        "title": "Généralités et objectifs de la formation JSP/JMP",
+        "title": "Généralités et objectifs de la formation JSP",
         "level": "",
         "docs": [
          "d092"
@@ -353,7 +353,7 @@
        },
        {
         "code": "TENUE",
-        "title": "Tenue des JSP/JMP et galons de cycle",
+        "title": "Tenue des JSP et galons de cycle",
         "level": "",
         "docs": [
          "d092"
@@ -419,7 +419,7 @@
        },
        {
         "code": "BREVET",
-        "title": "Brevet national JSP/JMP : épreuves et jury",
+        "title": "Brevet national JSP : épreuves et jury",
         "level": "",
         "docs": [
          "d091"
@@ -435,7 +435,7 @@
        },
        {
         "code": "RECON",
-        "title": "Reconnaissance de la formation JSP/JMP",
+        "title": "Reconnaissance de la formation JSP",
         "level": "",
         "docs": [
          "d091"
@@ -664,7 +664,7 @@
        },
        {
         "code": "SYNOP",
-        "title": "Synoptique de la formation et de l'évaluation JSP/JMP",
+        "title": "Synoptique de la formation et de l'évaluation JSP",
         "level": "",
         "docs": [
          "d091"
@@ -2859,7 +2859,7 @@
   "chapters": [
    {
     "code": "CADRE",
-    "title": "Cadre général de la fonction d'animateur JSP/JMP",
+    "title": "Cadre général de la fonction d'animateur JSP",
     "subchapters": [
      {
       "code": "INTRO",
@@ -2867,7 +2867,7 @@
       "courses": [
        {
         "code": "CONT",
-        "title": "Contexte réglementaire et enjeux de la fonction d'animateur JSP/JMP",
+        "title": "Contexte réglementaire et enjeux de la fonction d'animateur JSP",
         "level": "",
         "docs": [
          "d089"
@@ -2945,7 +2945,7 @@
    },
    {
     "code": "COMP",
-    "title": "Compétences et activités de l'animateur JSP/JMP",
+    "title": "Compétences et activités de l'animateur JSP",
     "subchapters": [
      {
       "code": "TRANS",

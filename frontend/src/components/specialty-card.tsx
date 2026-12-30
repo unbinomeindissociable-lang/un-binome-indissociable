@@ -21,7 +21,7 @@ export function SpecialtyCard({ item, onPress, progress }: { item: ContentItem; 
       <LinearGradient colors={["transparent", colors.scrim]} style={styles.abs} pointerEvents="none" />
       <View style={styles.iconWrap}><Icon name={specialtyIcon(item.code)} size={20} color={colors.onBrandSecondary} /></View>
       <View style={styles.bottom}>
-        <Text style={styles.title} numberOfLines={2}>{item.title}</Text>
+        <Text style={styles.title}>{item.title}</Text>
         <Text style={styles.meta}>
           {item.children_count ?? 0} thème{(item.children_count ?? 0) > 1 ? "s" : ""}
           {progress !== undefined ? `  ·  ${progress}%` : ""}

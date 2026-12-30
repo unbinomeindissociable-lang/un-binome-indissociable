@@ -1,0 +1,32 @@
+{
+  "summary": "Targeted tests of the category reorganisation plus a quick non-regression check, as the user asked. Backend: 17/17 pass in tests/test_reorg_categories.py. /content/specialties returns exactly SUAP, INC, JSP, SPE. The stats are exact: SUAP 252/266, INC 192/334, JSP 59/59, SPE 63/804. path?category=SR/FDF/EMP/DOC returns []. The SPE path has SR(26) and VE(12) in the 'Secours routier' group, then FDF(23) in 'Feux de forêt'. For a new user, FDF is unlocked and a path attempt on it returns 200, while VE stays locked behind SR. Validating an SR course in the SPE path marks it done and unlocks the next course. Progress is kept: the DB has 0 real path_progress on SR/FDF courses, so this was simulated by inserting progress on an FDF course id for a TEST user, and it shows as done in SPE. DB is consistent: 0 orphan specialty_id in themes/courses/questions, and the course/question specialty_id matches the theme. Every EMP/DOC/SR/FDF theme is under its new category. JSP: the specialty is titled 'JSP', the theme 'Animateurs JSP' exists, and a scan of all published courses (title/content/description/source_doc/reference titles, urls ignored), questions, themes, chapters and specialties finds 0 JMP or 'jeune(s) marin(s)-pompier(s)' matches. Regression: SUAP starts with GQS, INC starts with ETE (12 levels), the course quiz on 6b199e48ad35bd9b0597082e has 10 questions, and the GDO-SR exam starts. Frontend at 320x640 (shot_exam): the landing page shows 4 specialties with no ellipsis. Home shows 4 cards; 'SPÉCIALITÉS' fits on one line at 17px with no word cut, and there is no EMP/DOC/JMP text (the only 'secours routier'/'doctrine' text is in descriptions or the disclaimer). The Cours tab has 4 cards (6/24/3/27 thèmes). The SPE path shows the group headers 'Secours routier' and 'Feux de forêt'. The long-title course 6b305ef86ded01c6acad8425 header wraps over 6 lines with no ellipsis or overflow. The quiz options wrap (scrollWidth == clientWidth, no horizontal scroll). The exam screen lists only SUAP/INCENDIE/JSP/SPÉCIALITÉS, and the SPE theme exam starts at 1/30 with the timer.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Exam (app/exam.tsx:110)", "issues": ["The badge is computed as GDO if the source starts with GDO, otherwise 'GTO'. Every catalogue theme therefore gets 'GTO': JSP 'Formation des jeunes sapeurs-pompiers' and 'Animateurs JSP', INC TOX/GAZ/ÉLEC/AGRI/PATR/BÂTI (GDO/PIO) and SPE 'Véhicules à énergies alternatives' (PIO). Suggest using the theme's path short label (SR, VE, FDF, JSP, ANIM…) or a doc-type field.", "The SPE exam order (VE, SR, FDF) differs from the path order (SR, VE, FDF)."]},
+      {"screen": "Course screen, very long title at 320px", "issues": ["The title wraps correctly, but the fixed header (4-line uppercase breadcrumb + 6-line title) takes about 240px of the 640px viewport (~37%). Consider a smaller title font or shorter breadcrumb on narrow screens, or let the header scroll with the content."]},
+      {"screen": "Landing / Cours tab", "issues": ["JSP and SPÉCIALITÉS use the same icon (school cap) and the same illustration, so they are hard to tell apart visually (minor)."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_reorg_categories.py", "/app/test_reports/pytest/pytest_iter18.xml"],
+  "action_items": [
+    "Minor: exam badge 'GTO' is wrong for catalogue themes (app/exam.tsx:110). Use the theme short label.",
+    "Minor: align the SPE exam theme order with the path order (SR, VE, FDF).",
+    "Optional: dead code in src/components/illustrations.tsx for k === 'SR'/'FDF' (those categories no longer exist).",
+    "Optional: reduce the course header height for very long titles on narrow screens."
+  ],
+  "critical_code_review_comments": [
+    "path_state: the order inside SPE is a stable sort on group (SR=0, FDF=1, others 2). Groups ENC and CAT-DOC-DRON have no written course yet, so they don't appear. When written, ENC is one group with 3 chained themes, while every other SPE theme is its own open group.",
+    "VE now shows 12 items (10 own + 2), not 14: seen_targets keeps 1 entry per shared INC-ELEC target. This is intended per the request (it was 14 in iteration 17).",
+    "Old test files (test_lot5_gqs_first_sr.py etc.) still expect the SR category and SR spec in the tree/stats, so they will fail. This is expected."
+  ],
+  "updated_files": ["/app/backend/tests/test_reorg_categories.py"],
+  "success_rate": {"backend": "100% (17/17)", "frontend": "100% of targeted flows (minor design notes only)"},
+  "seed_data_creation": "TEST_reorg users were created and auto-deleted with their attempts, path_progress and path_levels (verified 0 left). shot_exam@ex.fr has 1 started (unfinished) SPE exam attempt and 1 course quiz attempt from the UI test.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: pytest -n 0 tests/test_reorg_categories.py. Categories: SUAP, INC, JSP, SPE only. SPE path: SR(26), VE(12) in 'Secours routier', then FDF(23) in 'Feux de forêt' (each group opens from the start). SPE exam theme GDO-SR id: use DB.themes source GDO-SR; VEA theme 6b351893a94d60a3f75ed790. Exam start testIDs are lowercase: exam-start-spe-1. The legal modal appears after each goto."
+}

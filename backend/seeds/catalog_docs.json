@@ -623,28 +623,28 @@
   "pages": 36
  },
  "d089": {
-  "title": "Référentiel national d'activités et de compétences d'animateur de jeunes sapeurs-pompiers et de jeunes marins-pompiers",
+  "title": "Référentiel national d'activités et de compétences d'animateur de jeunes sapeurs-pompiers",
   "type": "Référentiel",
   "url": "https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-07/RNAC_Animateur_JSP_JMP_20251020.pdf",
   "status": "ok",
   "pages": 44
  },
  "d090": {
-  "title": "Référentiel national d'évaluation d'animateur de jeunes sapeurs-pompiers et de jeunes marins-pompiers",
+  "title": "Référentiel national d'évaluation d'animateur de jeunes sapeurs-pompiers",
   "type": "Référentiel",
   "url": "https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-07/RNE_animateur_JSP_JMP_20251020.pdf",
   "status": "ok",
   "pages": 32
  },
  "d091": {
-  "title": "Référentiel national d'évaluation de jeune sapeur-pompier et de jeune marin-pompier (avril 2026)",
+  "title": "Référentiel national d'évaluation de jeune sapeur-pompier (avril 2026)",
   "type": "Référentiel",
   "url": "https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-07/R%C3%A9f%C3%A9rentiel%20national%20d%27%C3%A9valuation%20JSP%20et%20JMP%20-%20avril%202026.pdf",
   "status": "ok",
   "pages": 83
  },
  "d092": {
-  "title": "Référentiel national de formation de jeune sapeur-pompier et de jeune marin-pompier (avril 2026)",
+  "title": "Référentiel national de formation de jeune sapeur-pompier (avril 2026)",
   "type": "Référentiel",
   "url": "https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-07/R%C3%A9f%C3%A9rentiel%20national%20de%20formation%20JSP%20et%20JMP%20-%20avril%202026.pdf",
   "status": "ok",
@@ -959,7 +959,7 @@
   "pages": 6
  },
  "d137": {
-  "title": "Décret n° 2021-1569 du 3 décembre 2021 (formation et brevet national JSP/JMP)",
+  "title": "Décret n° 2021-1569 du 3 décembre 2021 (formation et brevet national JSP)",
   "type": "Texte Légifrance",
   "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000044410438",
   "status": "ok",
@@ -967,7 +967,7 @@
   "note": "Texte lu sur Légifrance (version initiale)"
  },
  "d138": {
-  "title": "Arrêté du 3 décembre 2021 (formation et brevet national JSP/JMP)",
+  "title": "Arrêté du 3 décembre 2021 (formation et brevet national JSP)",
   "type": "Texte Légifrance",
   "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000044410790",
   "status": "ok",
@@ -975,7 +975,7 @@
   "note": "Texte lu sur Légifrance (version initiale)"
  },
  "d139": {
-  "title": "Arrêté du 20 octobre 2025 (formation des animateurs JSP/JMP)",
+  "title": "Arrêté du 20 octobre 2025 (formation des animateurs JSP)",
   "type": "Texte Légifrance",
   "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000052575750",
   "status": "ok",

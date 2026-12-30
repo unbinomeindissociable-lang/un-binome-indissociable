@@ -7,12 +7,8 @@ several documents). Doc ids refer to /tmp/inv/manifest.json (dNNN) and are store
 CATEGORIES = [
     ("SUAP", None, None),
     ("INC", None, None),
-    ("JSP", "JSP / JMP", "Jeunes sapeurs-pompiers et jeunes marins-pompiers : cycles de formation JSP 1 à JSP 4 et animateurs."),
-    ("SR", None, None),
-    ("FDF", None, None),
-    ("SPE", "SPÉCIALITÉS", "Les formations spécialisées : GNR, référentiels et scénarios pédagogiques par niveau."),
-    ("EMP", "EMPLOIS ET ENCADREMENT", "Des emplois d'équipier à la direction : activités, compétences et évaluation."),
-    ("DOC", "DOCTRINE ET RÉFÉRENCES", "Comprendre et utiliser le corpus doctrinal : GDO, GTO, GNR, PIO, mémentos, vadémécums, cadre de la formation."),
+    ("JSP", "JSP", "Jeunes sapeurs-pompiers : cycles de formation JSP 1 à JSP 4 et animateurs."),
+    ("SPE", "SPÉCIALITÉS", "Les formations spécialisées : secours routier, feux de forêt, spécialités opérationnelles, encadrement et management."),
 ]
 
 # (category, theme code, short label for the path, title, description, [doc ids], link sources)
@@ -27,7 +23,7 @@ THEMES = [
     ("INC", "BATI", "BÂTI", "Bâtiments et stockages : cas particuliers", "Compléments PIO : façades ITE, ouate de cellulose, murs porteurs, planchers bois, stockages, amiante, diphasique.",
      ["d122", "d120", "d127", "d129", "d119", "d124", "d126", "d118", "d123"], []),
     ("JSP", "JSP", "JSP", "Formation des jeunes sapeurs-pompiers", "Référentiels nationaux de formation et d'évaluation JSP / JMP (cycles 1 à 4).", ["d092", "d091"], []),
-    ("JSP", "ANIM", "ANIM", "Animateurs JSP / JMP", "Activités, compétences et évaluation des animateurs.", ["d089", "d090"], []),
+    ("JSP", "ANIM", "ANIM", "Animateurs JSP", "Activités, compétences et évaluation des animateurs.", ["d089", "d090"], []),
     ("JSP", "JSEC", "PSC", "Secourisme du JSP (PSC)", "Les cours PSC de l'application, repris pour les JSP.", [], ["RTN-PSC"]),
     ("SR", "VEA", "VE", "Véhicules à énergies alternatives", "Feux de packs batteries sur véhicules électriques (PIO).", ["d130"], []),
     ("SR", "SCOND", "COND", "Conduite des véhicules d'incendie", "Les cours de conduite repris pour le secours routier.", [], ["CAT-SPE-COND"]),
@@ -69,3 +65,17 @@ THEMES = [
     ("DOC", "DRON", "DRONE", "Drones et aéronefs ULM", "GDO appareils télépilotés et GDO interventions sur des aéronefs ULM.", ["d104", "d106"], []),
     ("DOC", "PIOT", "PIO", "PIO transverses", "Gestion des appels de détresse, interventions relatives au tronçonnage.", ["d117", "d121"], []),
 ]
+
+
+# Categories reorganised (Dec 2026): Secours routier and Feux de forêt become groups of Spécialités; the former
+# "Emplois et encadrement" and "Doctrine et références" themes are filed by subject. Sources never change, so
+# courses, questions and progress keep their identity. theme source -> (category, path group)
+RECLASS = {
+    **{s: ("SPE", "SR") for s in ("GDO-SR", "CAT-SR-VEA", "CAT-SR-SCOND")},
+    **{s: ("SPE", "FDF") for s in ("GDO-FDF", "CAT-FDF-NIV", "CAT-FDF-AER", "CAT-FDF-DIH", "CAT-FDF-RDV")},
+    **{f"CAT-EMP-{c}": ("INC", "INC") for c in ("CMD", "EQU", "CEQ", "CA1", "CATE", "SOG", "OFG", "CDG", "CDC", "CDS")},
+    **{f"CAT-EMP-{c}": ("SPE", "ENC") for c in ("OFE", "MRSC", "DIR")},
+    "CAT-DOC-CORP": ("INC", "INC"), "CAT-DOC-PIOT": ("INC", "INC"),
+    "CAT-DOC-SOUT": ("SUAP", "SUAP"), "CAT-DOC-DRON": ("SPE", "CAT-DOC-DRON"),
+}
+GROUP_TITLES = {"SR": "Secours routier", "FDF": "Feux de forêt", "ENC": "Encadrement et management"}

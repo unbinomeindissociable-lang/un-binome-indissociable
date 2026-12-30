@@ -59,7 +59,7 @@ export default function SpecialtyScreen() {
                 <View style={styles.num}><Text style={styles.numText}>{i + 1}</Text></View>
                 <View style={{ flex: 1, gap: 4 }}>
                   <Text style={styles.rowTitle}>{t.title}</Text>
-                  {t.description ? <Text style={styles.rowDesc} numberOfLines={2}>{t.description}</Text> : null}
+                  {t.description ? <Text style={styles.rowDesc}>{t.description}</Text> : null}
                   <Badge label={`${t.children_count ?? 0} chapitre${(t.children_count ?? 0) > 1 ? "s" : ""}`} />
                 </View>
                 <Icon name="chevron-right" size={26} color={colors.muted} />

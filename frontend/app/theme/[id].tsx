@@ -59,7 +59,7 @@ export default function ThemeScreen() {
                     {sc.courses.map((c) => (
                       <Pressable key={c.id} testID={`course-row-${c.id}`} onPress={() => router.push(`/course/${c.id}`)} style={({ pressed }) => [styles.course, c.completed && styles.courseDone, pressed && { opacity: 0.8 }]}>
                         <Icon name={c.completed ? "check-circle" : "book-open-page-variant"} size={22} color={c.completed ? colors.success : colors.brandPrimary} />
-                        <Text style={styles.courseTitle} numberOfLines={2}>{c.title}</Text>
+                        <Text style={styles.courseTitle}>{c.title}</Text>
                         <Icon name="chevron-right" size={22} color={colors.muted} />
                       </Pressable>
                     ))}

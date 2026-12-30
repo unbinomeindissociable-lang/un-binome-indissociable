@@ -87,7 +87,7 @@ export default function Results() {
                 <CountUp value={a.percent} style={[styles.pct, { color: tone }]} />
                 <Animated.Text entering={FadeInDown.delay(500)} style={styles.msg}>{message}</Animated.Text>
                 <Text style={styles.sub} testID="results-score">{a.score} bonne{a.score > 1 ? "s" : ""} réponse{a.score > 1 ? "s" : ""} sur {a.total}</Text>
-                <Text style={styles.course} numberOfLines={2}>{a.course_title}</Text>
+                <Text style={styles.course}>{a.course_title}</Text>
                 {a.mode === "path" || a.mode === "path_exam" ? (
                   <Animated.View entering={FadeInDown.delay(700)} style={[styles.pathBadge, { backgroundColor: a.path_passed ? colors.successSoft : colors.errorSoft }]} testID="results-path-status">
                     <Icon name={a.path_passed ? "check-decagram" : "heart-broken"} size={20} color={a.path_passed ? colors.successDeep : colors.error} />

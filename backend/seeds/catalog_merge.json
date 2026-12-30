@@ -717,5 +717,252 @@
     "reason": "Le cours VEA traite de l'insuffisance et des dérives des équipements techniques spécifiques à l'intervention sur VEA, tandis que SR-CON-ENV1 couvre l'environnement général des secours routiers."
    }
   ]
+ },
+ "EMP": {
+  "merges": [],
+  "kept_apart": [
+   {
+    "courses": [
+     "CAT-EMP-CMD:AVANT-CADRE-DOCSOP",
+     "CAT-EMP-CA1:CADRE-FORMATION-STRUCTURE"
+    ],
+    "reason": "Documents cadres opérationnels (SDACR, CTRRIM) vs structure pédagogique d'une formation"
+   },
+   {
+    "courses": [
+     "CAT-EMP-CMD:PEND-COND-METHCMD",
+     "CAT-EMP-CA1:TRANSVERSAL-MANAGE-CMD"
+    ],
+    "reason": "Niveaux différents : méthodologie générale du commandement vs commandement d'agrès niveau CA1"
+   },
+   {
+    "courses": [
+     "CAT-EMP-CDG:COMP-OPER-CMDGPE",
+     "CAT-EMP-CDC:COMP-METIER-COLONNE",
+     "CAT-EMP-CDS:COMP-SPEC-CSPEC1"
+    ],
+    "reason": "Niveaux hiérarchiques distincts : commandement groupe / colonne / site"
+   },
+   {
+    "courses": [
+     "CAT-EMP-CA1:CADRE-FORMATION-STRUCTURE",
+     "CAT-EMP-OFG:CADRE-INTRO-FORM",
+     "CAT-EMP-OFE:CADRE-UTIL-RNAC"
+    ],
+    "reason": "Référentiels distincts pour emplois distincts : CA1 / officier de garde / officier d'encadrement"
+   },
+   {
+    "courses": [
+     "RTN-PSC:02PR05",
+     "RTN-PSE:06PR01"
+    ],
+    "reason": "PSC = malaises simples grand public ; PSE = malaises et aggravations avec bilan équipier"
+   },
+   {
+    "courses": [
+     "RTN-PSC:02PR06",
+     "RTN-PSE:07PR02"
+    ],
+    "reason": "PSC = plaies simples ; PSE = plaies avec notions traumatologiques approfondies"
+   },
+   {
+    "courses": [
+     "RTN-PSC:02PR07",
+     "RTN-PSE:07PR01"
+    ],
+    "reason": "PSC = brûlures simples ; PSE = brûlures avec évaluation gravité et prise en charge avancée"
+   },
+   {
+    "courses": [
+     "RTN-PSC:02PR08",
+     "RTN-PSE:07PR07",
+     "RTN-PSE:07PR08"
+    ],
+    "reason": "PSC = traumatismes généraux ; PSE = traumatismes spécifiques (membres, dos/cou) avec immobilisations"
+   },
+   {
+    "courses": [
+     "CAT-EMP-CA1:EVAL-PRINCIPES-CADREEVAL",
+     "CAT-EMP-OFG:EVAL-MODEV-PRINC",
+     "CAT-EMP-CDG:EVAL-PRINC-MODCER"
+    ],
+    "reason": "Modalités d'évaluation spécifiques à chaque emploi (CA1 / OFG / CDG)"
+   },
+   {
+    "courses": [
+     "CAT-INC-BATI:RISQ-AMIA-AMIA_CTX",
+     "CAT-INC-TOX:CARAC-TOXI-TOXGEN"
+    ],
+    "reason": "Risques différents : amiante (risque bâtimentaire) vs toxicité fumées d'incendie"
+   },
+   {
+    "courses": [
+     "GDO-FDF:FDF-MAN-MDEF",
+     "GDO-FDF:FDF-MAN-MOFF1"
+    ],
+    "reason": "Tactiques opposées : manœuvres défensives vs offensives en feux de forêt"
+   },
+   {
+    "courses": [
+     "GTO-ETE:ETE-EXT-DIR",
+     "GTO-ETE:ETE-EXT-IND"
+    ],
+    "reason": "Techniques d'extinction opposées : directe (sur le foyer) vs indirecte (par refroidissement)"
+   }
+  ]
+ },
+ "DOC": {
+  "merges": [],
+  "kept_apart": [
+   {
+    "courses": [
+     "CAT-DOC-CORP:ARCHI-HIST-TRANSM",
+     "CAT-DOC-CORP:ARCHI-HIST-RIM",
+     "CAT-DOC-CORP:ARCHI-HIST-GNR",
+     "CAT-DOC-CORP:ARCHI-HIST-DOCDIV"
+    ],
+    "reason": "Cours sur l'architecture et l'histoire du corpus doctrinal : sujet méta-doctrinal non couvert par les cours opérationnels existants"
+   },
+   {
+    "courses": [
+     "CAT-DOC-CORP:ARCHI-CONCEPT-EVOLNEC",
+     "CAT-DOC-CORP:ARCHI-CONCEPT-CADJUR",
+     "CAT-DOC-CORP:ARCHI-CONCEPT-ELAB"
+    ],
+    "reason": "Conception et cadre juridique de la doctrine : sujet administratif et institutionnel distinct des formations opérationnelles"
+   },
+   {
+    "courses": [
+     "CAT-DOC-CORP:ARCHI-STRUCT-TYPDOC",
+     "CAT-DOC-CORP:ARCHI-STRUCT-CARTODOC",
+     "CAT-DOC-CORP:ARCHI-STRUCT-DOCFORM",
+     "CAT-DOC-CORP:ARCHI-STRUCT-DOCEQUIP",
+     "CAT-DOC-CORP:ARCHI-STRUCT-EVOLDOC"
+    ],
+    "reason": "Structure et types de documents doctrinaux (GDO, GTO, PIO) : enseignement sur l'organisation documentaire, non couvert ailleurs"
+   },
+   {
+    "courses": [
+     "CAT-DOC-CORP:TERRIT-APPLIC-INTERV",
+     "CAT-DOC-CORP:TERRIT-APPLIC-CONSTRUC",
+     "CAT-DOC-CORP:TERRIT-APPLIC-FORMPERS",
+     "CAT-DOC-CORP:TERRIT-APPLIC-CHOIXEQ",
+     "CAT-DOC-CORP:TERRIT-APPLIC-BIBLIO"
+    ],
+    "reason": "Application territoriale de la doctrine : déclinaison locale et adaptation, niveau organisationnel distinct des techniques opérationnelles"
+   },
+   {
+    "courses": [
+     "CAT-DOC-CORP:CROQ-PRINCIP-ENVOP",
+     "CAT-DOC-CORP:CROQ-PRINCIP-CHARTE",
+     "CAT-DOC-CORP:CROQ-PRINCIP-REAL"
+    ],
+    "reason": "Principes généraux du croquis opérationnel : compétence transversale de communication graphique non couverte par les cours existants"
+   },
+   {
+    "courses": [
+     "CAT-DOC-CORP:CROQ-PRATIQ-ENCOURS",
+     "CAT-DOC-CORP:CROQ-PRATIQ-CROQ3D",
+     "CAT-DOC-CORP:CROQ-PRATIQ-POSTOP"
+    ],
+    "reason": "Réalisation pratique des croquis : technique de documentation opérationnelle spécifique"
+   },
+   {
+    "courses": [
+     "CAT-DOC-CORP:CROQ-ADAPT-FEUIMM",
+     "CAT-DOC-CORP:CROQ-ADAPT-FEUENT",
+     "CAT-DOC-CORP:CROQ-ADAPT-FEUCOM",
+     "CAT-DOC-CORP:CROQ-ADAPT-FEUSOUS",
+     "CAT-DOC-CORP:CROQ-ADAPT-FEUSILO",
+     "CAT-DOC-CORP:CROQ-ADAPT-DEPHYDR",
+     "CAT-DOC-CORP:CROQ-ADAPT-ACCTRAIN",
+     "CAT-DOC-CORP:CROQ-ADAPT-INTPART"
+    ],
+    "reason": "Applications spécifiques du croquis par type d'intervention : complément technique aux GTO existants pour la documentation graphique"
+   },
+   {
+    "courses": [
+     "CAT-DOC-SOUT:GEN-CONCEPT-PSI",
+     "CAT-DOC-SOUT:GEN-CONCEPT-ACTEUR",
+     "CAT-DOC-SOUT:GEN-CONCEPT-SANTE"
+    ],
+    "reason": "Concepts généraux de préparation et soutien de l'intervenant : approche globale santé-sécurité non couverte spécifiquement dans les cours existants"
+   },
+   {
+    "courses": [
+     "CAT-DOC-SOUT:AVANT-HYGIENE-ALIM",
+     "CAT-DOC-SOUT:AVANT-HYGIENE-SOMMEIL",
+     "CAT-DOC-SOUT:AVANT-HYGIENE-SUBST"
+    ],
+    "reason": "Hygiène de vie avant intervention : prévention primaire distincte des EPI et préparation opérationnelle"
+   },
+   {
+    "courses": [
+     "CAT-DOC-SOUT:AVANT-PREP-ACTPHYS",
+     "CAT-DOC-SOUT:AVANT-PREP-PREPOPE",
+     "CAT-DOC-SOUT:AVANT-PREP-EPI",
+     "CAT-DOC-SOUT:AVANT-PREP-CLIMAT"
+    ],
+    "reason": "Préparation physique et opérationnelle : complète les aspects SSO existants mais avec focus prévention amont"
+   },
+   {
+    "courses": [
+     "CAT-DOC-SOUT:PEND-ACTEURS-ROLES",
+     "CAT-DOC-SOUT:PEND-MISE-MONTEE",
+     "CAT-DOC-SOUT:PEND-MISE-PREM",
+     "CAT-DOC-SOUT:PEND-MISE-SSO"
+    ],
+    "reason": "Soutien sanitaire opérationnel (SSO) : organisation du soutien pendant intervention, complément organisationnel aux gestes techniques PSE"
+   },
+   {
+    "courses": [
+     "CAT-DOC-DRON:DRONE-CADRE-ENV",
+     "CAT-DOC-DRON:DRONE-CADRE-REGL",
+     "CAT-DOC-DRON:DRONE-CADRE-AERO",
+     "CAT-DOC-DRON:DRONE-CADRE-OBLIG",
+     "CAT-DOC-DRON:DRONE-CADRE-CAPT",
+     "CAT-DOC-DRON:DRONE-CADRE-SGS"
+    ],
+    "reason": "Cadre réglementaire et technique des drones : nouveau domaine d'intervention non couvert par les cours existants"
+   },
+   {
+    "courses": [
+     "CAT-DOC-DRON:DRONE-RISQUES-DANG",
+     "CAT-DOC-DRON:DRONE-RISQUES-SECUR"
+    ],
+    "reason": "Risques spécifiques liés aux drones : nouveau risque opérationnel distinct des risques traditionnels"
+   },
+   {
+    "courses": [
+     "CAT-DOC-DRON:DRONE-OPS-SITU",
+     "CAT-DOC-DRON:DRONE-OPS-TACT"
+    ],
+    "reason": "Emploi tactique des drones en opération : nouvel outil opérationnel non traité dans les GTO existants"
+   },
+   {
+    "courses": [
+     "CAT-DOC-DRON:ULM-GEN-INTRO",
+     "CAT-DOC-DRON:ULM-GEN-CARAC",
+     "CAT-DOC-DRON:ULM-INTERV-RISQ",
+     "CAT-DOC-DRON:ULM-INTERV-TACT"
+    ],
+    "reason": "Interventions sur aéronefs ULM : type d'accident aéronautique léger distinct des accidents de train ou véhicules"
+   },
+   {
+    "courses": [
+     "CAT-DOC-PIOT:TRONC-RISQUES-CTX_TR",
+     "CAT-DOC-PIOT:TRONC-RISQUES-DIFF"
+    ],
+    "reason": "Contexte et risques du tronçonnage : technique transverse spécifique non couverte dans les GTO existants"
+   },
+   {
+    "courses": [
+     "CAT-DOC-PIOT:TRONC-SECU-PRINC_SEC",
+     "CAT-DOC-PIOT:TRONC-SECU-REGL",
+     "CAT-DOC-PIOT:TRONC-SECU-EPI"
+    ],
+    "reason": "Sécurité et réglementation du tronçonnage : EPI et procédures spécifiques à la scie à chaîne, complément aux EPI généraux"
+   }
+  ]
  }
 }

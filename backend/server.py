@@ -29,7 +29,7 @@ from starlette.middleware.cors import CORSMiddleware
 
 ROOT_DIR = Path(__file__).parent
 sys.path.insert(0, str(ROOT_DIR / "seeds"))
-from catalog_def import CATEGORIES as CAT_LIST, THEMES as CAT_THEMES  # noqa: E402
+from catalog_def import CATEGORIES as CAT_LIST, GROUP_TITLES, RECLASS, THEMES as CAT_THEMES  # noqa: E402
 load_dotenv(ROOT_DIR / ".env")
 
 client = AsyncIOMotorClient(os.environ["MONGO_URL"])
@@ -740,13 +740,18 @@ GTO_GUIDES = [
      "Matériels, sécurité, établissements, manœuvres en unités organiques et feux tactiques (GTO FDF).", "FDF", "FDF"),
 ]
 
-PATH_LEVELS = {"SUAP": [("RTN-PSC", "PSC 1"), ("PSE1", "PSE 1"), ("PSE2", "PSE 2")]
-               + [(g[1], g[4]) for g in GTO_GUIDES if g[5] == "SUAP"],
-               **{cat: [(g[1], g[4]) for g in GTO_GUIDES if g[5] == cat] for cat in ("INC", "SR", "FDF")}}
-for _t in CAT_THEMES:  # full catalogue: one path level per theme, after the existing ones
-    PATH_LEVELS.setdefault(_t[0], []).append((f"CAT-{_t[0]}-{_t[1]}", _t[2]))
-# Gestes qui sauvent opens the SUAP path (users already engaged in PSC before this order keep their access: suap_legacy)
+# path levels (theme source, short label, group): levels unlock one after the other INSIDE a group; in Spécialités
+# every speciality (Secours routier, Feux de forêt, ...) is its own group, open from the start
+_ALL_LEVELS = ([("RTN-PSC", "PSC 1", "SUAP"), ("PSE1", "PSE 1", "SUAP"), ("PSE2", "PSE 2", "SUAP")]
+               + [(g[1], g[4], g[5]) for g in GTO_GUIDES] + [(f"CAT-{t[0]}-{t[1]}", t[2], t[0]) for t in CAT_THEMES])
+PATH_LEVELS: dict = {}
+for _src, _short, _cat in _ALL_LEVELS:
+    _cat, _group = RECLASS.get(_src, (_cat, _cat if _cat != "SPE" else _src))
+    PATH_LEVELS.setdefault(_cat, []).append((_src, _short, _group))
+# Gestes qui sauvent opens the SUAP path (users already engaged in PSC before this order keep their access: suap_legacy);
+# Spécialités starts with Secours routier then Feux de forêt
 PATH_LEVELS["SUAP"].sort(key=lambda lv: lv[0] != "CAT-SUAP-GQS")
+PATH_LEVELS["SPE"].sort(key=lambda lv: {"SR": 0, "FDF": 1}.get(lv[2], 2))
 
 
 # ---- parcours (path): own storage (path_progress / path_levels), never fed by the free "Cours" QCMs
@@ -791,11 +796,12 @@ async def path_state(uid: str, category: str = "SUAP") -> list[dict]:
     todo = {str(x["_id"]) for x in await db.courses.find({"status": "a_completer", "link_of": {"$exists": False}}, {"_id": 1}).to_list(20000)}
     lv_docs = {d["theme_id"]: d for d in await db.path_levels.find({"user_id": uid}).to_list(20)}
     legacy = category == "SUAP" and bool((await db.users.find_one({"_id": oid(uid)}, {"suap_legacy": 1}) or {}).get("suap_legacy"))
-    levels, unlocked = [], True
-    for key, short in PATH_LEVELS[category]:
+    levels, chain = [], {}
+    for key, short, group in PATH_LEVELS[category]:
         t = find(key)
         if not t:
             continue
+        unlocked = chain.get(group, True)
         tid = str(t["_id"])
         chapters = await db.chapters.find({"theme_id": tid, "published": True}).sort("order", 1).to_list(100)
         chs, prev_ok, seen_targets = [], unlocked, set()  # one entry per shared course in a level
@@ -821,13 +827,15 @@ async def path_state(uid: str, category: str = "SUAP") -> list[dict]:
                         "courses": items})
         if not chs:
             continue  # theme whose courses are all still to write: not in the path yet
+        chain.setdefault(group, True)
         lv = lv_docs.get(tid, {})
         validated = unlocked and bool(lv.get("validated"))
         levels.append({"theme_id": tid, "short": short, "title": t.get("title"), "chapters": chs,
+                       "group": GROUP_TITLES.get(group) if category == "SPE" else None,
                        "unlocked": unlocked, "validated": validated, "best_exam": lv.get("best", 0),
                        "exam_unlocked": prev_ok})
         if not (legacy and key == "CAT-SUAP-GQS"):  # legacy PSC learners are not locked behind the new first level
-            unlocked = unlocked and validated
+            chain[group] = unlocked and validated
     return levels
 
 
@@ -1059,8 +1067,6 @@ SOURCES = {
 DEFAULT_SPECIALTIES = [
     ("SUAP", "SUAP", SUAP_DESC),
     ("INCENDIE", "INC", "Lutte contre l'incendie : établissements et extinction, milieux viciés, sauvetages, ventilation et sauvegarde opérationnelle."),
-    ("SECOURS ROUTIER", "SR", "Désincarcération, balisage et prise en charge des victimes d'accidents de la route."),
-    ("FEUX DE FORÊT", "FDF", "Feux d'espaces naturels : stratégie, tactique, sécurité des personnels."),
 ]
 
 
@@ -1360,6 +1366,8 @@ async def seed_catalog_content() -> None:
             if not keep or keep.get("link_of"):
                 continue
             for a in m["absorb"]:
+                if not a.startswith("CAT-"):
+                    continue  # only planned catalogue courses can be absorbed, never an existing written course
                 ab = await find(a)
                 if not ab or ab.get("link_of") or ab["_id"] == keep["_id"]:
                     continue

@@ -51,7 +51,7 @@ export default function ChallengesHome() {
             <Pressable key={c.code} testID={`my-challenge-${c.code}`} onPress={() => router.push(`/challenge/${c.code}`)} style={({ pressed }) => [styles.row, pressed && { opacity: 0.8 }]}>
               <Icon name="sword-cross" size={22} color={colors.brandSecondary} />
               <View style={{ flex: 1 }}>
-                <Text style={styles.title} numberOfLines={1}>{c.title}</Text>
+                <Text style={styles.title}>{c.title}</Text>
                 <Text style={styles.meta}>{c.code} · par {c.creator_pseudo} · {c.players} joueur{c.players > 1 ? "s" : ""}</Text>
               </View>
               <Icon name="chevron-right" size={22} color={colors.muted} />

@@ -115,8 +115,8 @@ export function ScreenHeader({ title, subtitle, onBack, right, testID }: { title
           </Pressable>
         ) : null}
         <View style={{ flex: 1 }}>
-          {subtitle ? <Text style={styles.headerSub} numberOfLines={1}>{subtitle}</Text> : null}
-          <Text style={styles.headerTitle} numberOfLines={1}>{title}</Text>
+          {subtitle ? <Text style={styles.headerSub}>{subtitle}</Text> : null}
+          <Text style={[styles.headerTitle, title.length > 60 && { fontSize: 17 }]}>{title}</Text>
         </View>
         {right}
       </Container>

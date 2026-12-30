@@ -69,7 +69,7 @@ export default function StatsScreen() {
                 mistakes.data!.map((m) => (
                   <View key={m.id} style={styles.mistake}>
                     <Icon name="alert-circle" size={20} color={colors.error} />
-                    <Text style={styles.mistakeText} numberOfLines={2}>{m.prompt}</Text>
+                    <Text style={styles.mistakeText}>{m.prompt}</Text>
                   </View>
                 ))
               )}
@@ -94,7 +94,7 @@ export function HistoryRow({ item, onPress }: { item: HistoryItem; onPress: () =
   return (
     <Pressable testID={`history-item-${item.id}`} onPress={onPress} style={({ pressed }) => [styles.hist, pressed && { opacity: 0.8 }]}>
       <View style={{ flex: 1 }}>
-        <Text style={styles.cardTitle} numberOfLines={1}>{item.course_title}</Text>
+        <Text style={styles.cardTitle}>{item.course_title}</Text>
         <Text style={styles.cardMeta}>{formatDate(item.created_at)} · {item.score}/{item.total}</Text>
       </View>
       <Badge label={`${item.percent}%`} tone={item.percent >= 80 ? "success" : item.percent >= 50 ? "warning" : "error"} />

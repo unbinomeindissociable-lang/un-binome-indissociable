@@ -11,7 +11,7 @@ import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export type PathCourse = { id: string; title: string; done: boolean; unlocked: boolean };
 export type PathChapter = { id: string; title: string; total: number; done: number; next_course_id: string | null; courses: PathCourse[] };
-export type PathLevel = { theme_id: string; short: string; title: string; unlocked: boolean; validated: boolean; best_exam: number; exam_unlocked: boolean; chapters: PathChapter[] };
+export type PathLevel = { theme_id: string; short: string; title: string; group?: string | null; unlocked: boolean; validated: boolean; best_exam: number; exam_unlocked: boolean; chapters: PathChapter[] };
 
 type Node = { key: string; x: number; y: number; state: "done" | "current" | "locked"; icon: IconName; label: string; onPress: () => void; exam?: boolean };
 
@@ -46,7 +46,7 @@ export function LearningPath({ level, width, onCourse, onExam, onLocked, onCurre
       if (state === "locked") n = { ...n, onPress: onLocked };
       nodes.push({ ...n, x: cx + OFFSETS[k % OFFSETS.length] * amp, y: y + NODE / 2, state });
       k += 1;
-      y += STEP;
+      y += STEP + Math.max(0, Math.ceil(n.label.length / 20) - 2) * 17; // long titles wrap: room for every line
     };
     level.chapters.forEach((c) => {
       headers.push({ y, title: c.title, key: c.id });
@@ -103,7 +103,7 @@ export function LearningPath({ level, width, onCourse, onExam, onLocked, onCurre
       {headers.map((h) => (
         <View key={h.key} style={[styles.header, { top: h.y }]}>
           <Icon name="bookmark-multiple" size={18} color={colors.onBrandPrimary} />
-          <Text style={styles.hTitle} numberOfLines={2}>{h.title}</Text>
+          <Text style={styles.hTitle}>{h.title}</Text>
         </View>
       ))}
 
@@ -117,7 +117,7 @@ export function LearningPath({ level, width, onCourse, onExam, onLocked, onCurre
           >
             <Icon name={n.state === "done" ? "check-bold" : n.state === "locked" ? "lock" : n.icon} size={28} color={n.state === "done" ? colors.onSuccess : n.state === "locked" ? colors.muted : colors.onBrandSecondary} />
           </Pressable>
-          <Text style={[styles.label, n.state === "locked" && { color: colors.muted }]} numberOfLines={2}>{n.label}</Text>
+          <Text style={[styles.label, n.state === "locked" && { color: colors.muted }]}>{n.label}</Text>
         </Animated.View>
       ))}
 

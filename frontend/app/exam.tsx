@@ -12,6 +12,14 @@ import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 import { storage } from "@/src/utils/storage";
 
 /** Choose the PSE level for a timed 30-question mock exam. */
+/** Badge of an exam card: the guide type (GTO / GDO / RTN) or the catalogue theme code (TOX, VEA, JSP…). */
+const examBadge = (source?: string | null) => {
+  const s = source ?? "";
+  if (s === "GDO-FDF") return "GTO";
+  if (s.startsWith("CAT-")) return s.split("-").pop() ?? "";
+  return s.split("-")[0];
+};
+
 export default function ExamScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -107,7 +115,7 @@ export default function ExamScreen() {
                     onPress={() => startExam(`spec=${sp.id}`)} testID={`exam-start-${code}-all`} />
                 ) : null}
                 {list.filter((t) => (t.questions_count ?? 1) >= 5).map((t, i) => (
-                  <ExamCard key={t.id} i={i + 1} alt={i % 2 === 0} badge={t.source?.startsWith("GDO") && t.source !== "GDO-FDF" ? "GDO" : "GTO"} title={t.title ?? ""}
+                  <ExamCard key={t.id} i={i + 1} alt={i % 2 === 0} badge={examBadge(t.source)} title={t.title ?? ""}
                     onPress={() => startExam(`theme=${t.id}`)} testID={`exam-start-${code}-${i + 1}`} />
                 ))}
               </View>
